@@ -10,6 +10,141 @@
 -->
 <html lang="vi"><head>
 <style id="boot-bg">html,body{background:#08080a}</style>
+<script id="splash-mod">
+/* [MÀN CHÀO ĐẦU GAME] Thêm mới, KHÔNG sửa code cũ. Mở game lần đầu trong phiên: hiện ảnh (loginPoster, không có thì 1 ảnh loading ngẫu nhiên từ trang quản trị) + thanh tiến độ THẬT ở dưới.
+   Tiến độ = cấu hình (/config) + video nền (phần đã nạp thật vào bộ nhớ) + nhạc nền (số byte đã tải thật). Chỉ hết 100% khi video và nhạc đã chạy được.
+   Nếu máy chặn tự phát: hiện dòng "Chạm vào màn hình để vào game", chạm 1 lần là video + nhạc chạy. Quá 60 giây thì tự vào để không bị kẹt. Tắt hẳn: đặt window.__spOff=1 trước đoạn này. */
+(function(){try{
+ var doc=document,ss=null,LS=null;
+ try{ss=window.sessionStorage}catch(e){}try{LS=window.localStorage}catch(e){}
+ if(window.__spOff)return;
+ try{if(ss&&ss.getItem('sp-done')==='1')return}catch(e){}
+ var API=window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev';
+ var t0=Date.now(),over=false,tapOn=false,tapAt=0,iv=0,shown=0,noEl=0;
+ function rd(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
+ function wr(k,v){try{LS.setItem(k,v)}catch(e){}}
+ var st=doc.createElement('style');
+ st.textContent='#spOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 30%,#2b2040,#0a0911);overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:#f6f2e8;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .5s}'
+  +'#spOv .bg{position:absolute;left:0;top:0;width:100%;height:100%;background:center/cover no-repeat;opacity:0;transition:opacity .8s}#spOv .bg.on{opacity:1}'
+  +'#spOv .sh{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.78))}'
+  +'#spOv .nm{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.12em;color:#f1d98b;text-shadow:0 2px 10px #000;transition:opacity .5s}'
+  +'#spOv .bx{position:absolute;left:8%;right:8%;bottom:9%;text-align:center}'
+  +'#spOv .bw{height:12px;border-radius:999px;background:rgba(8,8,10,.72);border:1px solid #8a7137;overflow:hidden}'
+  +'#spOv .bw i{display:block;height:100%;width:0;background:linear-gradient(#f6e29a,#c59a3c);border-radius:999px;transition:width .2s}'
+  +'#spOv .tp{margin-top:9px;font-size:14px;color:#f1e6c0;text-shadow:0 1px 4px #000;letter-spacing:.03em}'
+  +'#spOv.tap .tp{font-weight:800;font-size:16px;animation:spB 1.2s ease-in-out infinite}'
+  +'@keyframes spB{0%,100%{opacity:1}50%{opacity:.45}}'
+  +'@media (orientation:portrait){#spOv{left:100vw;top:0;right:auto;bottom:auto;width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left}}';
+ var ov=doc.createElement('div');ov.id='spOv';
+ ov.innerHTML='<div class="bg"></div><div class="sh"></div><div class="nm">LOẠN CHIẾN ONLINE</div><div class="bx"><div class="bw"><i></i></div><div class="tp">Đang tải dữ liệu, hoàn tất 0%</div></div>';
+ doc.documentElement.appendChild(st);doc.documentElement.appendChild(ov);
+ var bg=ov.querySelector('.bg'),nm=ov.querySelector('.nm'),bar=ov.querySelector('.bw i'),tp=ov.querySelector('.tp');
+ /* các việc cần tải: w = trọng số, p = tiến độ thật 0..1, need = có phải chờ không, ok = đã nạp xong */
+ var T={cfg:{w:5,p:0,need:true,ok:false},vid:{w:55,p:0,need:false,ok:false,fail:false,el:null,url:''},aud:{w:40,p:0,need:false,ok:false,fail:false,url:''}};
+ function setImg(c){
+  try{
+   if(!c||bg.__s)return;var u='';
+   if(c.loginPoster)u=c.loginPoster;
+   else{var L=String(c.loadImgs||'').split('|').map(function(x){return x.trim()}).filter(function(x){return x.charAt(0)==='/'&&!/["'<>\s]/.test(x)});if(L.length)u=L[Math.floor(Math.random()*L.length)]}
+   if(!u)return;bg.__s=1;
+   var im=new Image();im.onload=function(){bg.style.backgroundImage='url("'+API+u+'")';bg.className='bg on';nm.style.opacity=0};im.src=API+u}catch(e){}}
+ function ratio(m){try{var d=m.duration;if(!(d>0)||!isFinite(d))return 0;var b=m.buffered,e=0;for(var i=0;i<b.length;i++)if(b.start(i)<=m.currentTime+.5)e=Math.max(e,b.end(i));return Math.min(1,e/d)}catch(x){return 0}}
+ /* video: nạp thật vào bộ nhớ đệm (phát câm ẩn để trình duyệt chịu tải), tiến độ = phần đã nạp / độ dài video */
+ function preVideo(url){
+  var V=T.vid;V.need=true;V.url=url;
+  var v=doc.createElement('video');V.el=v;
+  v.muted=true;v.defaultMuted=true;v.loop=true;v.preload='auto';v.playsInline=true;
+  v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+  v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  var last=0,lastT=Date.now();
+  v.addEventListener('error',function(){V.fail=true;V.ok=true;V.p=1;V.need=false});
+  var chk=setInterval(function(){
+   if(over||V.ok){clearInterval(chk);return}
+   var r=ratio(v);
+   if(r>V.p)V.p=r;
+   if(r>last+.001){last=r;lastT=Date.now()}
+   if(v.readyState>=4||r>=.995||(v.readyState>=3&&Date.now()-lastT>4000)){V.p=1;V.ok=true;try{v.pause()}catch(e){}clearInterval(chk)}
+  },200);
+  v.src=API+url;ov.appendChild(v);
+  try{var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+ /* nhạc: tải thật bằng byte, đồng thời cất vào Cache Storage 'bgm-v1' (cùng chỗ game đang dùng) nên lần sau không tải lại */
+ function preAudio(url){
+  var A=T.aud;A.need=true;A.url=url;
+  var full=API+url,sz=+(LS&&LS.getItem('spSz:'+url))||0;
+  function done(){A.p=1;A.ok=true}
+  function fail(){A.fail=true;A.need=false;A.p=1;A.ok=true}
+  function grab(c){
+   fetch(full).then(function(r){
+    if(!r.ok)throw 0;
+    if(c&&r.status===200){try{c.put(full,r.clone()).catch(function(){})}catch(e){}}
+    var tot=+r.headers.get('content-length')||sz,got=0;
+    if(!r.body||!r.body.getReader){return r.blob().then(done)}
+    var rdr=r.body.getReader();
+    return (function pump(){return rdr.read().then(function(x){
+     if(x.done){wr('spSz:'+url,String(got));done();return}
+     got+=x.value.length;A.p=tot>0?Math.min(.99,got/tot):Math.min(.9,got/5e6);return pump()})})()
+   }).catch(fail)}
+  try{
+   if(window.caches){caches.open('bgm-v1').then(function(c){return c.match(full).then(function(hit){if(hit)done();else grab(c)})}).catch(function(){grab(null)})}
+   else grab(null)
+  }catch(e){grab(null)}}
+ function startMedia(c){
+  if(!c||T.vid.need||T.aud.need||T.__m)return;T.__m=1;
+  setImg(c);
+  var sv=false;try{sv=!!(navigator.connection&&navigator.connection.saveData)}catch(e){}
+  if(c.loginVideo&&!sv)preVideo(c.loginVideo);
+  var mu=c.musicLogin||c.musicGame;
+  if(mu)preAudio(mu);
+  T.cfg.p=1;T.cfg.ok=true}
+ var cached=rd('acCfg')||rd('ldCfg');
+ if(cached){setImg(cached);startMedia(cached)}
+ try{
+  var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},8000);
+  fetch(API+'/config?t='+Date.now(),ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
+   clearTimeout(tmo);if(!j||typeof j!=='object'||!('updated' in j))throw 0;
+   wr('acCfg',JSON.stringify(j));setImg(j);startMedia(j);T.cfg.p=1;T.cfg.ok=true
+  }).catch(function(){clearTimeout(tmo);T.cfg.p=1;T.cfg.ok=true})
+ }catch(e){T.cfg.p=1;T.cfg.ok=true}
+ function prog(){var w=0,s=0,k;for(k in T){var x=T[k];if(x&&typeof x==='object'&&x.w&&(x.need||k==='cfg')){w+=x.w;s+=x.w*Math.min(1,x.p||0)}}return w?s/w:0}
+ function allLoaded(){return T.cfg.ok&&(!T.vid.need||T.vid.ok)&&(!T.aud.need||T.aud.ok)}
+ /* đã CHẠY thật chưa: video nền của game (màn đăng nhập hoặc màn chờ) và nhạc nền (window.__bgm.a) */
+ function gameVid(){return doc.querySelector('#acBg video,#acLobby video')}
+ function playing(){
+  var needV=T.vid.need&&!T.vid.fail,needA=T.aud.need&&!T.aud.fail,vOk=true,aOk=true,vs=gameVid(),B=window.__bgm;
+  if(needV){if(vs)vOk=!vs.paused&&vs.currentTime>.05;else vOk=noEl>=12}
+  if(needA){if(B&&B.mute)aOk=true;else if(B&&B.a)aOk=!B.a.paused&&B.a.currentTime>0;else aOk=noEl>=12}
+  return{ok:vOk&&aOk,v:vs,B:B}}
+ function kick(){try{var vs=gameVid();if(vs){var p=vs.play();if(p&&p.catch)p.catch(function(){})}var B=window.__bgm;if(B&&B.a&&!B.mute){B.armed=true;var q=B.a.play();if(q&&q.catch)q.catch(function(){})}}catch(e){}}
+ function finish(){
+  if(over)return;over=true;clearInterval(iv);
+  bar.style.width='100%';tp.textContent='Đang tải dữ liệu, hoàn tất 100%';
+  try{if(ss)ss.setItem('sp-done','1')}catch(e){}
+  try{if(T.vid.el){T.vid.el.pause();T.vid.el.removeAttribute('src');T.vid.el.load();T.vid.el.remove()}}catch(e){}
+  ov.style.opacity='0';setTimeout(function(){try{ov.remove();st.remove()}catch(e){}},560)}
+ /* chạm vào màn chào: đây là cử chỉ của người chơi nên trình duyệt cho phép phát video + nhạc */
+ ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation();if(n==='pointerup'||n==='touchend'||n==='click'){kick();if(tapOn&&!tapAt)tapAt=Date.now()}})});
+ iv=setInterval(function(){
+  if(over)return;
+  var now=Date.now(),p=prog();
+  if(now-t0>60000){finish();return}
+  var loaded=allLoaded();
+  if(!loaded){
+   var tg=Math.min(.97,p);if(tg>shown)shown+=(tg-shown)*.4;
+   var pc=Math.round(shown*100);bar.style.width=pc+'%';tp.textContent='Đang tải dữ liệu, hoàn tất '+pc+'%';return}
+  noEl++;
+  var pl=playing();
+  if(pl.ok){finish();return}
+  if(tapAt&&now-tapAt>700){finish();return}
+  if(shown<.97)shown+=(.97-shown)*.4;
+  bar.style.width=Math.round(shown*100)+'%';
+  if(noEl>=12&&!tapOn&&(pl.v||(pl.B&&pl.B.a))){tapOn=true;ov.classList.add('tap');tp.textContent='Chạm vào màn hình để vào game'}
+  else if(!tapOn)tp.textContent='Đang tải dữ liệu, hoàn tất '+Math.round(shown*100)+'%';
+  if(noEl%4===0)kick()
+ },250);
+setTimeout(function(){try{finish()}catch(e){}},62000);
+}catch(e){try{var o=document.getElementById('spOv');if(o)o.remove();console.error('splash-mod',e)}catch(_){}}})();
+</script>
+
 <script id="elog-mod">/* [LOG LỖI] Công tắc: ⚙ Cài đặt → Giao diện → "Ghi log lỗi" (nút "Xem log" cùng chỗ, hoặc chạm 🐞 nhỏ trên màn hình khi đang bật). TẮT = gần như không tốn gì. Các "catch" rỗng trong game gọi (self.__E||Object)(e): bật thì ghi lỗi bị nuốt vào bộ nhớ đệm, tắt hoặc gỡ module này thì không làm gì. KHÔNG xóa module này nếu còn dùng nút log. */
 (function(){
 var KEY='elog-on',MAX=120,buf=[],last={},on=false,bd=null,pn=null,st0=null;
@@ -17879,9 +18014,9 @@ lk()})();
  var FR=0,last=-1,WM={};
  (function f(){FR++;requestAnimationFrame(f)})();
  function rd(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
- function getList(){var c=rd('ldCfg')||rd('acCfg')||{};return String(c.loadImgs||'').split('|').map(function(x){return x.trim()}).filter(function(x){return x.charAt(0)==='/'&&!/["'<>\s]/.test(x)})}
+ function getList(){var a=rd('ldCfg'),b=rd('acCfg'),c=(a&&a.loadImgs)?a:((b&&b.loadImgs)?b:(a||b||{}));return String(c.loadImgs||'').split('|').map(function(x){return x.trim()}).filter(function(x){return x.charAt(0)==='/'&&!/["'<>\s]/.test(x)})}
  function warm(){getList().forEach(function(p){if(WM[p])return;WM[p]=1;var im=new Image();im.__ldSkip=1;im.src=API+p})}
- function refresh(){try{fetch(API+'/config?t='+Date.now()).then(function(r){return r.json()}).then(function(j){try{LS.setItem('ldCfg',JSON.stringify(j||{}))}catch(e){}warm();try{if(window.__onCfg)window.__onCfg(j)}catch(e){}}).catch(function(){})}catch(e){}}
+ function refresh(){try{fetch(API+'/config?t='+Date.now()).then(function(r){return r.json()}).then(function(j){try{if(j&&typeof j==='object'&&('updated' in j||'loadImgs' in j))LS.setItem('ldCfg',JSON.stringify(j))}catch(e){}warm();try{if(window.__onCfg)window.__onCfg(j)}catch(e){}}).catch(function(){})}catch(e){}}
  warm();refresh();setInterval(refresh,300000);
   /* [TẢI TRƯỚC DỮ LIỆU THẬT] Quét mọi đường dẫn assets/ có trong trang rồi tải thật vào bộ nhớ đệm trình duyệt (8 ảnh song song), bắt đầu ngay từ lúc mở trang. window.__PL = {total, done, fin}. Màn chờ vào game chỉ mở khi tải xong (tối đa 90 giây). */
   try{var PL=window.__PL=window.__PL||{total:0,done:0,fin:true,t:Date.now()};
@@ -33306,6 +33441,44 @@ setInterval(function(){try{
  var _s=window.__cvShow;window.__cvShow=function(){if(!done)return;try{_s&&_s()}catch(e){(self.__E||Object)(e)}};
  var iv=setInterval(function(){var ok=false;try{ok=!!(window.__ISO&&window.__ISO.on&&window.__ISO.on())&&typeof mons!=='undefined'&&mons.some(function(m){return m&&m.vnL})/* đã sinh quái map Việt Nam = đã vào map chính */}catch(e){(self.__E||Object)(e)}
   if(ok||Date.now()-t0>5000){clearInterval(iv);setTimeout(show,ok?350:0)}},80)})();
+</script>
+
+<script id="gate-mod">
+/* [GIỮ MÀN CHỜ TỚI KHI MAP CHÍNH SẴN SÀNG] Thêm mới, KHÔNG sửa code cũ. Màn chờ cũ (#acctCover) tự gỡ ngay khi trang + ảnh nạp xong, dù game chưa dựng xong map Việt Nam và HUD khung vàng
+   → người chơi thấy map nền xanh + HUD đơn giản nháy rồi mới nhảy sang map chính. Đoạn này: khi màn chờ cũ vừa biến mất thì dựng ngay 1 bản sao y hệt (#spGate) và chỉ gỡ khi
+   (1) trang nạp xong, (2) canvas đã hiện, (3) map Việt Nam đã sinh quái (giống v112-boot-cover), (4) HUD #hudp đã hiện, liên tục ~0,5 giây. Tối đa giữ 10 giây để không bị kẹt. Tắt: window.__gateOff=1 */
+(function(){try{
+ if(window.__gateOff)return;
+ var doc=document,snap=null,gate=null,seen=false,done=false,ok=0,tg=0,tw=0;
+ var st=doc.createElement('style');
+ st.textContent='#spGate{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483645;display:flex;transition:opacity .4s}'
+  +'@media (orientation:portrait){#spGate{left:100vw!important;top:0!important;right:auto!important;bottom:auto!important;width:100vh!important;height:100vw!important;transform:rotate(90deg);transform-origin:top left}}';
+ (doc.head||doc.documentElement).appendChild(st);
+ function ready(){try{
+  if(doc.readyState!=='complete')return false;
+  var cv=doc.getElementById('cv');if(cv&&cv.style.visibility==='hidden')return false;
+  if(!(window.__ISO&&window.__ISO.on&&window.__ISO.on()))return false;
+  if(typeof mons==='undefined'||!mons.some(function(m){return m&&m.vnL}))return false;
+  var h=doc.getElementById('hudp');if(!h||!h.offsetWidth)return false;
+  return true}catch(e){return false}}
+ function mount(){
+  if(!snap)return;
+  gate=snap;gate.removeAttribute('id');gate.id='spGate';gate.style.opacity='1';
+  try{var b=gate.querySelector('.ldBar i');if(b)b.style.width='100%';var t=gate.querySelector('.ldTip');if(t)t.textContent='Đang vào game...'}catch(e){}
+  doc.documentElement.appendChild(gate);tg=Date.now()}
+ function end(){
+  if(done)return;done=true;clearInterval(iv);
+  if(gate){gate.style.opacity='0';setTimeout(function(){try{gate.remove();st.remove()}catch(e){}},450)}else{try{st.remove()}catch(e){}}}
+ var iv=setInterval(function(){try{
+  var c=doc.getElementById('acctCover');
+  if(c){seen=true;if(!snap||!tw||Date.now()-tw>1000){tw=Date.now();try{snap=c.cloneNode(true)}catch(e){}}return}
+  if(!seen){if(Date.now()-t0>180000)end();return}
+  if(!gate){mount();if(!gate){end();return}}
+  ok=ready()?ok+1:0;
+  if((ok>=5&&Date.now()-tg>600)||Date.now()-tg>10000)end()
+ }catch(e){}},100);
+ var t0=Date.now();
+}catch(e){try{console.error('gate-mod',e)}catch(_){}}})();
 </script>
 
 <style id="v110-hide-icons">/* [v110] Ẩn icon Boss thú cưng (👹) và icon Đổi/thêm môn phái (👥). Muốn hiện lại: xoá thẻ style này. */#clsNew,button[title="Boss thú cưng"]{display:none!important}</style>
