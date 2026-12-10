@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script>window.__PL=window.__PL||{total:0,done:0,fin:true,t:Date.now()};</script>
 <!--
 ⚠️ NHẮC NHỞ KHI CHỈNH SỬA FILE NÀY (dành cho AI / người sửa):
  1. CHỈ sửa đúng chỗ được yêu cầu. KHÔNG tự động xoá, rút gọn, viết lại hay "dọn dẹp" code khác.
@@ -353,7 +354,7 @@ function showAuth(note){
    +'#acctOv #acVK{background:#0b0b0d;border-top:1px solid #6b5a2e;position:relative;z-index:2}#acctOv #acVK b{background:#25231f;color:#f1ead6}#acctOv #acVK b.w{background:#34302a}#acctOv #acVK b.ok,#acctOv #acVK b:active{background:#c9a24b;color:#1a1305}#acctOv #acVK b.on{background:#e8c872;color:#1a1305}'
    +'#acctOv .acF.acAct{border-color:#e8c872!important;box-shadow:0 0 0 2px #e8c87244}'
    /* [NỀN TRẮNG + KHUNG NHỎ GỌN] Chờ có video: nền ngoài để trắng, ẩn hình vẽ thủy mặc + chữ VÕLÂM. Khi admin úp video thì video phủ lên nền trắng. Muốn trả lại nền thủy mặc: xóa 4 dòng '+' dưới đây. */
-   +'#acctOv,#acBg{background:#fff!important}#acBg .gl,#acBg .rp,#acBg .ck,#acBg .mt,#acBg .vg,#acTt{display:none!important}'
+   +'#acctOv,#acBg{background:#08080a}/* [SỬA] trước đây #fff!important nên poster/nền tối không hiện được -> trắng. Muốn trắng lại: đổi #08080a thành #fff!important */#acBg .gl,#acBg .rp,#acBg .ck,#acBg .mt,#acBg .vg,#acTt{display:none!important}'
    +'#acctOv .bx,#acctOv .bx.two{width:min(500px,calc(100% - 24px))!important;margin:auto!important;padding:10px 14px!important;background:rgba(8,8,10,.9)!important}#acctOv .acC1{flex:1 1 200px}#acctOv .acKB{flex:1 1 180px}'
    +'#acctOv .acT{font-size:16px!important;margin:0 0 6px!important}#acctOv .acTabs{margin-bottom:6px!important}#acctOv .acTabs b{padding:5px 0!important;font-size:13px!important}#acctOv .acF{padding:7px 9px!important;margin:0 0 5px!important;font-size:14px!important}#acctOv .acB{padding:8px!important;font-size:14px!important;margin-top:4px!important}'
    +'#acctOv .acM,#acctOv .acH,#acctOv .acKt,#acctOv .acR,#acctOv .acL{font-size:11px!important}'
@@ -377,7 +378,7 @@ function showAuth(note){
   o.insertAdjacentHTML('beforeend','<div id="acMu"></div>');
   var mu=$('acMu');
   function icon(){mu.textContent=B.mute?'🔇':'🔊'}
-  function play(){if(B.a&&B.armed&&!B.mute&&!doc.hidden)B.a.play().catch(function(){})}
+  function play(){if(B.a&&!B.mute&&!doc.hidden){var p=B.a.play();if(p&&p.catch)p.catch(function(){})}}
   function track(url){
    if(!url||B.src===url)return;
    B.src=url;
@@ -386,7 +387,7 @@ function showAuth(note){
   }
   mu.addEventListener('pointerup',function(ev){ev.stopPropagation();B.mute=!B.mute;try{localStorage.setItem('bgmMute',B.mute?'1':'0')}catch(e){}icon();if(B.mute&&B.a)B.a.pause();else play()});
   if(!B.hooked){B.hooked=true;
-   doc.addEventListener('pointerup',function(){if(!B.armed){B.armed=true;play()}},true);
+   ['pointerup','touchend','click','keydown'].forEach(function(n){doc.addEventListener(n,function(){B.armed=true;if(B.a&&B.a.paused)play()},true)});
    doc.addEventListener('visibilitychange',function(){if(doc.hidden){if(B.a)B.a.pause()}else play()})}
   function video(url,poster){
    if(!bg||!url||url===vSrc)return;
@@ -628,22 +629,22 @@ function showAuth(note){
   addEventListener('load',function(){loaded=true});
   var iv=setInterval(function(){
    var now=Date.now(),cl=$('clsOv'),clsOn=!!(cl&&cl.getBoundingClientRect().width>0);
-   if(!fin&&(!holdNow()||clsOn))fin=now;
-   if((fin&&now-fin>(clsOn?300:900))||now-t0>30000){clearInterval(iv);c.style.opacity='0';setTimeout(function(){c.remove()},400)}
+   var PL0=window.__PL,plOk=!PL0||PL0.fin||now-t0>90000;if(!fin&&(!holdNow()||clsOn)&&plOk)fin=now;
+   if((fin&&now-fin>(clsOn?300:900))||now-t0>95000){clearInterval(iv);c.style.opacity='0';setTimeout(function(){c.remove()},400)}
   },150)}
  /* [MÀN CHỜ SAU ĐĂNG NHẬP] Đăng nhập xong không vào game ngay: hiện màn chờ (video nền lấy từ trang quản trị, giống màn đăng nhập),
     có dòng "Chạm để vào game" và nút ‹ góc trái để quay lại màn tài khoản / mật khẩu đổi tài khoản khác.
     Chỉ hiện sau khi vừa đăng nhập (cờ acct-lobby); game vẫn nạp ngầm phía sau, chạm vào là vào luôn. */
  /* ép video nền chạy ngay khi mở (không cần chạm): thử play() lặp lại cho tới khi chạy; nếu trình duyệt chặn thì lần chạm đầu tiên sẽ khởi động */
- function vKick(v){var n=0,t=setInterval(function(){if(!v.isConnected||++n>40){clearInterval(t);return}if(!v.paused){clearInterval(t);return}if(v.readyState>=2){var p=v.play();if(p&&p.catch)p.catch(function(){})}},250);
+ function vKick(v){var n=0,t=setInterval(function(){if(!v.isConnected||++n>120){clearInterval(t);return}if(!v.paused){clearInterval(t);return}var p=v.play();if(p&&p.catch)p.catch(function(){})},250);
   var go=function(){try{var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}};
-  ['touchstart','pointerdown','click'].forEach(function(e){doc.addEventListener(e,go,{capture:true,once:true,passive:true})})}
+  ['touchstart','touchend','pointerdown','pointerup','click'].forEach(function(e){doc.addEventListener(e,go,{capture:true,once:true,passive:true})})}
  function lobby(){
   var on=false;try{on=sessionStorage.getItem('acct-lobby')==='1'}catch(e){}
   if(!on||$('acLobby'))return;
   var cfg=null;try{cfg=JSON.parse(LS.getItem('acCfg')||'null')}catch(e){}
   var st=doc.createElement('style');
-  st.textContent='#acLobby{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;background:radial-gradient(ellipse at 50% 30%,#2b2040,#07060d);overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:#f6f2e8;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .45s}'
+  st.textContent='#acLobby{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;background:#08080a;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:#f6f2e8;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .45s}'
    +'#acLobby video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity 1s}'
    +'#acLobby .sh{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72))}'
    +'#acLobby .bk{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;background:rgba(8,8,10,.62);border:1px solid #8a7137;color:#f1d98b;font-weight:800;font-size:14px;cursor:pointer;z-index:2;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}'
@@ -17882,6 +17883,19 @@ lk()})();
  function warm(){getList().forEach(function(p){if(WM[p])return;WM[p]=1;var im=new Image();im.__ldSkip=1;im.src=API+p})}
  function refresh(){try{fetch(API+'/config?t='+Date.now()).then(function(r){return r.json()}).then(function(j){try{LS.setItem('ldCfg',JSON.stringify(j||{}))}catch(e){}warm();try{if(window.__onCfg)window.__onCfg(j)}catch(e){}}).catch(function(){})}catch(e){}}
  warm();refresh();setInterval(refresh,300000);
+  /* [TẢI TRƯỚC DỮ LIỆU THẬT] Quét mọi đường dẫn assets/ có trong trang rồi tải thật vào bộ nhớ đệm trình duyệt (8 ảnh song song), bắt đầu ngay từ lúc mở trang. window.__PL = {total, done, fin}. Màn chờ vào game chỉ mở khi tải xong (tối đa 90 giây). */
+  try{var PL=window.__PL=window.__PL||{total:0,done:0,fin:true,t:Date.now()};
+   var plGo=function(){try{
+    var srcT=doc.documentElement.outerHTML,re=/assets\/[A-Za-z0-9_.()% \-]+?\.(?:webp|png|jpe?g|svg|gif)(?![A-Za-z0-9])/g,m,seen={},L=[];
+    while((m=re.exec(srcT))){var u=m[0];if(!seen[u]){seen[u]=1;L.push(u)}}
+    PL.total=L.length;if(!L.length){PL.fin=true;return}
+    var i=0,act=0,MAXC=6;
+    var one=function(){PL.done++;act--;if(PL.done>=PL.total)PL.fin=true;nx()};
+    var nx=function(){while(act<MAXC&&i<L.length){var p=L[i++];act++;var im=new Image();im.__ldSkip=1;try{im.fetchPriority="low"}catch(_){}im.onload=im.onerror=one;im.src=p.indexOf('%')<0?encodeURI(p):p}};
+    nx()
+   }catch(e){PL.fin=true;try{console.error('preload',e)}catch(_){}}};
+   window.__plStart=function(){try{if(PL.go)return;PL.go=1;PL.fin=false;if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',plGo);else plGo()}catch(e){PL.fin=true}};
+  }catch(e){}
  function fill(host){
   var L=getList(),url='';
   if(L.length){var i=Math.floor(Math.random()*L.length);if(L.length>1&&last>=0&&i===last)i=(last+1+Math.floor(Math.random()*(L.length-1)))%L.length;last=i;url=API+L[i]}
@@ -17900,7 +17914,7 @@ lk()})();
    var now=Date.now();
    if(T.d!==lastD||T.s!==lastS){lastD=T.d;lastS=T.s;lastDt=now}
    var pend=Math.max(0,(T.s-T.d)-p0),st=o.entry?T.s:T.s-s0,dn=o.entry?T.d:T.d-d0;
-   var pi=st>0?Math.min(1,dn/st):1,pf=o.entry?(doc.readyState==='complete'?1:.5):Math.min(1,(FR-f0)/5);
+   var P=window.__PL,pi=(o.entry&&P&&P.total)?Math.min(1,P.done/P.total):(st>0?Math.min(1,dn/st):1),pf=o.entry?(doc.readyState==='complete'?1:.5):Math.min(1,(FR-f0)/5);
    var tgt=Math.min(pi,pf)*.97;shown+=(tgt-shown)*.3;if(shown<0)shown=0;
    var ready=!o.entry&&(pend<=0||now-lastDt>1200)&&FR-f0>=5&&now-t0>=(o.min||800);
    if(!o.entry&&now-t0>(o.cap||9000))ready=true;
@@ -17909,7 +17923,7 @@ lk()})();
   },100);
   return c}
  /* ── lần vào game: thay nội dung màn chờ cũ (#acctCover) bằng màn loading mới; việc gỡ màn chờ vẫn do code đăng nhập làm ── */
- function hook(n){try{if(n&&n.id==='acctCover'&&!n.__ld){n.__ld=1;run(n,'Đang tải dữ liệu game',{entry:true})}}catch(e){}}
+ function hook(n){try{if(n&&n.id==='acctCover'&&!n.__ld){n.__ld=1;try{if(window.__plStart)window.__plStart()}catch(e){}run(n,'Đang tải dữ liệu game',{entry:true})}}catch(e){}}
  hook(doc.getElementById('acctCover'));
  try{new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,hook)})}).observe(doc.documentElement,{childList:true})}catch(e){}
  /* ── mỗi lần đổi map: màn loading chạy theo tiến độ thật ── */
