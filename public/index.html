@@ -9,6 +9,49 @@
  4. Muốn xoá/thay code ngoài yêu cầu thì phải hỏi người dùng trước.
 -->
 <html lang="vi"><head>
+<!-- [PWA] Thêm mới: manifest + icon + đăng ký service worker. Không sửa code cũ. -->
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#08080a">
+<script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<style id="anti-copy-css">html,body{-webkit-touch-callout:none}img,video,canvas{-webkit-user-drag:none;user-drag:none}</style>
+<script id="anti-copy">
+/* [CHỐNG ĐỌC/SAO CHÉP CODE — chỉ làm khó người xem tò mò, KHÔNG ngăn được người rành kỹ thuật]
+   Gồm: chặn chuột phải, phím tắt mở công cụ nhà phát triển/xem mã nguồn/lưu trang, chặn chọn-copy-kéo ngoài ô nhập, và (chỉ máy tính) che màn hình khi mở DevTools.
+   Tắt hết: đổi ON thành false, hoặc đặt localStorage.protectOff='1' trên máy của bạn. */
+(function(){try{
+var ON=true;
+if(!ON||window.__protectOff)return;
+try{if(localStorage.getItem('protectOff')==='1')return}catch(e){}
+var doc=document,ua=navigator.userAgent||'';
+var mobile=/Android|iPhone|iPad|iPod|Mobi/i.test(ua)||(('ontouchstart' in window)&&(navigator.maxTouchPoints||0)>1);
+function inField(t){try{var n=t&&t.tagName;return n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||!!(t&&t.isContentEditable)}catch(e){return false}}
+function stop(e){try{e.preventDefault();e.stopPropagation()}catch(x){}return false}
+/* chuột phải / nhấn giữ menu */
+doc.addEventListener('contextmenu',function(e){if(!inField(e.target))return stop(e)},true);
+/* phím tắt: F12, Ctrl+Shift+I/J/C/K, Ctrl+U, Ctrl+S, Cmd+Option+I/J/U/C */
+doc.addEventListener('keydown',function(e){
+ var k=String(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+ if(e.keyCode===123||k==='f12'||(c&&e.shiftKey&&(k==='i'||k==='j'||k==='c'||k==='k'))||(c&&(k==='u'||k==='s'))||(e.metaKey&&e.altKey&&(k==='i'||k==='j'||k==='u'||k==='c')))return stop(e)},true);
+/* chọn chữ / sao chép / cắt / kéo thả: chặn trừ trong ô nhập (đăng nhập vẫn gõ và dán được) */
+['copy','cut','dragstart'].forEach(function(n){doc.addEventListener(n,function(e){if(!inField(e.target))return stop(e)},true)});
+doc.addEventListener('selectstart',function(e){if(!inField(e.target)){try{e.preventDefault()}catch(x){}}},true);
+/* máy tính: nếu cửa sổ DevTools đang mở (chênh kích thước lớn) thì che màn hình, đóng lại là hết che. Điện thoại không áp dụng để tránh nhận nhầm. */
+if(!mobile){
+ var cv=null;
+ function showCover(on){
+  if(on&&!cv){cv=doc.createElement('div');cv.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#08080a;color:#e8c872;display:flex;align-items:center;justify-content:center;font:700 18px system-ui,sans-serif;text-align:center;padding:20px';cv.textContent='Vui lòng đóng công cụ nhà phát triển để tiếp tục chơi';(doc.body||doc.documentElement).appendChild(cv)}
+  else if(!on&&cv){cv.remove();cv=null}}
+ setInterval(function(){try{
+  var d=(window.outerWidth-window.innerWidth>220)||(window.outerHeight-window.innerHeight>260);
+  showCover(d)}catch(e){}},1000);
+}
+}catch(e){}})();
+</script>
 <style id="boot-bg">html,body{background:#08080a}</style>
 <script id="splash-mod">
 /* [MÀN CHÀO ĐẦU GAME] Thêm mới, KHÔNG sửa code cũ. Mở game lần đầu trong phiên: hiện ảnh (loginPoster, không có thì 1 ảnh loading ngẫu nhiên từ trang quản trị) + thanh tiến độ THẬT ở dưới.
@@ -533,14 +576,19 @@ function showAuth(note){
    vEl.muted=true;vEl.defaultMuted=true;vEl.loop=true;vEl.autoplay=true;vEl.playsInline=true;vEl.preload='auto';
    vEl.setAttribute('muted','');vEl.setAttribute('playsinline','');vEl.setAttribute('webkit-playsinline','');
    if(poster)vEl.poster=API+poster;
-   vEl.addEventListener('canplay',function(){bg.classList.add('vid');vEl.style.opacity=1;vEl.play().catch(function(){})});
-   vEl.addEventListener('error',function(){bg.classList.remove('vid');bg.style.background='';if(vEl){vEl.remove();vEl=null}});
+   vEl.addEventListener('canplay',function(){bg.classList.add('vid');vEl.play().catch(function(){})});
+   vEl.addEventListener('playing',function(){vEl.style.opacity=1});/* chỉ hiện video khi thật sự chạy (video đứng hình/đen không che ảnh nền) */
+   vEl.addEventListener('error',function(){if(!window.__rndLoginU){bg.classList.remove('vid');bg.style.background=''}if(vEl){vEl.remove();vEl=null}});
    vEl.src=API+url;
    bg.insertBefore(vEl,bg.firstChild);vKick(vEl);
   }
+  /* [NỀN NGẪU NHIÊN MÀN ĐĂNG NHẬP] chọn 1 trong các ảnh loadImgs (6 ảnh) làm nền gốc, video phủ lên khi thật sự đang chạy; video lỗi/bị chặn thì vẫn còn ảnh, không còn nền đen. Dùng chung 1 ảnh với màn "Vào game" (window.__rndLoginU) */
+  function pickBgU(c){try{if(window.__rndLoginU)return window.__rndLoginU;var Ls=String(c.loadImgs||'').split('|').map(function(x){return x.trim()}).filter(function(x){return x.charAt(0)==='/'&&!/["'<>\s]/.test(x)});var u=Ls.length?Ls[Math.floor(Math.random()*Ls.length)]:(c.loginPoster||'');if(u)window.__rndLoginU=u;return u}catch(e){return ''}}
   function apply(c){
    if(!c||typeof c!=='object')return;cfg=c;
-   if(bg&&c.loginVideo&&!(navigator.connection&&navigator.connection.saveData)){bg.classList.add('vid');bg.style.background=c.loginPoster?'#08080a url("'+API+c.loginPoster+'") center/100% 100% no-repeat':'#08080a'}/* nền tối/poster hiện ngay, không còn mảng trắng chờ video */
+   var _u=pickBgU(c);
+   if(bg&&_u){bg.classList.add('vid');bg.style.background='#08080a url("'+API+_u+'") center/100% 100% no-repeat'}
+   else if(bg&&c.loginVideo&&!(navigator.connection&&navigator.connection.saveData)){bg.classList.add('vid');bg.style.background=c.loginPoster?'#08080a url("'+API+c.loginPoster+'") center/100% 100% no-repeat':'#08080a'}/* nền tối/poster hiện ngay, không còn mảng trắng chờ video */
    video(c.loginVideo,c.loginPoster);
    track(c.musicLogin||c.musicGame);
    if(c.musicLogin||c.musicGame){mu.style.display='block';icon()}
@@ -796,25 +844,53 @@ function showAuth(note){
   L.innerHTML='<div class="sh"></div><div class="bk" id="acLbBk"><svg viewBox="0 0 40 30"><path d="M33 2L5 15l28 13-9-13z" fill="#f1d98b"/></svg>Đổi tài khoản</div>'
    +'<div class="ct"><div class="nm">👤 '+esc(g(UK)||'')+'</div><button type="button" class="go" id="acLbGo">Đang tải game...</button><div class="hint" id="acLbHt"></div></div>';
   /* video nền màn chờ: nếu lỗi thì thử lại 2 lần, vẫn lỗi thì dùng ảnh poster làm nền; chưa có cấu hình thì tải lại từ máy chủ */
-  var vTry=0;
+  var vTry=0,rndU='';
+  /* [NỀN NGẪU NHIÊN] chọn 1 trong các ảnh loadImgs (6 ảnh) làm nền gốc, video (nếu chạy được) sẽ phủ lên trên; không còn nền đen */
+  function setBase(c){try{if(rndU||!c)return;var Ls=String(c.loadImgs||'').split('|').map(function(x){return x.trim()}).filter(function(x){return x.charAt(0)==='/'&&!/["'<>\s]/.test(x)});var u=window.__rndLoginU||(Ls.length?Ls[Math.floor(Math.random()*Ls.length)]:(c.loginPoster||''));if(!u)return;rndU=u;window.__rndLoginU=u;L.style.background='#08080a url("'+API+u+'") center/100% 100% no-repeat'}catch(e){}}
   function mkv(c){
+   setBase(c);
    if(!c||!c.loginVideo||(navigator.connection&&navigator.connection.saveData))return;
    var old=L.querySelector('video');if(old)old.remove();
-   if(c.loginPoster)L.style.background='#08080a url("'+API+c.loginPoster+'") center/100% 100% no-repeat';
    var v=doc.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
    v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
-   if(c.loginPoster)v.poster=API+c.loginPoster;
+   if(rndU)v.poster=API+rndU;else if(c.loginPoster)v.poster=API+c.loginPoster;
    try{var _sv=JSON.parse(sessionStorage.getItem('acct-vt')||'null');if(_sv&&_sv.v>0){v.addEventListener('loadedmetadata',function(){try{var d=v.duration||0,t=_sv.v+(Date.now()-_sv.t)/1000;if(d>0)v.currentTime=t%d}catch(e){}},{once:true})}}catch(e){}
-   v.addEventListener('canplay',function(){v.style.opacity=1;v.play().catch(function(){})});
-   v.addEventListener('error',function(){v.remove();if(++vTry<=2)setTimeout(function(){mkv(c)},1500);else if(c.loginPoster)L.style.background='url("'+API+c.loginPoster+'") center/100% 100% no-repeat'});
+   v.addEventListener('canplay',function(){v.play().catch(function(){})});
+   v.addEventListener('playing',function(){v.style.opacity=1});
+   v.addEventListener('error',function(){v.remove();if(++vTry<=2)setTimeout(function(){mkv(c)},1500);});
    v.src=API+c.loginVideo;L.insertBefore(v,L.firstChild);vKick(v)}
   mkv(cfg);
-  if(!(cfg&&cfg.loginVideo)){try{fetch(API+'/config?t='+Date.now()).then(function(r){return r.json()}).then(function(j){try{LS.setItem('acCfg',JSON.stringify(j))}catch(e){}mkv(j)}).catch(function(){})}catch(e){}}
+  if(!(cfg&&cfg.loginVideo&&cfg.loadImgs)){try{fetch(API+'/config?t='+Date.now()).then(function(r){return r.json()}).then(function(j){try{LS.setItem('acCfg',JSON.stringify(j))}catch(e){}if(cfg&&cfg.loginVideo)setBase(j);else mkv(j)}).catch(function(){})}catch(e){}}
   doc.documentElement.appendChild(L);
   /* nút Vào game sáng ngay; bấm xong mới hiện màn loading (ảnh loading + thanh tiến độ) cho tới khi game nạp xong */
   var ready=true,busy=false,iv=0;
   L.classList.add('rd');$('acLbGo').textContent='Vào game';$('acLbHt').textContent='Bấm nút Vào game để bắt đầu';
-  function enter(){if(!ready)return;clearInterval(iv);try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
+  /* [CHỜ GIAO DIỆN ỔN ĐỊNH RỒI MỚI VÀO GAME] Bấm "Vào game": màn chờ + video vẫn giữ nguyên. Chỉ mở ra khi: trang đã nạp xong, màn tải/cổng vào game đã gỡ, canvas đã hiện,
+     và vị trí MỌI nút/icon (trong #wrap + trực tiếp dưới body) không đổi liên tục 1,2 giây (icon hiện đủ, đúng chỗ). Tối thiểu 1,5 giây, tối đa 12 giây để không bị kẹt.
+     Chỉnh nhanh: WAIT_CALM (số lần đo yên, mỗi lần 0,1 giây) · WAIT_MIN · WAIT_MAX (mili giây) */
+  var entering=false,WAIT_CALM=12,WAIT_MIN=1500,WAIT_MAX=12000;
+  function snapUI(){var m={},e=doc.querySelectorAll('#wrap *,body>*'),i,el,r,id,tg;
+   for(i=0;i<e.length;i++){el=e[i];tg=el.tagName;id=el.id;
+    if(tg==='SCRIPT'||tg==='STYLE'||tg==='CANVAS'||tg==='VIDEO'||tg==='LINK'||tg==='META')continue;
+    if(!id&&tg!=='BUTTON')continue;
+    if(el===L||L.contains(el)||/^(acLobby|spGate|ldMapOv|acctCover|cv)$/.test(id))continue;
+    r=el.getBoundingClientRect();if(!r.width&&!r.height)continue;
+    m[id||(tg+i)]=[r.left,r.top,r.width,r.height]}
+   return m}
+  function sameUI(a,b){if(!a||!b)return false;var k,n=0,j,x,y;for(k in b){n++;x=a[k];y=b[k];if(!x)return false;for(j=0;j<4;j++)if(Math.abs(x[j]-y[j])>2)return false}for(k in a)n--;return n===0}
+  function finishEnter(){try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
+  function enter(){if(!ready||entering)return;entering=true;clearInterval(iv);
+   var go=$('acLbGo'),ht=$('acLbHt');
+   try{go.textContent='Đang vào game...';go.style.pointerEvents='none';go.style.animation='none';ht.textContent='Đang dựng giao diện, vui lòng chờ...'}catch(e){}
+   try{window.dispatchEvent(new Event('resize'))}catch(e){}
+   var t0=Date.now(),prev=null,calm=0,rf=0;
+   var w=setInterval(function(){try{
+    var now=Date.now(),cur=snapUI();calm=sameUI(prev,cur)?calm+1:0;prev=cur;
+    if(!rf&&now-t0>700){rf=1;try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+    var cv=doc.getElementById('cv'),pl=window.__PL;
+    var base=doc.readyState==='complete'&&!(window.__acctHold&&window.__acctHold())&&(!pl||pl.fin)&&(!cv||cv.style.visibility!=='hidden')&&!doc.getElementById('ldMapOv')&&!doc.getElementById('spGate')&&!doc.getElementById('acctCover');
+    if((base&&calm>=WAIT_CALM&&now-t0>=WAIT_MIN)||now-t0>=WAIT_MAX){clearInterval(w);finishEnter()}
+   }catch(e){clearInterval(w);finishEnter()}},100)}
   /* chỉ nút "Vào game" mới vào game; chạm nền không làm gì và không lọt xuống game bên dưới */
   $('acLbGo').addEventListener('click',function(e){e.stopPropagation();enter()});
   ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(function(t){L.addEventListener(t,function(e){e.stopPropagation()})});
