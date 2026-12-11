@@ -21,7 +21,7 @@
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-11-c';window.__BUILD=BUILD;
+ var BUILD='2026-12-11-d';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -24239,7 +24239,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
  var fogCv=document.createElement('canvas');fogCv.width=CFG.TX;fogCv.height=CFG.TY;
  (function(){var x=fogCv.getContext('2d');x.clearRect(0,0,CFG.TX,CFG.TY)})();/* v69: mảnh chưa vẽ = trong suốt → lộ nền xa thay vì màu sương */
  function buildFar(){
-  if(!MS||FAR.done||FAR.tries>3||!ISO.on())return;FAR.tries++;/* (SỬA) chỉ dựng nền xa khi bật 2.5D và thử tối đa 3 lần (trước: lặp lại tới 60 lần mỗi ~2.5s gây giật từng đợt) */
+  if(!MS||FAR.done||FAR.tries>14||!ISO.on())return;FAR.tries++;/* (SỬA) chỉ dựng nền xa khi bật 2.5D và thử tối đa 3 lần (trước: lặp lại tới 60 lần mỗi ~2.5s gây giật từng đợt) */
   var cf=document.createElement('canvas');cf.width=FAR.W;cf.height=FAR.H;var x=cf.getContext('2d',{alpha:false});
   var sx=FAR.W/MS[0],sy=FAR.H/MS[1],nb=24,bh=MS[1]/nb,i=0,allOk=true;
   x.fillStyle='#2778b0';x.fillRect(0,0,FAR.W,FAR.H);
@@ -24278,13 +24278,13 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   if(window.__fNear){gl.texSubImage2D(gl.TEXTURE_2D,0,sx*CFG.CW,sy*CFG.CH,gl.RGBA,gl.UNSIGNED_BYTE,cc)}else{var kk=document.createElement('canvas');kk.width=CFG.CW;kk.height=CFG.CH;kk.getContext('2d').drawImage(cc,0,0);for(var z=FADE.length-1;z>=0;z--)if(FADE[z].sx===sx&&FADE[z].sy===sy)FADE.splice(z,1);FADE.push({sx:sx,sy:sy,k:kk,t:performance.now()})}
   slotI[sl]=i;slotJ[sl]=j;slotV[sl]=ok?1:2;if(ok)assetsOK=true}
  function pump(){
-  fadeStep();var hx=R.hx,hy=R.hy;
+  fadeStep();var hx=R.hx,hy=R.hy;var __pn=performance.now();if(!assetsOK&&__pn-(window.__bgRT||0)>800){window.__bgRT=__pn;window.__bgForce=true}else window.__bgForce=false;/* [SỬA NỀN] ảnh nền nạp chậm → mọi mảnh bị đánh dấu lỗi mà không bao giờ vẽ lại; nay tự thử lại */
   if(lastHx!==null&&Math.hypot(hx-lastHx,hy-lastHy)>450)clearRing();/* dịch chuyển xa → làm lại */
   lastHx=hx;lastHy=hy;
   var rx=CFG.RF+40,ry=K*rx,i0=Math.floor((hx-rx)/cwx),i1=Math.floor((hx+rx)/cwx),j0=Math.floor((hy-ry)/cwy),j1=Math.floor((hy+ry)/cwy),miss=[],i,j;
   for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
    var sx=((i%NX)+NX)%NX,sy=((j%NY)+NY)%NY,sl=sy*NX+sx;
-   if(slotI[sl]===i&&slotJ[sl]===j&&!(slotV[sl]===2&&assetsOK))continue;
+   if(slotI[sl]===i&&slotJ[sl]===j&&!(slotV[sl]===2&&(assetsOK||window.__bgForce)))continue;
    var dx=(i+.5)*cwx-hx,dy=((j+.5)*cwy-hy)/K,pr=dx*dx+dy*dy;
    /* v71: mảnh nằm ngoài màn hình (sau lưng/ngoài khung) vẽ sau, ưu tiên mảnh đang nhìn thấy */
    try{var pm=R.pj((i+.5)*cwx,(j+.5)*cwy);if(!pm||pm[0]-window.CAM<-260||pm[0]-window.CAM>window.W+260||pm[1]-(window.CAMY||0)<-200||pm[1]-(window.CAMY||0)>window.H+120)pr+=4e7}catch(e){(self.__E||Object)(e)}
