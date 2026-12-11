@@ -16,6 +16,34 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#08080a">
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
+<script id="tu-cap-nhat">
+/* [TỰ CẬP NHẬT BẢN MỚI] Mỗi lần sửa game chỉ cần đổi số BUILD bên dưới (Claude sẽ tự đổi khi gửi file mới).
+   Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
+   Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
+(function(){try{
+ var BUILD='2026-12-11-c';window.__BUILD=BUILD;
+ var t0=Date.now(),bar=null;
+ function wipe(){var ps=[];
+  try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}))}catch(e){}
+  return Promise.all(ps).catch(function(){})}
+ function reload(){wipe().then(function(){var u=location.pathname+location.search.replace(/([?&])_v=\d+&?/,'$1').replace(/[?&]$/,'');u+=(u.indexOf('?')<0?'?':'&')+'_v='+Date.now()+location.hash;location.replace(u)})}
+ function showBar(){if(bar)return;bar=document.createElement('div');
+  bar.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483646;background:rgba(20,30,60,.95);color:#fff;border:2px solid #ffd98a;border-radius:14px;padding:8px 14px;font:bold 14px sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px #0008';
+  bar.innerHTML='🆕 Có bản game mới <button style="font:bold 14px sans-serif;border:0;border-radius:10px;padding:6px 12px;background:#ffd23d;color:#3a2600;cursor:pointer">Cập nhật</button>';
+  bar.querySelector('button').onclick=function(e){e.stopPropagation();reload()};
+  ['pointerdown','touchstart','mousedown'].forEach(function(n){bar.addEventListener(n,function(e){e.stopPropagation()})});
+  document.body.appendChild(bar)}
+ function check(){if(document.hidden||!window.fetch)return;
+  fetch(location.pathname+'?_chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(tx){
+   var m=/var BUILD='([^']+)'/.exec(tx||'');if(!m||m[1]===BUILD)return;
+   var k='build_reload_'+m[1],did=false;try{did=sessionStorage.getItem(k)==='1'}catch(e){}
+   if(Date.now()-t0<20000&&!did){try{sessionStorage.setItem(k,'1')}catch(e){}reload()}/* mới mở game → tải lại luôn (chỉ 1 lần, không lặp) */
+   else showBar()}).catch(function(){})}
+ setTimeout(check,1500);setInterval(check,5*60*1000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+}catch(e){}})();
+</script>
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <style id="anti-copy-css">html,body{-webkit-touch-callout:none}img,video,canvas{-webkit-user-drag:none;user-drag:none}</style>
@@ -1112,6 +1140,8 @@ p{font-size:13px;opacity:.8;margin:8px 0}
 
 #avt{position:absolute;left:8px;top:6px;width:48px;height:48px;border-radius:50%;border:2px solid #ffd98a;background:#0a1d3a url(assets/001_2118c036.webp) center/cover;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:6;padding:0;cursor:pointer;touch-action:manipulation}
 #avt:active{transform:scale(.94)}
+#avt:not(.avt-ok){opacity:0}
+#avt{transition:opacity .15s}
 #mnu{position:absolute;left:0;top:0;width:38%;max-width:560px;min-width:250px;height:96%;max-height:none;display:none;flex-direction:column;background:#eee4d4;color:#5a4635;border:3px solid #8b6a45;border-radius:8px;z-index:15;text-align:left;font-size:13px;overflow:hidden;box-shadow:0 3px 0 #4d3826,0 8px 20px rgba(0,0,0,.35);image-rendering:auto;transform:none;transform-origin:top left}
 #mnu .tb{display:flex;gap:3px;padding:4px 4px 0;background:#d7c6aa;border-bottom:2px solid #8b6a45}
 #mnu .tb button{flex:1;border:2px solid #9b7b52;border-bottom:0;background:linear-gradient(#fff7e8,#d9c7aa);color:#5b4939;font:700 15px "Trebuchet MS",system-ui,sans-serif;padding:6px 3px 5px;cursor:pointer;border-radius:8px 8px 0 0;text-shadow:0 1px #fff;box-shadow:inset 0 1px #fff}
@@ -5214,7 +5244,7 @@ window.__sharpCv=function(src,amt){try{if(!src||!(amt>0))return src;var w=src.na
   try{if(window.fx)fx.length=0}catch(e){(self.__E||Object)(e)}
   lock=Date.now()+900;showName(NAMES[id]);
  }
- /* ═══ CAMERA DỌC: bay lên cao thì màn hình cuộn lên theo  ═══
+ /* ═══ CAMERA DỌC: bay lên cao thì màn hình cuộn lên theo  ═══ */
  window.CAMY=0;
  const camMin=()=>-360;/* dùng chung mọi map: ảnh nền đều có phần trời nối dài phía trên ≥ 360 */
  window.__camY=function(dt){
@@ -17109,13 +17139,13 @@ let COL=BASE;
    var bw=b-a+1,bh=f-e+1,sz=Math.max(bw,bh*.8)*1.06,sx=a+bw/2-sz/2,sy=e-sz*.04;/* thu nhỏ: lấy cả đầu + vai, không cắt mất mặt */
    var o=document.createElement('canvas');o.width=o.height=96;var q=o.getContext('2d');
    q.imageSmoothingQuality='high';q.drawImage(im,sx,sy,sz,sz,0,0,96,96);
-   var av=document.getElementById('avt');if(av){av.style.backgroundImage='url('+o.toDataURL('image/png')+')';av.style.backgroundSize='cover';av.style.backgroundPosition='center'}
+   var av=document.getElementById('avt');if(av){av.style.backgroundImage='url('+o.toDataURL('image/png')+')';av.style.backgroundSize='cover';av.style.backgroundPosition='center';av.classList.add('avt-ok')}
    last=key}catch(e){(self.__E||Object)(e)}}
  function tick(){
   if(busy)return;var s=curSrc();if(!s||s.k===last)return;busy=true;
   if(typeof s.u!=='string'){paint(s.u,s.k);busy=false;return}
   var im=new Image();im.onload=function(){paint(im,s.k);busy=false};im.onerror=function(){busy=false;last=s.k};im.src=s.u}
- setInterval(tick,700);setTimeout(tick,300)})();
+ setInterval(tick,700);setTimeout(tick,300);setTimeout(function(){var a=document.getElementById('avt');if(a)a.classList.add('avt-ok')},2500)})();
 </script>
 <script id="ft-grid">
 /* (SỬA) Các nút Điểm danh/Quà/Treo máy/Chợ/Cửa hàng/Tin mới/Thú cưng/Xếp hạng: xếp lưới 3 cột nhiều dòng + nút tam giác thu gọn/mở rộng */
@@ -17796,7 +17826,7 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
 setInterval(function(){try{
  var m=String(window.__REALMAP||window.MAPID||'');
  var ago=L.t?Math.round((Date.now()-L.t)/1000)+'s':'chua';
- d.textContent='[DEBUG] map='+m+' an='+document.hidden+' token='+(sessionStorage.getItem('acct-token')||localStorage.getItem('acct-token')?'co':'?')+'\n'
+ d.textContent='[DEBUG ban '+(window.__BUILD||'?')+'] lod='+(window.__plLOD?window.__plLOD.count():'?')+' map='+m+' an='+document.hidden+' token='+(sessionStorage.getItem('acct-token')||localStorage.getItem('acct-token')?'co':'?')+'\n'
   +'gui='+sent+' lan, tra loi '+ago+' truoc, ok='+L.ok+' nguoikhac='+L.n+(L.err?' LOI:'+L.err:'')+'\n'
   +'ten: '+L.names+'\n'
   +'hook='+(window.__opHooked?'ok':'CHUA')+' sortAll='+(window.__opCalls||0)+' ve='+(window.__opDrawn||0)+' P='+(window.__opP?Object.keys(window.__opP).length:0)
@@ -28633,13 +28663,13 @@ window.__liveMic={start:start,stop:stop,on:function(){return on},pcs:function(){
   /* ── toast + bảng ── */
   var tt=document.createElement('div');tt.style.cssText='position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:99999;background:rgba(40,16,16,.92);color:#ffe9b0;border:2px solid #e0a040;border-radius:10px;padding:8px 14px;font:bold 13px "Trebuchet MS",sans-serif;display:none;text-align:center;pointer-events:none;max-width:90vw';document.body.appendChild(tt);
   var tto=0;function toast(s){tt.textContent=s;tt.style.display='block';clearTimeout(tto);tto=setTimeout(function(){tt.style.display='none'},4200)}
-  var css=document.createElement('style');css.textContent='#trBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99998;width:min(340px,92vw);display:none;background:#eee4d4;color:#5a4635;border:3px solid #8b6a45;border-radius:10px;font-family:"Trebuchet MS",sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}'
-   +'#trBox .hd{display:flex;align-items:center;padding:8px 10px;border-bottom:2px solid #c5ad8b}#trBox .hd b{flex:1;font-size:15px}'
-   +'#trBox button{font:bold 12px "Trebuchet MS",sans-serif;border:2px solid #8b6a45;border-radius:6px;background:#ffd86b;color:#513514;padding:4px 9px;cursor:pointer}'
-   +'#trBox .bd{padding:8px 10px}#trBox .rw{display:flex;align-items:center;gap:8px;background:#f7f0e4;border:2px solid #c5ad8b;border-radius:6px;padding:6px 8px;margin-bottom:6px}'
-   +'#trBox .rw i{font-style:normal;width:60px;font-size:15px;letter-spacing:1px;color:#e0a000;text-shadow:0 0 2px #5a3a00}#trBox .rw span{flex:1;font-size:13px}#trBox .rw b{font-size:17px}'
-   +'#trBox .sm{font-size:11px;opacity:.8;line-height:1.4;margin-top:2px}';document.head.appendChild(css);
-  var box=document.createElement('div');box.id='trBox';document.body.appendChild(box);var open=false;
+  var css=document.createElement('style');css.textContent='#vbTrBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99998;width:min(340px,92vw);display:none;background:#eee4d4;color:#5a4635;border:3px solid #8b6a45;border-radius:10px;font-family:"Trebuchet MS",sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}'
+   +'#vbTrBox .hd{display:flex;align-items:center;padding:8px 10px;border-bottom:2px solid #c5ad8b}#vbTrBox .hd b{flex:1;font-size:15px}'
+   +'#vbTrBox button{font:bold 12px "Trebuchet MS",sans-serif;border:2px solid #8b6a45;border-radius:6px;background:#ffd86b;color:#513514;padding:4px 9px;cursor:pointer}'
+   +'#vbTrBox .bd{padding:8px 10px}#vbTrBox .rw{display:flex;align-items:center;gap:8px;background:#f7f0e4;border:2px solid #c5ad8b;border-radius:6px;padding:6px 8px;margin-bottom:6px}'
+   +'#vbTrBox .rw i{font-style:normal;width:60px;font-size:15px;letter-spacing:1px;color:#e0a000;text-shadow:0 0 2px #5a3a00}#vbTrBox .rw span{flex:1;font-size:13px}#vbTrBox .rw b{font-size:17px}'
+   +'#vbTrBox .sm{font-size:11px;opacity:.8;line-height:1.4;margin-top:2px}';document.head.appendChild(css);
+  var box=document.createElement('div');box.id='vbTrBox';document.body.appendChild(box);var open=false;
   function zoneName(){var best=null,bd=1e9;VN.cities.forEach(function(q){var d=Math.abs(q.y-Y_LO);if(d<bd){bd=d;best=q}});return best?best.n:''}
   function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
   function render(){ensure();var now=Date.now(),rows='';
