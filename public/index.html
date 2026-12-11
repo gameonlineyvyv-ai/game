@@ -21,7 +21,7 @@
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-11-h';window.__BUILD=BUILD;
+ var BUILD='2026-12-11-i';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -31338,7 +31338,8 @@ function tick(dt){
  if(e.vhp<=0){e.vhp=0;return endPk('w')}
  /* đối thủ ảo đuổi đánh bạn (tấn công do vòng lặp quái của game xử lý: m.atk, m.cd) */
  var q=Math.hypot(h.x-e.x,h.y-e.y);
- if(q>30){var sp=95*dt;e.x+=(h.x-e.x)/q*sp;e.y+=(h.y-e.y)/q*sp;e.x=Math.max(10,Math.min(WW-10,e.x));e.y=Math.max(GY,Math.min(GYM,e.y))}
+ if(!SIM){var o=(window.__opP||{})[e.name];if(o){e.rx=o.x;e.ry=o.y}else if(e.rx==null){e.rx=e.x;e.ry=e.y}e.x=e.rx;e.y=e.ry}
+ else if(q>30){var sp=95*dt;e.x+=(h.x-e.x)/q*sp;e.y+=(h.y-e.y)/q*sp;e.x=Math.max(10,Math.min(WW-10,e.x));e.y=Math.max(GY,Math.min(GYM,e.y))}
  e.fl=0;D.hs=(D.hs||0)+dt;if(D.hs>.25){D.hs=0;hudFight()}}
 function endPk(out,why,srv){if(out==='w'){try{window.__nv&&window.__nv.add('duel')}catch(e){(self.__E||Object)(e)}}
  var d=D;if(!d||d.st==='end')return;
@@ -31441,7 +31442,8 @@ function csRun(name,np,did,inc){
   if(real){
    /* [v137] ĐỒNG BỘ THẬT: đếm đòn đánh của mình, nội suy vị trí đối thủ, máy chủ giữ máu 2 bên */
    var at=h.atkT||0;if(at>0&&cc.pat<=0){cc.an++;cc.lan=nowT}cc.pat=at;
-   if(cc.ox!=null){var kk=Math.min(1,.033*10);e.x+=(cc.ox-e.x)*kk;e.y+=(cc.oy-e.y)*kk;e.x=Math.max(10,Math.min(WW-10,e.x));e.y=Math.max(GY,Math.min(GYM,e.y))}
+   if(!SIM&&cc.ox==null){var o=(window.__opP||{})[cc.name];if(o){e.rx=o.x;e.ry=o.y}else if(e.rx==null){e.rx=e.x;e.ry=e.y}e.x=e.rx;e.y=e.ry}
+    if(cc.ox!=null){var kk=Math.min(1,.033*10);e.x+=(cc.ox-e.x)*kk;e.y+=(cc.oy-e.y)*kk;e.x=Math.max(10,Math.min(WW-10,e.x));e.y=Math.max(GY,Math.min(GYM,e.y))}
    if(h.hp<=0)return csEnd('💀 '+cc.name+' đã hạ gục bạn trong cừu sát','#ff8c96','l');
    if(nowT-cc.ls>10000)return csEnd('Mất kết nối với '+cc.name+' nên cừu sát kết thúc','#d9c8ff','l');
    cc.sy+=.033;
