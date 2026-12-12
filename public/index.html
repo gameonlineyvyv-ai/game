@@ -22,7 +22,7 @@
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-12-j';window.__BUILD=BUILD;
+ var BUILD='2026-12-12-n';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -2852,7 +2852,7 @@ function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);w
  bots.forEach(b=>{const q=Math.hypot(b.tx-b.x,b.ty-b.y);if(q<6){b.tx=20+Math.random()*(WW-40);b.ty=GY+Math.random()*(GYM-GY)}else{b.x+=(b.tx-b.x)/q*60*dt;b.y+=(b.ty-b.y)/q*60*dt;b.dist=(b.dist||0)+60*dt}});
  shake*=.86;c.save();if(shake>.3)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  c.clearRect(-20,-20,W+40,H+40);
-  {const tx=Math.max(0,Math.min(WW-W,h.x-W/2));/* [MƯỢT v77] camera bám mượt; nhảy xa/đổi map/chế độ 3D thì bám ngay */if(window.__ISO&&window.__ISO.on()||window.__camT===undefined||Math.abs(tx-CAM)>W*.45||window.__camMap!==window.MAPID){CAM=tx}else{CAM+=(tx-CAM)*(1-Math.exp(-dt*16));if(Math.abs(tx-CAM)<.05)CAM=tx}window.__camT=tx;window.__camMap=window.MAPID}
+  {const tx=Math.max(0,Math.min(WW-W,h.x-W/2));/* [MƯỢT v77] camera bám mượt; nhảy xa/đổi map/chế độ 3D thì bám ngay */if(window.__camT===undefined||Math.abs(tx-CAM)>W*.45||window.__camMap!==window.MAPID){CAM=tx}else if(window.__ISO&&window.__ISO.on()){CAM=window.__camFilt?window.__camFilt(CAM,tx,dt,W*.45):tx}else{CAM+=(tx-CAM)*(1-Math.exp(-dt*16));if(Math.abs(tx-CAM)<.05)CAM=tx}window.__camT=tx;window.__camMap=window.MAPID}
   if(window.__camY)window.__camY(dt);const CY=window.CAMY||0,DYc=cv.height/H;
   c.translate(window.__MV?-CAM:-Math.round(CAM*DPR)/DPR,window.__MV?-CY:-Math.round(CY*DYc)/DYc);
   if(!window.__GLON){c.fillStyle='#8fb58f';c.fillRect(CAM,CY,W,H)}
@@ -5268,7 +5268,9 @@ window.__sharpCv=function(src,amt){try{if(!src||!(amt>0))return src;var w=src.na
  }
  /* ═══ CAMERA DỌC: bay lên cao thì màn hình cuộn lên theo  ═══ */
  window.CAMY=0;
- const camMin=()=>-360;/* dùng chung mọi map: ảnh nền đều có phần trời nối dài phía trên ≥ 360 */
+ /* [CAMERA ÊM] bộ lọc camera cho map 3D: bám nhân vật nhưng BỎ QUA dao động nhỏ (nhún theo bước chân, thú cưỡi lên xuống...). Vùng chết window.__camDZ (px, mặc định 18; 0 = bám cứng như bản -k): nhân vật lệch khỏi tâm trong vùng này thì camera đứng yên; ra ngoài vùng thì camera trượt êm theo (tốc độ 8/giây); nhảy xa (> big) thì bám ngay. Chỉnh trong ⚙ Cài đặt → Màn hình → Độ êm camera. */
+window.__camFilt=function(cur,t,dt,big){var dz=(window.__camDZ==null?18:+window.__camDZ),d=t-cur,a=Math.abs(d);if(!isFinite(cur)||!isFinite(t))return t;if(dz<=0||a>big)return t;if(a<=dz)return cur;var g=t-(d>0?dz:-dz);return cur+(g-cur)*(1-Math.exp(-(dt||.016)*8))};
+const camMin=()=>-360;/* dùng chung mọi map: ảnh nền đều có phần trời nối dài phía trên ≥ 360 */
  window.__camY=function(dt){
   let t=0;
   {const vy=h.y-(h.z||0);t=Math.max(camMin(),Math.min(0,vy-270))/* chân nhân vật ở ~60% chiều cao màn hình → thân người nằm giữa màn hình */}
@@ -18596,9 +18598,13 @@ function tScr(){var rows=[sec('Camera')];var z=findZB();
  if(z){z.classList.add('zb');r._l.appendChild(z);var n=el('div','sub');n.id='stZn';n.style.display='none';n.textContent='Bản đồ này không dùng kính lúp.';r.appendChild(n)}
  else r.appendChild(note('Chưa có kính lúp.'));
  rows.push(r);
-  rows.push(sliderRow('Góc nhìn lên / xuống','Kéo sang phải = nhìn thẳng từ trên xuống · kéo sang trái = nhìn xiên, thấy xa hơn. Chỉ nghiêng lên/xuống, không xoay ngang. Mặc định 30°',20,80,5,function(){return tiltDeg},function(v){tiltDeg=v;sv('set_tilt',v);applyTilt()},function(v){return v+'°'}));
+  rows.push(sliderRow('Góc nhìn lên / xuống','Kéo sang phải = nhìn cao từ trên xuống (tối đa 50°) · kéo sang trái = nhìn thấp, xiên, thấy xa hơn (thấp nhất 10°). Chỉ nghiêng lên/xuống, không xoay ngang. Mặc định 30°',10,50,5,function(){return tiltDeg},function(v){tiltDeg=v;sv('set_tilt',v);applyTilt()},function(v){return v+'°'}));
+  rows.push(sliderRow('Độ êm camera','Camera bám nhân vật nhưng bỏ qua rung nhỏ do nhún theo bước chân / thú cưỡi lên xuống. Kéo sang phải = êm hơn, sang trái = bám sát hơn (0 = bám cứng). Mặc định 18',0,40,2,function(){return camDZ},function(v){camDZ=v;window.__camDZ=v;sv('set_camdz',v)},function(v){return v===0?'Bám cứng':v+'px'}));
   rows.push(btnRow('Khôi phục góc nhìn','Về góc mặc định (30°)','Mặc định',function(){tiltDeg=TILT_DEF;sv('set_tilt',TILT_DEF);applyTilt();render(true)}));
- rows.push(sec('Hình ảnh'));
+ rows.push(sec('Tầm nhìn'));
+  rows.push(radioRow('Tầm nhìn nền','Nền chi tiết rộng tới đâu; vật thể (cây, quái, NPC) ngoài tầm sẽ hiện dần khi đi tới. Xa = thấy rộng nhưng nặng hơn, máy giật thì chọn Vừa hoặc Gần. Đổi xong bấm nút bên dưới để tải lại game.',[['near','Gần (nhẹ nhất)'],['mid','Vừa'],['far','Xa (mặc định)']],function(){var v=g('set_view','far');return v==='near'||v==='mid'?v:'far'},function(v){sv('set_view',v)}));
+  rows.push(btnRow('Áp dụng tầm nhìn','Lưu game rồi tải lại để đổi tầm nhìn nền','Tải lại',function(){try{if(typeof save==='function')save()}catch(e){(self.__E||Object)(e)}setTimeout(function(){location.reload()},250)}));
+  rows.push(sec('Hình ảnh'));
  rows.push(sliderRow('Độ sáng màn hình','Kéo sang phải cho sáng hơn, như chỉnh độ sáng điện thoại (100% = gốc)',50,200,5,function(){return Math.round((window.__BF||1.4)*100)},function(v){try{window.__setBright&&window.__setBright(v/100)}catch(e){(self.__E||Object)(e)}},function(v){return v+'%'}));
  rows.push(btnRow('Khôi phục độ sáng','Về mức sáng mặc định (140%)','Mặc định',function(){try{window.__setBright&&window.__setBright(1.4)}catch(e){(self.__E||Object)(e)}render(true)}));
  rows.push(radioRow('Độ nét hình ảnh','Máy nóng hoặc giật thì chọn Tiết kiệm',[[9,'Siêu max (100% màn hình)'],[2,'Siêu nét (mặc định)'],[1.5,'Nét'],[1,'Tiết kiệm (mượt, đỡ nóng)']],function(){return dpSet>=9?9:(dpSet>=2?2:(dpSet>=1.5?1.5:1))},function(v){dpSet=+v;sv('set_dp',v);applyDp(false)}));
@@ -18614,9 +18620,10 @@ function tAcc(){var b=acctBtn(),nm=b?b.textContent.replace(/^[\s\uD83D\uDC64]+/,
   clearTimeout(confirmT);confirmT=0;close();a.click();setTimeout(function(){var x=$('acO');if(x)x.click()},60)},'dg');
  if(!b){s2._b.disabled=true}
  rows.push(s2);return rows}
-/* [GÓC NHÌN LÊN/XUỐNG] Cài đặt → Màn hình → "Góc nhìn lên / xuống". CHỈ nghiêng camera lên/xuống (độ cao so với mặt đất, 20°–80°, mặc định 30° = như cũ); KHÔNG xoay ngang/xoay vòng.
+/* [GÓC NHÌN LÊN/XUỐNG] Cài đặt → Màn hình → "Góc nhìn lên / xuống". CHỈ nghiêng camera lên/xuống (độ cao so với mặt đất, 10°–50°, mặc định 30° = như cũ); KHÔNG xoay ngang/xoay vòng.
    Nhớ lại lần sau (khoá set_tilt). Mỗi lần vào map, __RT.reset() về góc đã chọn thay vì mặc định. Khoá xoay: mỗi khung ép góc xoay (tgt/hold) về 0. Map Vận Tiêu vẫn tự đặt camera riêng khi vào map (applyCam), sau đó chỉnh được. */
-var TILT_DEF=30,tiltDeg=Math.max(20,Math.min(80,num(g('set_tilt',TILT_DEF),TILT_DEF)));
+var camDZ=Math.max(0,Math.min(40,num(g('set_camdz',18),18)));window.__camDZ=camDZ;
+var TILT_DEF=30,tiltDeg=Math.max(10,Math.min(50,num(g('set_tilt',TILT_DEF),TILT_DEF)));
 function tiltK(){return Math.sin(tiltDeg*Math.PI/180)}
 function applyTilt(){try{var R=window.__RT;if(!R)return;R.tgt=0;R.hold=0;R.tk=tiltK()}catch(e){(self.__E||Object)(e)}}
 try{var RT0=window.__RT;if(RT0&&!RT0.__tiltPatched){RT0.__tiltPatched=1;
@@ -20903,7 +20910,7 @@ function buildRock3D(o){
      if(tg&&!inside(tg.x,tg.y))tg={x:h.x,y:h.y}}}}catch(e){(self.__E||Object)(e)}return r};
   /* camera dọc */
   var _cam=window.__camY;window.__camY=function(dt){if(!ISO.on()){if(_cam)_cam(dt);return}
-   var t=Math.max(0,Math.min(VH-H,h.y-(H>450?H/2:270))),d=t-(window.CAMY||0);window.CAMY=Math.abs(d)<.05?t:(window.CAMY||0)+d*Math.min(1,(dt||.016)*9)};/* [zoom] thu xa thì nhân vật ở GIỮA màn hình */
+   var t=Math.max(0,Math.min(VH-H,h.y-(H>450?H/2:270))),d=t-(window.CAMY||0);window.CAMY=window.__camFilt?window.__camFilt(window.CAMY||0,t,dt,H*.45):t/* [CAMERA ÊM] camera dọc dùng bộ lọc window.__camFilt (vùng chết + trượt êm) thay vì bám cứng/bám trễ; kiểu cũ: window.CAMY=Math.abs(d)<.05?t:(window.CAMY||0)+d*Math.min(1,(dt||.016)*9) */};/* [zoom] thu xa thì nhân vật ở GIỮA màn hình */
   /* kích thước map */
   var _mw=window.mapWW;window.mapWW=function(){return ISO.on()?VW:(_mw?_mw():TW*3)};
   /* cổng cũ ở mép trái không còn ý nghĩa trong bản đồ mới */
@@ -24260,8 +24267,10 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
  var R=window.__RT,ISO=window.__ISO,cv=document.getElementById('cv'),wrap=document.getElementById('wrap');
  if(!R||!ISO||typeof ISO.bgTo!=='function'||!cv||!wrap){console.warn('gl-persp: thiếu module');return}
  var K=.5;
- var CFG={d:1.4,TX:3072,TY:1536,CW:128,CH:64,RF:900,RO:2200,D:2400,rs:.6,on:true};/* [SỬA] độ phối cảnh mặc định 3000 -> 2400 (nhìn 3D hơn, ít rung) *//* v74: RO = tầm nhìn VẬT THỂ (cây, quái, NPC); RF chỉ còn là vòng nền chi tiết *//* v68: nhìn xa · RF = tầm nhìn (đơn vị thế giới; gốc 600) · TX/TY = vòng nền, phải ≥ 3.6×RF (TX) và ≥ 1.8×RF (TY); nếu máy lag: RF 900 + TX/TY 3072/1536, hoặc RF 600 + 2048/1024 */
- try{var sv=JSON.parse(localStorage.getItem('glbg91')||'{}');if(sv.D>0)CFG.D=sv.D;/* [SỬA] luôn BẬT WebGL khi mở game (bỏ nhớ trạng thái tắt cũ); cấu hình lưu mới ở khoá glbg91 */if(sv.rs>0)CFG.rs=sv.rs;if(sv.RO>0&&sv.ro2)CFG.RO=sv.RO}catch(e){(self.__E||Object)(e)}/* v30: tầm nhìn vật thể mặc định 3200 (xa hơn); giá trị cũ đã lưu trước đó bị bỏ qua, chọn lại thì lưu từ đó */
+ var CFG={d:1.4,TX:4096,TY:2048/* [XOÁ DẢI MỜ XA] vòng nền 3072x1536 -> 4096x2048 để mở rộng vùng nền chi tiết (máy không hỗ trợ sẽ tự về cỡ cũ) */,CW:128,CH:64,RF:900,RO:2200,D:2400,rs:1,on:true};/* [SỬA] độ phối cảnh mặc định 3000 -> 2400 (nhìn 3D hơn, ít rung) *//* v74: RO = tầm nhìn VẬT THỂ (cây, quái, NPC); RF chỉ còn là vòng nền chi tiết *//* v68: nhìn xa · RF = tầm nhìn (đơn vị thế giới; gốc 600) · TX/TY = vòng nền, phải ≥ 3.6×RF (TX) và ≥ 1.8×RF (TY); nếu máy lag: RF 900 + TX/TY 3072/1536, hoặc RF 600 + 2048/1024 */
+ try{var sv=JSON.parse(localStorage.getItem('glbg91')||'{}');if(sv.D>0)CFG.D=sv.D;/* [SỬA] luôn BẬT WebGL khi mở game (bỏ nhớ trạng thái tắt cũ); cấu hình lưu mới ở khoá glbg91 *//*[XOÁ MỜ] luôn vẽ nền 100% độ phân giải*/if(sv.RO>0&&sv.ro2)CFG.RO=sv.RO}catch(e){(self.__E||Object)(e)}/* v30: tầm nhìn vật thể mặc định 3200 (xa hơn); giá trị cũ đã lưu trước đó bị bỏ qua, chọn lại thì lưu từ đó */
+ /* [TẦM NHÌN NỀN] ⚙ Cài đặt → Màn hình → "Tầm nhìn nền" (đổi xong tải lại game). RF = bán kính nền chi tiết · d = độ mịn ảnh nền (nhỏ = mỗi mảnh phủ rộng hơn, cùng bộ nhớ) · RO = tầm hiện vật thể (cây, quái, NPC): ngoài tầm này vật thể chưa vẽ, đi tới đâu hiện ra tới đó (đỡ lag). Ràng buộc: (RF+40)*d <= 1536 (vừa vòng nền 3072x1536). */
+ try{var _vw=localStorage.getItem('set_view')||'far',_VP=({near:[900,1.4,1100],mid:[1200,1.15,1400],far:[2200,.9,2000]})[_vw]||[2200,.9,2000];/* [XOÁ DẢI MỜ XA] far: RF 1500->2200, RO 1700->2000 (ràng buộc (RF+40)*d<=2048 với vòng 4096x2048) */CFG.RF=_VP[0];CFG.d=_VP[1];CFG.RO=_VP[2]}catch(e){(self.__E||Object)(e)}
  function saveCfg(){try{localStorage.setItem('glbg91',JSON.stringify({D:CFG.D,on:CFG.on,rs:CFG.rs,RO:CFG.RO,ro2:1}))}catch(e){(self.__E||Object)(e)}}
  var FOG=[.69,.80,.88],SKY=[.42,.64,.86];window.__GLCOL={FOG:FOG,SKY:SKY,GRD:[.626,.619,.438]};/* v86: 3 map hoạt động đổi màu sương/trời/đất xa theo từng map */
 
@@ -24274,7 +24283,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
  try{var _mt=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(_mt<CFG.TX){CFG.TX=2048;CFG.TY=1024;CFG.RF=600}}catch(e){(self.__E||Object)(e)}/* máy không hỗ trợ texture lớn → quay về cỡ cũ */
  var glOK=true,prog,tex,ftex,U={};
  /* [v69] NỀN XA: vẽ cả bản đồ 1 lần thành texture thấp độ phân giải (chia dải, không đứng máy). Vùng ngoài vòng chi tiết dùng texture này thay vì sương trắng. */
- var FAR={W:1024,H:2048,done:false,cv:null,tries:0};
+ var FAR={W:1024,H:2048,done:false,cv:null,tries:99};/* [BỎ VIỀN MỜ] tries:99 = không dựng ảnh nền xa nữa (đặt lại 0 để bật lại kiểu cũ + khôi phục 3 dòng shader fr/fcol/rw) */
  var MS=null;try{MS=ISO.mapSize&&ISO.mapSize()}catch(e){(self.__E||Object)(e)}
  var VS='#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}';
  var FS='#version 300 es\nprecision highp float;\n'
@@ -24296,11 +24305,11 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
  +' vec2 tc=(uOrg+vec2(g.x,g.y*uKy)*uDen)/uTS;\n'
  +' vec4 tn=texture(uTex,tc);\n'
  +' vec2 wp=(uHero+vec2(g.x,g.y*uKy))/uMap;\n'
- +' vec3 fr=texture(uFar,clamp(wp,0.,1.)).rgb;\n'
+ +' vec4 av=textureLod(uTex,vec2(.5),11.);vec3 fr=mix(vec3(.626,.619,.438),av.rgb/max(av.a,.02),step(.05,av.a));/*[BỎ VIỀN MỜ] màu nền xa = màu trung bình của nền chi tiết (không còn ảnh nền xa bị nhòe)*/\n'
  +' float ins=step(0.,wp.x)*step(wp.x,1.)*step(0.,wp.y)*step(wp.y,1.);\n'
  +' fr=mix(vec3(.153,.47,.69),fr,ins);\n'
- +' vec3 fcol=mix(mix(vec3(.626,.619,.438),uGrd,uActG),fr,uFarOn);/*v30: màu đất giống nền gần (trước là xanh lá chói)*/\n'
- +' float rw=1.-smoothstep(uRF*.80,uRF*.99,gd);\n'
+ +' vec3 fcol=mix(fr,uGrd,uActG);/*v30: màu đất giống nền gần (trước là xanh lá chói)*/\n'
+ +' float rw=1.-step(uRF*.995,gd);/*[XOÁ DẢI MỜ XA] trước .93->.99: dải chuyển mờ rộng ~6%, nay chỉ còn mép rất mỏng*/\n'
  +' vec3 col=tn.rgb*rw+fcol*(1.-tn.a*rw);\n'
  +' float fOld=smoothstep(uRF*.86,uRF*.99,gd);\n'
  +' float fNew=smoothstep(uRF*.6,uRF*6.,gd)*.5;\n'
@@ -24320,7 +24329,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
  +' sc=mix(sc,vec3(1.,.95,.84),(1.-smoothstep(0.,70.,dh))*.3);}\n'
  +' col=mix(col,sc,step(den0,eps));\n'
  +' float lu=dot(col,vec3(.299,.587,.114));col=mix(vec3(lu),col,1.4);col=clamp((col-.5)*1.1+.52,0.,1.);/*v84: tăng màu nền: 1.4 = độ đậm màu, 1.1 = tương phản*/\n'
-  +' if(uVT>.5){col=mix(col,uFog,(1.-smoothstep(0.,.5,s))*.45*step(eps,den0));col*=vec3(1.05,1.02,.95);vec2 vv=p/uLog-.5;col*=1.-dot(vv,vv)*.55;}\n oc=vec4(col,1.);\n}';
+  +' if(uVT>.5){col=mix(col,uFog,(1.-smoothstep(0.,.5,s))*.45*step(eps,den0));col*=vec3(1.05,1.02,.95);}\n oc=vec4(col,1.);\n}';
  function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('shader: '+gl.getShaderInfoLog(s));return s}
  function buildGL(){
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
@@ -24382,7 +24391,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   var x0=i*cwx,y0=j*cwy;
   cx.setTransform(CFG.d,0,0,CFG.d,-x0*CFG.d,-y0*CFG.d);
   var ok=false;try{ok=ISO.bgTo(cx,x0,y0,cwx,cwy,0)}catch(e){console.error('bgTo',e)}
-  if(window.__fNear){gl.texSubImage2D(gl.TEXTURE_2D,0,sx*CFG.CW,sy*CFG.CH,gl.RGBA,gl.UNSIGNED_BYTE,cc)}else{var kk=document.createElement('canvas');kk.width=CFG.CW;kk.height=CFG.CH;kk.getContext('2d').drawImage(cc,0,0);for(var z=FADE.length-1;z>=0;z--)if(FADE[z].sx===sx&&FADE[z].sy===sy)FADE.splice(z,1);FADE.push({sx:sx,sy:sy,k:kk,t:performance.now()})}
+  if(true){gl.texSubImage2D(gl.TEXTURE_2D,0,sx*CFG.CW,sy*CFG.CH,gl.RGBA,gl.UNSIGNED_BYTE,cc)}else{var kk=document.createElement('canvas');kk.width=CFG.CW;kk.height=CFG.CH;kk.getContext('2d').drawImage(cc,0,0);for(var z=FADE.length-1;z>=0;z--)if(FADE[z].sx===sx&&FADE[z].sy===sy)FADE.splice(z,1);FADE.push({sx:sx,sy:sy,k:kk,t:performance.now()})}
   slotI[sl]=i;slotJ[sl]=j;slotV[sl]=ok?1:2;if(ok)assetsOK=true}
  function pump(){
   fadeStep();var hx=R.hx,hy=R.hy;var __pn=performance.now();if(!assetsOK&&__pn-(window.__bgRT||0)>800){window.__bgRT=__pn;window.__bgForce=true}else window.__bgForce=false;/* [SỬA NỀN] ảnh nền nạp chậm → mọi mảnh bị đánh dấu lỗi mà không bao giờ vẽ lại; nay tự thử lại */
@@ -24430,7 +24439,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   var s=D/den;return [R.hx+rx*s,R.hy+rz*k*s,s,Math.sqrt(gx*gx+gz*gz)]};
  function smooth(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
  function ROe(){return CFG.RO}/* v30: vật thể luôn thấy tới tầm RO, không bị cắt ở vòng nền chi tiết khi ảnh nền xa chưa dựng xong */
- function fogA(gd){var r=ROe();return 1-smooth(r*.88,r*1.0,gd)}
+ function fogA(gd){return 1}/* [BỎ VÒNG MỜ] trước: 1-smooth(r*.88,r*1.0,gd) làm vật thể mờ dần ở xa; nay vật thể rõ nét tới tầm RO rồi hiện dần khi đi tới */
  /* màn hình (px logic) → thế giới (nghịch đảo chính xác của phép chiếu, dùng cho chạm để di chuyển) */
  R.pun=function(sx,sy){
   var D=CFG.D,k=Math.min(1,Math.max(.02,R.k)),cs=Math.sqrt(Math.max(0,1-k*k)),co=Math.cos(R.yaw),si=Math.sin(R.yaw);
@@ -25738,7 +25747,7 @@ function goDraw(m,ty,t,x,y,ag){var G=window.__GOB3D,A=window.__GOB3D_ATK,im=scim
   gr=g.createLinearGradient(0,-EXT,0,h);gr.addColorStop(0,P[1]);gr.addColorStop(1,P[2]);g.fillStyle=gr;g.fillRect(0,-EXT,w,h+EXT);
   for(i=0;i<5;i++){var x0=w*(.05+i*.22),a=.08+.05*(i%2);gr=g.createLinearGradient(x0,y0-80,x0+300,h);gr.addColorStop(0,P[0]+a+')');gr.addColorStop(1,P[0]+'0)');g.fillStyle=gr;g.beginPath();g.moveTo(x0,y0-80);g.lineTo(x0+46,y0-80);g.lineTo(x0+376,h);g.lineTo(x0+290,h);g.closePath();g.fill()}
   gr=g.createLinearGradient(0,y0-60,0,y0+90);gr.addColorStop(0,P[0]+'0)');gr.addColorStop(.45,P[0]+'.30)');gr.addColorStop(1,P[0]+'0)');g.fillStyle=gr;g.fillRect(0,y0-60,w,150);
-  gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(5,5,25,.34)');gr.addColorStop(.16,'rgba(5,5,25,0)');gr.addColorStop(.84,'rgba(5,5,25,0)');gr.addColorStop(1,'rgba(5,5,25,.34)');g.fillStyle=gr;g.fillRect(0,-EXT,w,h+EXT)}
+  gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(5,5,25,0)');gr.addColorStop(1,'rgba(5,5,25,0)');g.fillStyle=gr;g.fillRect(0,-EXT,w,h+EXT)}
  /* quầng sáng nhẹ quanh nhân vật (mỗi khung 1 lần vẽ) */
  function heroLight(){try{var gc=GLOW[cur.theme],gr=c.createRadialGradient(h.x,h.y-20,10,h.x,h.y-20,190);gr.addColorStop(0,gc+'.22)');gr.addColorStop(1,gc+'0)');c.save();c.globalCompositeOperation='lighter';c.fillStyle=gr;c.fillRect(h.x-195,h.y-215,390,390);c.restore()}catch(e){(self.__E||Object)(e)}}
  THEMES.mtn=function(g,w,h){var y0=HZ(),R=seed(23),i,x,y,wx=xc(y0);
