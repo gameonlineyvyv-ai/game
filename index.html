@@ -22,7 +22,7 @@
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-12-g';window.__BUILD=BUILD;
+ var BUILD='2026-12-12-h';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -910,7 +910,7 @@ function showAuth(note){
     m[id||(tg+i)]=[r.left,r.top,r.width,r.height]}
    return m}
   function sameUI(a,b){if(!a||!b)return false;var k,n=0,j,x,y;for(k in b){n++;x=a[k];y=b[k];if(!x)return false;for(j=0;j<4;j++)if(Math.abs(x[j]-y[j])>2)return false}for(k in a)n--;return n===0}
-  function finishEnter(){try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
+  function finishEnter(){window.__entryEnd=Date.now();try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
   function enter(){if(!ready||entering)return;entering=true;clearInterval(iv);
    var go=$('acLbGo'),ht=$('acLbHt');
    try{go.textContent='Đang vào game...';go.style.pointerEvents='none';go.style.animation='none';ht.textContent='Đang dựng giao diện, vui lòng chờ...'}catch(e){}
@@ -931,13 +931,14 @@ function showAuth(note){
    }catch(e){}
    function setP(p){try{if(!LDX)return;var pc=Math.round(Math.max(0,Math.min(1,p))*100);LDX.bar.style.width=pc+'%';LDX.tip.textContent='Đang vào game, hoàn tất '+pc+'%'}catch(e){}}
    setP(0);
-   var t0=Date.now(),prev=null,calm=0,rf=0;
+   var t0=Date.now(),prev=null,calm=0,rf=0,lastMap=null,mapT=Date.now();
    var w=setInterval(function(){try{
     var now=Date.now(),cur=snapUI();calm=sameUI(prev,cur)?calm+1:0;prev=cur;
     if(!rf&&now-t0>700){rf=1;try{window.dispatchEvent(new Event('resize'))}catch(e){}}
     var cv=doc.getElementById('cv'),pl=window.__PL;
     {var _pi=(pl&&pl.total)?Math.min(1,pl.done/pl.total):(doc.readyState==='complete'?1:.5),_tg=Math.min(.97,.2*(doc.readyState==='complete'?1:0)+.45*_pi+.3*Math.min(1,calm/WAIT_CALM)+.05*Math.min(1,(now-t0)/WAIT_MIN));shownP+=(_tg-shownP)*.25;setP(shownP)}
-    var base=doc.readyState==='complete'&&!(window.__acctHold&&window.__acctHold())&&(!pl||pl.fin)&&(!cv||cv.style.visibility!=='hidden')&&!doc.getElementById('ldMapOv')&&!doc.getElementById('spGate')&&!doc.getElementById('acctCover');
+    {var _rm=String(window.__REALMAP||window.MAPID);if(_rm!==lastMap){lastMap=_rm;mapT=now}}/* [SỬA] chờ map thật đứng yên ≥2,5s mới mở → không còn cảnh vào game rồi bị kéo về loading lần 2 */
+    var base=now-mapT>2500&&doc.readyState==='complete'&&!(window.__acctHold&&window.__acctHold())&&(!pl||pl.fin)&&(!cv||cv.style.visibility!=='hidden')&&!doc.getElementById('ldMapOv')&&!doc.getElementById('spGate')&&!doc.getElementById('acctCover');
     if((base&&calm>=WAIT_CALM&&now-t0>=WAIT_MIN)||now-t0>=WAIT_MAX){clearInterval(w);setP(1);finishEnter()}
    }catch(e){clearInterval(w);finishEnter()}},100)}
   /* chỉ nút "Vào game" mới vào game; chạm nền không làm gì và không lọt xuống game bên dưới */
@@ -11546,7 +11547,7 @@ function afIdx(p){var s=p<.2?p/.2*24:p<.4?24+(p-.2)/.2*24:48+(p-.4)/.6*24;return
   c.translate(0,-.5*ab);c.drawImage(L.body,0,0,cw,ch,ox,oy,w,hh);c.restore();return true}
  function sst(a,b,x){x=(x-a)/(b-a);return x<=0?0:x>=1?1:x*x*(3-2*x)}
  /* vệt chém: lưỡi liềm xanh thuôn nhọn, bám theo đầu đại đao khi vung */
- var SLASHFX=false,SPARK_GLOW=false;/* [SỬA] đánh thường phái 9: TẮT vệt chém, chỉ còn tia lá xanh toả ra ở mục tiêu. Bật lại vệt chém: SLASHFX=true · bật vầng sáng tròn: SPARK_GLOW=true */
+ var SLASHFX=false,BLADEFX=true,SPARK_GLOW=false;/* BLADEFX = vệt chém xanh bám theo LƯỠI ĐAO (bật) *//* [SỬA] đánh thường phái 9: TẮT vệt chém, chỉ còn tia lá xanh toả ra ở mục tiêu. Bật lại vệt chém: SLASHFX=true · bật vầng sáng tròn: SPARK_GLOW=true */
  function crescent(cx,cy,rx,ry,sx,aS,aE,th,col){
   if(!SLASHFX)return;
   var N=16,i,o=[],q=[];
@@ -11554,7 +11555,7 @@ function afIdx(p){var s=p<.2?p/.2*24:p<.4?24+(p-.2)/.2*24:48+(p-.4)/.6*24;return
    o.push([cx+sx*(rx+tk/2)*cs,cy+(ry+tk/2*ry/rx)*sn]);q.push([cx+sx*(rx-tk/2)*cs,cy+(ry-tk/2*ry/rx)*sn])}
   c.fillStyle=col;c.beginPath();c.moveTo(o[0][0],o[0][1]);for(i=1;i<=N;i++)c.lineTo(o[i][0],o[i][1]);for(i=N;i>=0;i--)c.lineTo(q[i][0],q[i][1]);c.closePath();c.fill()}
  /* [SỬA] NHÁT CHÉM THẲNG cho khung SAU: đường thẳng nhọn đuôi, từ ngoài vào trong, chỉ hiện lúc chém */
- function streak(ax,ay,bx,by,u,fade,w){if(!SLASHFX)return;
+ function streak(ax,ay,bx,by,u,fade,w){if(!BLADEFX)return;
   if(u<=0||fade<=0)return;
   var hx=ax+(bx-ax)*u,hy=ay+(by-ay)*u,tt=Math.max(0,u-.55),tx=ax+(bx-ax)*tt,ty=ay+(by-ay)*tt,dx=hx-tx,dy=hy-ty,l=Math.hypot(dx,dy);if(l<1)return;
   var nx=-dy/l,ny=dx/l,N=10,i;
@@ -11643,7 +11644,7 @@ function afIdx(p){var s=p<.2?p/.2*24:p<.4?24+(p-.2)/.2*24:48+(p-.4)/.6*24;return
     /* vệt chém theo mũi đao lúc bổ xuống (vẽ dưới thân): trăng khuyết dày, giữa dày 2 đầu nhọn, xanh lá đậm nhiều lớp */
     /* [SỬA] khung SAU: vệt chém THẲNG chéo từ ngoài vào, chỉ hiện lúc chém (khung TRƯỚC giữ nguyên vệt cũ) */
     function trailBack(){if(!(p>.38&&p<.7))return;var u=sst(.38,.5,p),fade=p<.5?1:Math.max(0,1-(p-.5)/.2),A=at(.38).T,B=at(.5).T;streak(A[0]+22,A[1]-6,B[0]-38,B[1]+4,u,fade,19)}
-    function trail(){if(!SLASHFX)return;if(k==='back'){trailBack();return}if(!(p>.36&&p<.7))return;var e=Math.min(p,.5),s=Math.max(.36,e-.14),N=20,i,fade=p<.5?1:Math.max(0,1-(p-.5)/.2),PT=[];
+    function trail(){if(!BLADEFX)return;if(k==='back'){trailBack();return}if(!(p>.36&&p<.7))return;var e=Math.min(p,.5),s=Math.max(.36,e-.14),N=20,i,fade=p<.5?1:Math.max(0,1-(p-.5)/.2),PT=[];
      for(i=0;i<=N;i++)PT.push(at(s+(e-s)*i/N));
      function band(th,col,blur){c.fillStyle=col;if(blur){c.shadowColor='rgba(40,200,40,.9)';c.shadowBlur=blur}else c.shadowBlur=0;c.beginPath();
       if(C.ed){/* khung sau: vệt bám đúng đường đi của LƯỠI ĐAO (mép ngoài giữa lưỡi), dày dần vào phía tay cầm */
@@ -18319,7 +18320,7 @@ lk()})();
   if(window.__SPOOF&&!window.__REALMAP)return;var m=window.__SPOOF?window.__REALMAP:window.MAPID;/* [SỬA] trong ải/map hoạt động (mp:act-*, mp:ai-1) MAPID bị tạm đổi thành phái + __SPOOF=1 nên trước đây loading luôn bị bỏ qua → đọc __REALMAP (map thật) */if(m===undefined||m===null)return;m=String(m);
   if(cur===null){cur=m;return}
   if(m===cur)return;cur=m;
-  if(doc.getElementById('acctCover')||window.__acctBlock)return;
+  if(doc.getElementById('acctCover')||doc.getElementById('acLobby')||window.__acctBlock||Date.now()-(window.__entryEnd||0)<3000)return;/* [SỬA] đang/vừa xong loading vào game: không chồng thêm loading đổi map */
   var ov=doc.getElementById('ldMapOv');
   if(ov&&ctl&&ctl.alive()){ctl.restart(label(m));return}
   if(ov)try{ov.remove()}catch(e){}
