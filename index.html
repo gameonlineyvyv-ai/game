@@ -4837,7 +4837,7 @@ function open(){ensure();root.classList.add('show');root.setAttribute('aria-hidd
  $('forgeClose').onclick=close;document.querySelectorAll('#forgeGenderPick button').forEach(b=>b.onclick=e=>{e.stopPropagation();setGender(b.dataset.g)});setInterval(()=>{if(root.classList.contains('show'))syncPlayerAvatar()},250);window.openForge=open;window.closeForge=close;window.forgeApply=apply;window.__forgeStat=function(id,lv){return STAT[id]?statText(STAT[id](Math.max(1,lv|0))):''};window.__forgeName=nameOf;ensure();apply();
  const cv=$('cv');
  let fcand=null;
- cv.addEventListener('pointerdown',function(e){fcand=null;if(String(window.MAPID).indexOf('mp:')===0||!NPC||!NPC.ok||typeof LP!=='function')return;try{const q=LP(e.clientX,e.clientY),wx=q.x+CAM,wy=q.y+(window.CAMY||0),ny=npcY();const _m=__RT.map(NPC.x,ny),hit=Math.hypot(wx-_m[0],wy-_m[1])<Math.max(115,NPC.h*.8);if(hit)fcand={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}}catch(err){console.warn(err)}},true);
+ cv.addEventListener('pointerdown',function(e){fcand=null;if(String(window.MAPID).indexOf('mp:')===0||!NPC||!NPC.ok||typeof LP!=='function')return;try{const q=LP(e.clientX,e.clientY),wx=q.x/(typeof LW==='number'&&LW?LW:W)*W+CAM,wy=q.y/(typeof LH==='number'&&LH?LH:H)*H+(window.CAMY||0)/* [SỬA] đổi toạ độ chạm sang toạ độ canvas (nhân W/LW, H/LH) cho khớp vị trí ảnh */,ny=npcY();const _m=__RT.map(NPC.x,ny),hit=Math.hypot(wx-_m[0],wy-_m[1])<Math.max(115,NPC.h*.8);if(hit)fcand={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}}catch(err){console.warn(err)}},true);
  /* [v91] chỉ mở khi chạm nhanh rồi nhấc tay, vuốt thì không mở */
  window.addEventListener('pointermove',function(e){if(fcand&&e.pointerId===fcand.id&&Math.hypot(e.clientX-fcand.x,e.clientY-fcand.y)>10)fcand=null},true);
  window.addEventListener('pointercancel',function(){fcand=null},true);
@@ -23793,7 +23793,7 @@ window.__loRen={pos:function(){return place()}};
 (function(){var cv=document.getElementById('cv');if(!cv)return;var cand=null,lastTap=null;
  function openIt(){try{var p=POS;if(!p)return;if(Math.hypot(h.x-p[0],h.y-p[1])>320){say('Hãy lại gần Lò Rèn',h.x,h.y-75,'#ffd66f');return}tg={x:h.x,y:h.y};if(typeof window.openForge==='function')window.openForge()}catch(e){console.warn(e)}}
  cv.addEventListener('pointerdown',function(e){cand=null;try{var V=window.__VN,p=POS;if(!p||!V||!V.on||!V.on()||typeof LP!=='function')return;
-  var q=LP(e.clientX,e.clientY),wx=q.x+CAM,wy=q.y+(window.CAMY||0),m=__RT.map(p[0],p[1]),sc=(m[2]>0&&m[2]<4)?m[2]:1,sx=m[0],sy=m[1]-HH*.5*sc;
+  var q=LP(e.clientX,e.clientY),wx=q.x/(typeof LW==='number'&&LW?LW:W)*W+CAM,wy=q.y/(typeof LH==='number'&&LH?LH:H)*H+(window.CAMY||0)/* [SỬA] đổi toạ độ chạm sang toạ độ canvas (nhân W/LW, H/LH) cho khớp vị trí ảnh */,m=__RT.map(p[0],p[1]),sc=(m[2]>0&&m[2]<4)?m[2]:1,sx=m[0],sy=m[1]-HH*.5*sc;
   if(Math.hypot(wx-sx,wy-sy)<HH*.55*sc)cand={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}}catch(err){(self.__E||Object)(err)}},true);
  window.addEventListener('pointermove',function(e){if(cand&&e.pointerId===cand.id&&Math.hypot(e.clientX-cand.x,e.clientY-cand.y)>10)cand=null},true);
  window.addEventListener('pointercancel',function(){cand=null},true);
@@ -23836,7 +23836,7 @@ window.__thoRenLo={set:function(a){if(a.x!=null)OFFX=a.x;if(a.y!=null)OFFY=a.y;i
   if(Math.hypot(h.x-p[0],h.y-p[1])>REACH){say('Hãy lại gần bác thợ rèn',h.x,h.y-75,'#ffd66f');return}
   tg={x:h.x,y:h.y};if(window.__forgeSetNpc)window.__forgeSetNpc(PORT);if(typeof window.openForge==='function')window.openForge()}catch(err){console.warn(err)}}
  cv.addEventListener('pointerdown',function(e){cand=null;try{var V=window.__VN,p=spos();if(!p||!V||!V.on||!V.on()||typeof LP!=='function')return;
-  var q=LP(e.clientX,e.clientY),wx=q.x+CAM,wy=q.y+(window.CAMY||0),m=__RT.map(p[0],p[1]),sc=(m[2]>0&&m[2]<4)?m[2]:1,sx=m[0],sy=m[1]-HS*.5*sc;
+  var q=LP(e.clientX,e.clientY),wx=q.x/(typeof LW==='number'&&LW?LW:W)*W+CAM,wy=q.y/(typeof LH==='number'&&LH?LH:H)*H+(window.CAMY||0)/* [SỬA] đổi toạ độ chạm sang toạ độ canvas (nhân W/LW, H/LH) cho khớp vị trí ảnh */,m=__RT.map(p[0],p[1]),sc=(m[2]>0&&m[2]<4)?m[2]:1,sx=m[0],sy=m[1]-HS*.5*sc;
   if(Math.hypot(wx-sx,wy-sy)<Math.max(56,HS*.6)*sc)cand={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}}catch(err){console.warn(err)}},true);
  window.addEventListener('pointermove',function(e){if(cand&&e.pointerId===cand.id&&Math.hypot(e.clientX-cand.x,e.clientY-cand.y)>10)cand=null},true);
  window.addEventListener('pointercancel',function(){cand=null},true);
@@ -24124,7 +24124,7 @@ function openShopItems(T,k){try{if(T.key==='fash'){try{tg={x:h.x,y:h.y}}catch(e)
 (function(){var cv=document.getElementById('cv');if(!cv)return;var cand=null;
  function proj(x,y){var P_=window.__RT;if(!P_)return null;var q=(P_.PERSP&&P_.pj)?P_.pj(x,y):(P_.map?P_.map(x,y):null);return q?{x:q[0],y:q[1],s:(q[2]>0&&q[2]<4)?q[2]:1}:null}
  function pick(e){var V=window.__VN;if(!V||!V.on||!V.on()||!V.cities||typeof LP!=='function')return null;
-  var q=LP(e.clientX,e.clientY),wx=q.x+CAM,wy=q.y+(window.CAMY||0),best=null,bd=1e9;
+  var q=LP(e.clientX,e.clientY),wx=q.x/(typeof LW==='number'&&LW?LW:W)*W+CAM,wy=q.y/(typeof LH==='number'&&LH?LH:H)*H+(window.CAMY||0)/* [SỬA] đổi toạ độ chạm sang toạ độ canvas (nhân W/LW, H/LH) cho khớp vị trí ảnh */,best=null,bd=1e9;
   for(var i=21;i<22&&i<V.cities.length;i++){var o=V.cities[i];
    for(var t=0;t<TYPES.length;t++){var T=TYPES[t],m=T.MAP[i],sp=m&&T.SPR[m[0]];if(!sp)continue;
     var pp=SP(o,T,i),b=proj(pp[0],pp[1]);if(!b)continue;
@@ -24186,7 +24186,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
     for(j=j0-1;j<=j1+1;j++)for(i=i0-1;i<=i1+1;i++){kk=i+','+j;if(TC.has(kk))continue;dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
     if(best){t=bld(best[0],best[1],sz,w,k,now,0);TC.set(best[2],t);window.__tbp=(window.__tbp|0)+1}}
    while(TC.size>LIM){var ek=TC.keys().next().value;rec(TC.get(ek));TC.delete(ek)}}}}catch(e){try{console.error('bg-cache',e)}catch(_){(self.__E||Object)(_)}}
- return;/* [TẮT HẲN WEBGL] module này bị vô hiệu hoá: game dùng lại cách vẽ 2D cũ, không tạo canvas WebGL */
+ /* [ĐÃ BẬT LẠI WEBGL] đã bỏ dòng 'return' vô hiệu hoá module này. Muốn tắt hẳn: thêm lại 'return;' ở đây, hoặc bỏ tick WebGL trong bảng 🧊 */
  var R=window.__RT,ISO=window.__ISO,cv=document.getElementById('cv'),wrap=document.getElementById('wrap');
  if(!R||!ISO||typeof ISO.bgTo!=='function'||!cv||!wrap){console.warn('gl-persp: thiếu module');return}
  var K=.5;
