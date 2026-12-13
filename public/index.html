@@ -112,7 +112,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-13-z5';window.__BUILD=BUILD;
+ var BUILD='2026-12-13-z6';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -11769,7 +11769,7 @@ function afIdx(p){var s=p<.2?p/.2*24:p<.4?24+(p-.2)/.2*24:48+(p-.4)/.6*24;return
      c.restore()}
     if(k==='back')trail();/* khung sau: vệt chém ở bên phải, nằm sau thân */
     c.drawImage(C.na,0,0,cw,ch,ox,oy,w,hh);
-    if(k==='front'||dd===2)trail();/* khung trước: đao bổ qua trước người → vệt chém vẽ đè lên thân */
+    if(k==='front')trail();/* khung trước: đao bổ qua trước người → vệt chém vẽ đè lên thân. [SỬA] khung TRÁI/PHẢI: bỏ vệt chém vẽ bằng code vì ảnh khung đã có hiệu ứng chém (muốn bật lại: đổi thành k==='front'||dd===2) */
     var Fn=rotP(F,O,X.a),BO=bkOff(p);Fn=[Fn[0]+BO[0],Fn[1]+BO[1]];
     /* khung sau: đao (cán) nằm dưới nắm tay → vẽ đao trước rồi tới tay; khung trước: tay trước rồi đao */
     function dW(){c.save();c.translate(Fn[0],Fn[1]);c.rotate(X.w);c.translate(-F[0],-F[1]);var mS=(k==='back'&&C.wps)?sst(.02,.26,p)*(1-sst(.66,.95,p)):0,ga=c.globalAlpha;if(mS<.999){c.globalAlpha=ga*(1-mS);c.drawImage(C.wpn,0,0,cw,ch,ox,oy,w,hh)}if(mS>0){c.globalAlpha=ga*mS;c.drawImage(C.wps,0,0,cw,ch,ox,oy,w,hh)}c.restore()}
@@ -33121,7 +33121,7 @@ var GB_SEC=[
 <div class="tip">💡 Đi xa lên phía Bắc rất mất thời gian, nên vé xe tím đáng đồng tiền nếu bạn hay đi đánh boss hoặc đổi tỉnh.</div>`],
 ['vt','🍎','Vườn Táo',`
 <h3>🍎 6c. Vườn Táo và Cô Hái Táo</h3>
-<ul><li><b>Vườn Táo</b> nằm trên đất liền, phía bắc nhà Sư Phụ, cách Làng Mũi Cà Mau khoảng <b>600 m</b>. Mọi người chơi thấy cùng một chỗ. Có NPC <b>Cô Hái Táo</b>, lại gần rồi chạm để mở bảng.</li>
+<ul><li><b>Vườn Táo</b> nằm trên đất liền, phía đông nhà Sư Phụ (cách khá xa các nhà khác), cách Làng Mũi Cà Mau khoảng <b>600 m</b>. Mọi người chơi thấy cùng một chỗ. Có NPC <b>Cô Hái Táo</b>, lại gần rồi chạm để mở bảng.</li>
 <li><b>Thu hoạch:</b> mỗi đợt vườn ra <b>20 quả táo</b>, cứ khoảng <b>5 phút</b> ra một đợt mới. Mỗi lần bạn thu được tối đa <b>5 quả</b>, sau đó phải chờ <b>30 phút</b> mới thu tiếp. Hết táo thì chờ đợt sau. Phải đứng gần Cô Hái Táo mới thu hoạch được.</li>
 <li><b>Ăn táo:</b> bấm biểu tượng táo trên màn hình để <b>hồi máu và Ki</b>. Ăn xong chờ <b>10 giây</b> mới ăn tiếp. Cấp 1 hồi khoảng 1.000, mỗi cấp vườn gấp đôi. Bị <b>câm lặng</b> thì không ăn được táo.</li></ul>
 <h4>Nâng cấp vườn bằng vàng chung cả máy chủ</h4>
@@ -33518,7 +33518,7 @@ var OP=null;
 function story(){var V=window.__VN;if(!V||!V.cities||!V.inside)return null;var cm=null;V.cities.forEach(function(q){if(q.n==='Cà Mau')cm=q});if(!cm||!V.inside(cm.x,cm.y))return null;
  var tx=(104.78-101.7)*4708,ty=(23.95-8.62)*4896,best={x:cm.x,y:cm.y};for(var k=0;k<=40;k++){var x=cm.x+(tx-cm.x)*k/40,y=cm.y+(ty-cm.y)*k/40;if(V.inside(x,y))best={x:x,y:y}}return best}
 function okSpot(V,x,y){var R=330,i,P=[[0,0],[R,0],[-R,0],[0,R*.7],[0,-R*.7],[R*.7,R*.5],[-R*.7,R*.5],[R*.7,-R*.5],[-R*.7,-R*.5],[0,R*1.3]];for(i=0;i<P.length;i++)if(!V.inside(x+P[i][0],y+P[i][1]))return false;return true}
-function pos(){if(OP)return OP;/* [v158] đặt vườn táo gần nhà Sư Phụ (lệch ~ +418,-644 so với Sư Phụ ≈ 75 m), thử thu gần dần nếu không phải đất liền */try{var sp=window.__supu&&window.__supu.pos&&window.__supu.pos(),V0=window.__VN;if(sp&&V0&&V0.inside){for(var f=1;f>.5;f-=.15){var q0={x:Math.round(sp.x+418*f),y:Math.round(sp.y-698*f)};if(okSpot(V0,q0.x,q0.y))return OP=q0}}}catch(e){(self.__E||Object)(e)}var p=story();if(!p)return null;var V=window.__VN,k,a,r,q,angs=[];
+function pos(){if(OP)return OP;/* [v158] đặt vườn táo gần nhà Sư Phụ (lệch ~ +418,-644 so với Sư Phụ ≈ 75 m), thử thu gần dần nếu không phải đất liền */try{var sp=window.__supu&&window.__supu.pos&&window.__supu.pos(),V0=window.__VN;if(sp&&V0&&V0.inside){/* [v159 DỜI VƯỜN TÁO RA XA] Vườn Táo từng dính sát nhà Sư Phụ và cụm quán Cà Mau (khi camera nghiêng trông như chồng lên nhau). Giờ đặt lệch về phía đông, cách nhà Sư Phụ ~1,7 km, cách mọi nhà ≥ ~170 px theo chiều ngang. Chỉnh vị trí: sửa mảng CO (độ lệch x,y so với Sư Phụ); thử lần lượt, chỗ đầu tiên là đất liền thì lấy. */var CO=[[1700,-350],[1700,-400],[1750,-350],[1650,-300],[1700,-300]];for(var ci=0;ci<CO.length;ci++){var qc={x:Math.round(sp.x+CO[ci][0]),y:Math.round(sp.y+CO[ci][1])};if(okSpot(V0,qc.x,qc.y))return OP=qc}for(var f=1;f>.5;f-=.15){var q0={x:Math.round(sp.x+418*f),y:Math.round(sp.y-698*f)};if(okSpot(V0,q0.x,q0.y))return OP=q0}}}catch(e){(self.__E||Object)(e)}var p=story();if(!p)return null;var V=window.__VN,k,a,r,q,angs=[];
  for(k=0;k<24;k++)angs.push(-Math.PI/2+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12);/* ưu tiên hướng bắc, rồi xoay dần */
  for(r=ORCH_DIST;r<=ORCH_DIST+3000;r+=250)for(k=0;k<angs.length;k++){q={x:Math.round(p.x+Math.cos(angs[k])*r),y:Math.round(p.y+Math.sin(angs[k])*r)};if(okSpot(V,q.x,q.y))return OP=q}
  return OP={x:Math.round(p.x),y:Math.round(p.y-ORCH_DIST)}}
@@ -33584,7 +33584,7 @@ var ATT=0,AB=null;
 function eat(){var t=now();try{var PKK=window.__pkKi&&window.__pkKi.on();/* [v33] đang trong trận PK 3v3: máu + Ki do máy chủ giữ */
  if(PKK){if(window.__pkKi.dead())return}else if(h.hp<=0)return;if(t<ATT)return;
  if(Date.now()<(window.__bskSilT||0)){popup('Bạn đang bị CÂM LẶNG — không ăn được táo','#ff9c9c');return}
- if((S.apple|0)<=0){popup('Hết táo! Đến Vườn Táo (phía bắc nhà Sư Phụ) để thu hoạch 🍎','#ffb0a0');return}
+ if((S.apple|0)<=0){popup('Hết táo! Đến Vườn Táo (phía đông nhà Sư Phụ) để thu hoạch 🍎','#ffb0a0');return}
  if(PKK&&window.__pkKi.full()){popup('Máu và Ki đã đầy, chưa cần ăn táo','#ffe9a8');return}
  var v=heal(curLv());
  if(PKK){S.apple=(S.apple|0)-1;window.__pkKi.apple(v);ATT=t+APCD;try{save()}catch(e){(self.__E||Object)(e)}try{say('+'+fmt(v)+' HP · Ki 🍎',h.x,h.y-80,'#ff9c9c')}catch(e){(self.__E||Object)(e)}appleUI();return}
