@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="test-som">window.__X={};(function(){var si=window.setInterval;window.setInterval=function(f){if(typeof f!=='function')return si.apply(window,arguments);var a=[].slice.call(arguments);a[0]=function(){if(!window.__X.timer)return f.apply(this,arguments)};return si.apply(window,a)}})();</script>
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Tải lại do chính game (đồng bộ tài khoản acct-pass, chống treo fzT) thì giữ nguyên phiên. Tắt: đặt window.__rrOff=1 trước đoạn này. */
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
 try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];ty=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'')}catch(e){}
@@ -308,76 +309,6 @@ setTimeout(function(){try{finish()}catch(e){}},62000);
 }catch(e){try{var o=document.getElementById('spOv');if(o)o.remove();console.error('splash-mod',e)}catch(_){}}})();
 </script>
 
-<script id="elog-mod">/* [LOG LỖI] Công tắc: ⚙ Cài đặt → Giao diện → "Ghi log lỗi" (nút "Xem log" cùng chỗ, hoặc chạm 🐞 nhỏ trên màn hình khi đang bật). TẮT = gần như không tốn gì. Các "catch" rỗng trong game gọi (self.__E||Object)(e): bật thì ghi lỗi bị nuốt vào bộ nhớ đệm, tắt hoặc gỡ module này thì không làm gì. KHÔNG xóa module này nếu còn dùng nút log. */
-(function(){
-var KEY='elog-on',MAX=120,buf=[],last={},on=false,bd=null,pn=null,st0=null;
-try{on=localStorage.getItem(KEY)==='1'}catch(e){}
-function str(x){try{return String(x)}catch(e){return '?'}}
-function adm(){try{var u=sessionStorage.getItem('acct-user')||localStorage.getItem('acct-user')||'';return String(u).trim().toLowerCase()==='adminquytula'}catch(e){return false}}/* [CHỈ ADMIN] log lỗi chỉ hoạt động với tài khoản adminquytula; người chơi thường không thấy gì, không ghi gì */
-function rec(src,e){
- if(!on||!adm())return;
- try{
-  var m=str(e&&e.message!==undefined?e.message:e).slice(0,300),k=src+'|'+m,it=last[k];
-  if(it){it.n++;it.t=Date.now();return}
-  var st=str(e&&e.stack||'').split('\n').slice(1,4).join(' | ').replace(/\s+/g,' ').slice(0,320);
-  if(buf.length>=MAX){var o=buf.shift();if(o)delete last[o.k]}
-  it={k:k,src:src,m:m,st:st,n:1,t:Date.now()};last[k]=it;buf.push(it);badge()
- }catch(x){}
-}
-function stopE(e){e.stopPropagation()}
-function badge(){
- try{
-  if(!on||!adm()){if(bd&&bd.parentNode)bd.parentNode.removeChild(bd);bd=null;return}
-  if(!document.body)return;
-  if(!bd){bd=document.createElement('div');
-   bd.style.cssText='position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:2147483000;background:rgba(0,0,0,.55);color:#fff;font:700 12px system-ui,sans-serif;padding:2px 8px;border-radius:10px;opacity:.65;-webkit-tap-highlight-color:transparent';
-   bd.addEventListener('click',function(e){e.stopPropagation();show()});
-   ['pointerdown','pointerup','touchstart','mousedown'].forEach(function(n){bd.addEventListener(n,stopE)});
-   document.body.appendChild(bd)}
-  bd.textContent='🐞 '+buf.length
- }catch(e){}
-}
-function text(){
- var o=['LOG LỖI game · '+new Date().toLocaleString()+' · '+str(navigator.userAgent).slice(0,120)+' · map '+str(window.MAPID),'Số lỗi khác nhau: '+buf.length,''];
- buf.forEach(function(it,i){o.push('#'+(i+1)+' ×'+it.n+' ['+it.src+'] '+it.m+(it.st?'\n   '+it.st:''))});
- return o.join('\n')
-}
-function note(t){if(st0)st0.textContent=t}
-function fb(t){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-999px;top:0';document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);note('Đã sao chép')}catch(e){note('Không sao chép được, hãy chụp màn hình')}}
-function copy(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){note('Đã sao chép')},function(){fb(t)});return}}catch(e){}fb(t)}
-function hide(){if(pn&&pn.parentNode)pn.parentNode.removeChild(pn);pn=null;st0=null}
-function btn(lb,fn){var b=document.createElement('button');b.type='button';b.textContent=lb;b.style.cssText='border:0;border-radius:14px;padding:7px 14px;font:700 14px system-ui,sans-serif;background:#d9a441;color:#2a1a00';b.addEventListener('click',fn);return b}
-function show(){
- try{
-  if(!adm())return;
-  hide();
-  pn=document.createElement('div');
-  pn.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483200;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif';
-  ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','click'].forEach(function(n){pn.addEventListener(n,stopE)});
-  var box=document.createElement('div');
-  box.style.cssText='width:min(94%,640px);max-height:88%;display:flex;flex-direction:column;background:#1b1b1f;color:#eee;border-radius:12px;padding:10px;box-sizing:border-box';
-  var hd=document.createElement('div');hd.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px';
-  var ti=document.createElement('b');ti.textContent='🐞 Log lỗi ('+buf.length+')';ti.style.cssText='flex:1 1 auto;font-size:15px';
-  hd.appendChild(ti);
-  hd.appendChild(btn('Sao chép',function(){copy(text())}));
-  hd.appendChild(btn('Xóa',function(){buf.length=0;last={};badge();show()}));
-  hd.appendChild(btn('Đóng',hide));
-  st0=document.createElement('div');st0.style.cssText='font-size:12px;color:#9be19b;min-height:15px;margin-bottom:4px';
-  var body=document.createElement('pre');body.style.cssText='flex:1 1 auto;min-height:0;overflow:auto;margin:0;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;touch-action:pan-y;-webkit-overflow-scrolling:touch';
-  body.textContent=on?(buf.length?text():'Chưa ghi nhận lỗi nào. Cứ chơi tiếp, lỗi xuất hiện sẽ hiện ở đây.'):'Đang TẮT ghi log. Bật ở Cài đặt → Giao diện → Ghi log lỗi, rồi chơi lại đoạn bị lỗi.';
-  box.appendChild(hd);box.appendChild(st0);box.appendChild(body);pn.appendChild(box);
-  document.body.appendChild(pn)
- }catch(e){}
-}
-try{
- window.addEventListener('error',function(ev){if(!on||!ev)return;if(ev.error)rec('error',ev.error);else if(ev.message)rec('error',{message:ev.message+' @'+str(ev.filename).split('/').pop()+':'+ev.lineno})});
- window.addEventListener('unhandledrejection',function(ev){rec('promise',ev&&ev.reason)})
-}catch(e){}
-window.__E=function(e){rec('catch',e)};
-window.__ELOG={on:function(){return on&&adm()},adm:adm,set:function(v){if(!adm())return;on=!!v;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}badge()},show:show,hide:hide,text:text,clear:function(){buf.length=0;last={};badge()},count:function(){return buf.length}};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',badge);else badge();
-})();
-</script>
 <script id="bo-dang-nhap">/* [GỠ ĐĂNG NHẬP] true = bỏ màn đăng nhập (chơi offline, lưu máy). Muốn KHÔI PHỤC đăng nhập: đổi true → false (chỉ 1 chỗ này). */window.__BO_DANG_NHAP=false;/* [NỘI TẠI v194] mặc định = không đổi gì; module noitai-mod ghi đè 2 hàm này. __NB(i,f): nhân tương đối hiệu ứng f của kỹ năng i (0..4) theo dòng nội tại kỹ năng đó · __NF(i): hệ số 1+v/100 */window.__NB=function(i,f){return f};window.__NF=function(i){return 1};</script>
 <style id="ld-style">
 #ldMapOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483640;display:block;background:#0a0911;color:#eadfff;font-family:system-ui,sans-serif;opacity:1;transition:opacity .4s;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -1721,7 +1652,7 @@ var __BGL=new WeakMap();function bgLiftImg(im){if(!im)return im;let r=__BGL.get(
 function sharpImg(i,amt){try{const k=document.createElement('canvas');k.width=i.naturalWidth||i.width;k.height=i.naturalHeight||i.height;k.getContext('2d').drawImage(i,0,0);return sharpenCanvas(k,amt)}catch(e){return i}}
 var GQ={t:0,n:0,cool:0,slow:0,bad:0,t0:0,skip:0,dp:2}/* (SỬA) 1.5→2.5: nét hơn; gfxGuard tự hạ nếu máy chậm */;/* (SỬA) dp:1.5 cố định: tránh gfxGuard tự TĂNG độ phân giải rồi dựng lại sprite gây giật từng đợt */
 function gfxGuard(dt0,now){
- c.filter='none';c.shadowBlur=0;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+ c.filter='none';c.shadowBlur=0;c.imageSmoothingEnabled=!(window.__X&&window.__X.ns);c.imageSmoothingQuality='medium';
  if(!GQ.t0)GQ.t0=now;
  GQ.t+=dt0;GQ.n++;if(dt0>.036)GQ.slow++;
  if(GQ.t>=2){const ms=GQ.t/GQ.n*1000,frac=GQ.slow/GQ.n,warm=now-GQ.t0<5000||now<GQ.skip;GQ.t=0;GQ.n=0;GQ.slow=0;
@@ -2944,24 +2875,25 @@ function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);w
   if(window.__camY)window.__camY(dt);const CY=window.CAMY||0,DYc=cv.height/H;
   c.translate(window.__MV?-CAM:-Math.round(CAM*DPR)/DPR,window.__MV?-CY:-Math.round(CY*DYc)/DYc);
   if(!window.__GLON){c.fillStyle='#8fb58f';c.fillRect(CAM,CY,W,H)}
-  window.__PERF&&__PERF.m(1);if(window.__ISO&&window.__ISO.on()){__RT.drawBg(function(){window.__ISO.bg()})}else if(window.MAPID==='dola'){window.__dolaBg()}else if(String(window.MAPID).indexOf('mp:')===0&&window.__mpBg){window.__mpBg()}else if(IM.bg){const b=bgFor(),k=Math.max(TW/IM.bg.width,H/IM.bg.height),dw=IM.bg.width*k,dh=IM.bg.height*k,nt=Math.ceil(WW/TW);
+  window.__PERF&&__PERF.m(1);if(window.__X.draw){c.fillStyle='#7cc95a';c.fillRect(-4000,-4000,20000,20000);c.fillStyle='#fff';c.fillRect(h.x-(window.__MV?0:0)-8,h.y-30,16,30);c.restore()}else{if(window.__X.bg){c.fillStyle='#7cc95a';c.fillRect(-4000,-4000,20000,20000)}else if(window.__ISO&&window.__ISO.on()){__RT.drawBg(function(){window.__ISO.bg()})}else if(window.MAPID==='dola'){window.__dolaBg()}else if(String(window.MAPID).indexOf('mp:')===0&&window.__mpBg){window.__mpBg()}else if(IM.bg){const b=bgFor(),k=Math.max(TW/IM.bg.width,H/IM.bg.height),dw=IM.bg.width*k,dh=IM.bg.height*k,nt=Math.ceil(WW/TW);
    for(let i=0;i<nt;i++){const x0=i*TW;if(x0+TW<CAM-2||x0>CAM+W+2)continue;c.save();c.beginPath();c.rect(x0,-800,TW,H+800);c.clip();/* cho phép vẽ phần trời phía trên khi camera cuộn lên */
     if(i%2){c.translate(x0+TW,0);c.scale(-1,1)}else c.translate(x0,0);
     c.drawImage(b,(TW-dw)/2,H-dh,dw,dh);c.restore()}}
-  window.__PERF&&__PERF.m(2);try{window.__edgeDeco&&window.__edgeDeco(0,now)}catch(e){(self.__E||Object)(e)}envDraw(now,dt);
+  window.__PERF&&__PERF.m(2);try{!window.__X.obj&&window.__edgeDeco&&window.__edgeDeco(0,now)}catch(e){(self.__E||Object)(e)}envDraw(now,dt);
   if(window.MAPID!=='dola'&&String(window.MAPID).indexOf('mp:')!==0&&!(window.__ISO&&window.__ISO.on()))ambientTreeFx(now,dt);
   const all=__RT.sortAll([...(window.__ISO&&window.__ISO.on()?__RT.objs():[]),...(window.__monCap?window.__monCap(mons.filter(__monVis)):mons.filter(__monVis)).map(m=>({mn:1,px:m.x,py:m.y,y:m.y,f:()=>{if(m.fl>0)c.globalAlpha=.6;slime(m,now);c.globalAlpha=1}})),...bots.map(b=>({mn:1,px:b.x,py:b.y,y:b.y,f:()=>botDraw(b,now)})),...(window.__gd?window.__gd.draw():[]),...(window.__petDraw?window.__petDraw(now):[]),...(window.__plLOD?window.__plLOD.draw(now):[]),...(((h.z||0)>.5||RG.length||FP.length)?[{hero:1,px:h.x,py:h.y,y:h.y-.1,f:()=>jumpShadow()},{hero:1,px:h.x,py:h.y,y:h.y,f:()=>jumpHero(now,d>4)}]:[{hero:1,px:h.x,py:h.y,y:h.y,f:()=>heroDraw(now,d>4)}])]);
- if(window.MAPID!=='dola'&&String(window.MAPID).indexOf('mp:')!==0){__RT.wrap(NPC.x,npcY(),function(){npcDraw(now)});if(window.__houseDraw&&!(window.__ISO&&window.__ISO.on()))window.__houseDraw(now)}if(window.__gateDraw)window.__gateDraw(now);/* NPC vẽ TRƯỚC mọi hiệu ứng skill → skill (Susanoo, vòng gió, rune...) luôn đè lên NPC *//* (SỬA) đang bật Susano: tắc kè vẽ TRƯỚC Susano để Susano luôn đè lên */{var __hi=all.findIndex(o=>o.hero);if(__hi<0){__RT.fxOn(40);skBack(now);__RT.fxOff();all.forEach(o=>__RT.drawE(o))}else{/* quái vẽ TRƯỚC skill nền → skill luôn đè lên quái */for(var __i=0;__i<all.length;__i++){var __o=all[__i];if(__o.hero)continue;if(__i<__hi||__o.mn)__RT.drawE(__o)}__RT.fxOn(40);skBack(now);__RT.fxOff();all.forEach(o=>{if(o.hero)__RT.drawE(o)});for(var __j=__hi+1;__j<all.length;__j++){var __p=all[__j];if(!__p.hero&&!__p.mn)__RT.drawE(__p)}}}try{window.__edgeDeco&&window.__edgeDeco(1,now)}catch(e){(self.__E||Object)(e)}__RT.fxOn(40);skFront(now);
+ if(window.__X.obj)for(let q=all.length-1;q>=0;q--)if(!all[q].hero)all.splice(q,1);
+ if(!window.__X.obj&&window.MAPID!=='dola'&&String(window.MAPID).indexOf('mp:')!==0){__RT.wrap(NPC.x,npcY(),function(){npcDraw(now)});if(window.__houseDraw&&!(window.__ISO&&window.__ISO.on()))window.__houseDraw(now)}if(window.__gateDraw)window.__gateDraw(now);/* NPC vẽ TRƯỚC mọi hiệu ứng skill → skill (Susanoo, vòng gió, rune...) luôn đè lên NPC *//* (SỬA) đang bật Susano: tắc kè vẽ TRƯỚC Susano để Susano luôn đè lên */{var __hi=all.findIndex(o=>o.hero);if(__hi<0){__RT.fxOn(40);skBack(now);__RT.fxOff();all.forEach(o=>__RT.drawE(o))}else{/* quái vẽ TRƯỚC skill nền → skill luôn đè lên quái */for(var __i=0;__i<all.length;__i++){var __o=all[__i];if(__o.hero)continue;if(__i<__hi||__o.mn)__RT.drawE(__o)}__RT.fxOn(40);skBack(now);__RT.fxOff();all.forEach(o=>{if(o.hero)__RT.drawE(o)});for(var __j=__hi+1;__j<all.length;__j++){var __p=all[__j];if(!__p.hero&&!__p.mn)__RT.drawE(__p)}}}try{!window.__X.obj&&window.__edgeDeco&&window.__edgeDeco(1,now)}catch(e){(self.__E||Object)(e)}__RT.fxOn(40);skFront(now);
  window.__PERF&&__PERF.m(3);__RT.fxOn(60);SP=SP.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;c.globalAlpha=Math.max(p.l*2.5,0);c.fillStyle='#9fd8ff';c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill();c.globalAlpha=1;return p.l>0});
  fx=fx.filter(f=>{f.y-=30*dt;f.a-=dt*.8;c.globalAlpha=Math.max(f.a,0);c.textAlign='center';var __mm=window.__dmgNum&&/^(BẠO KÍCH )?-?(\d[\d.,]*)$/.exec(f.t);if(__mm){window.__dmgNum(f,__mm[2],!!__mm[1])}else{c.fillStyle=f.col;c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=3;c.font='bold 16px sans-serif';c.strokeText(f.t,f.x,f.y);c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;return f.a>0});
- __RT.fxOff();c.restore();window.__PERF&&__PERF.m(4);try{__vlGrade()}catch(e){(self.__E||Object)(e)}ui();window.__PERF&&__PERF.m(5)}
+ __RT.fxOff();c.restore();}window.__PERF&&__PERF.m(4);if(!window.__X.ui){try{__vlGrade()}catch(e){(self.__E||Object)(e)}ui();}window.__PERF&&__PERF.m(5)}
 
 /* toan man hinh ngang: tu xoay khung 90 do neu dang cam doc */
 (function(){const top=$('top'),js=$('jset');wrap.appendChild(top);js.style.maxHeight='calc(100% - 60px)';js.style.overflow='auto';
  function fit(){/* [KHOÁ NGANG] đã gỡ chức năng tự xoay giao diện 90° khi cầm dọc: game luôn ngang */const iw=innerWidth,ih=innerHeight;/* [KHOÁ NGANG CỨNG] bàn phím đang mở (ô nhập có focus) thì KHÔNG dựng lại khung -> hết nhấp nháy đen khi nhập tk/mk */try{const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&window.__fitDone)return}catch(e){(self.__E||Object)(e)}window.__fitDone=1;
   const PT=ih>=iw;ROT=PT;LW=PT?ih:iw;LH=PT?iw:ih;
   WMI=null;wrap.style.cssText=PT?('position:fixed;left:'+iw+'px;top:0;margin:0;width:'+LW+'px;height:'+LH+'px;overflow:hidden;transform:rotate(90deg);transform-origin:top left;'):('position:fixed;left:0;top:0;margin:0;width:'+LW+'px;height:'+LH+'px;overflow:hidden;');
-  const nw=Math.round(Math.max(560,Math.min(window.VT_WMAX||1100,H*LW/LH)));W=nw;{const dp=(GQ.dp>=9)?Math.max(1,Math.min(window.devicePixelRatio||1,4,Math.sqrt(1e7/(LW*LH))))/* [v169] SIÊU MAX: vẽ đúng 100% điểm ảnh thật của màn hình, không giới hạn theo zoom */:Math.max(1,Math.min((H>675?1:(GQ.dp||1.5))/* [MƯỢT KHI ZOOM] zoom từ x1.7 trở lên vẽ ở x1 cho nhẹ */,3,Math.sqrt(4.6e6/(LW*LH))/* (SỬA) độ phân giải mặc định tối đa 1.5x cho đỡ lag */,3200/LW)),bw=Math.round(LW*dp),bh=Math.round(LH*dp);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}DPR=bw/W;c.setTransform(DPR,0,0,bh/H,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const npf=Math.min(.8*DPR,1);if(Math.abs(npf-PF)>.001){PF=npf;for(const k in TINT)delete TINT[k];if(SPR.ok){SPRP=pre(SPR);legsBuild()}if(SKL.ok)SKLP=sharpenCanvas(deepBlue(pre(SKL)),.5)}}
+  const nw=Math.round(Math.max(560,Math.min(window.VT_WMAX||1100,H*LW/LH)));W=nw;{const dp=(window.__X&&window.__X.dp)?window.__X.dp:(GQ.dp>=9)?Math.max(1,Math.min(window.devicePixelRatio||1,4,Math.sqrt(1e7/(LW*LH))))/* [v169] SIÊU MAX: vẽ đúng 100% điểm ảnh thật của màn hình, không giới hạn theo zoom */:Math.max(1,Math.min((H>675?1:(GQ.dp||1.5))/* [MƯỢT KHI ZOOM] zoom từ x1.7 trở lên vẽ ở x1 cho nhẹ */,3,Math.sqrt(4.6e6/(LW*LH))/* (SỬA) độ phân giải mặc định tối đa 1.5x cho đỡ lag */,3200/LW)),bw=Math.round(LW*dp),bh=Math.round(LH*dp);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}DPR=bw/W;c.setTransform(DPR,0,0,bh/H,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const npf=Math.min(.8*DPR,1);if(Math.abs(npf-PF)>.001){PF=npf;for(const k in TINT)delete TINT[k];if(SPR.ok){SPRP=pre(SPR);legsBuild()}if(SKL.ok)SKLP=sharpenCanvas(deepBlue(pre(SKL)),.5)}}
   WMI=null;TW=Math.max(W,Math.round(H*16/9));WW=(window.mapWW?window.mapWW():TW*3);{const k=Math.max(TW/1280,H/720),dh=720*k;GY=Math.round(H-dh+.65*dh)+24;GYM=Math.round(H-dh+.735*dh)+24}/* map Việt Nam 2.5D: giữ dải đi dài như applyWorld, không kẹp y về dải nhỏ (gây văng về Hà Nội khi resize) */try{if(window.__ISO&&window.__ISO.on()&&window.__VN&&window.__VN.VH){GY=60;GYM=window.__VN.VH-60}}catch(e){(self.__E||Object)(e)}h.y=Math.max(GY,Math.min(GYM,h.y));h.x=Math.min(h.x,WW-8);tg.x=Math.min(tg.x,WW-8)}
  fit();h.x=WW/2;h.y=(GY+GYM)/2;tg={x:h.x,y:h.y};CAM=Math.max(0,Math.min(WW-W,h.x-W/2));spawnDummies();
  addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));addEventListener('focusout',()=>setTimeout(fit,300));
@@ -18499,8 +18431,7 @@ lk()})();
    CÁCH GẮN NGƯỜI CHƠI ONLINE (phần mạng chỉ cần gọi, không cần tự lo chuyện vẽ nhẹ/đầy đủ):
      window.__plLOD.set([{id,x,y,name,draw:function(now){...vẽ đầy đủ bằng biến c...}}, ...])  // gọi mỗi khi có dữ liệu mới
      hoặc window.__plLOD.upsert(p) / window.__plLOD.remove(id)
-     window.__plLOD.setTarget(id)  // người đang được chọn/nhắm (luôn vẽ đầy đủ)
-   Thử nghiệm: window.__plLOD.demo(50) tạo 50 người giả, window.__plLOD.demo(0) xoá. */
+     window.__plLOD.setTarget(id)  // người đang được chọn/nhắm (luôn vẽ đầy đủ) */
 (function(){try{
 if(window.__plLOD)return;
 var KEY='set_plFull',LS=null;try{LS=window.localStorage}catch(e){(self.__E||Object)(e)}
@@ -18538,18 +18469,7 @@ var API={
  setTarget:function(id){tgt=id;rt=0},
  count:function(){return cnt},
  fullCount:function(){return Object.keys(rank).length},
- draw:draw,
- demo:function(n){
-  n=n|0;var keep={};for(var id in P)if(String(id).indexOf('demo')!==0)keep[id]=P[id];P=keep;cnt=Object.keys(P).length;
-  for(var i=0;i<n;i++){(function(i){
-   var ang=Math.random()*6.283,r=40+Math.random()*320,hue=Math.floor(Math.random()*360);
-   var p={id:'demo'+i,name:'Người giả '+(i+1),x:h.x+Math.cos(ang)*r,y:Math.max(GY||0,Math.min(GYM||9e9,h.y+Math.sin(ang)*r*.35)),
-    vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*10,
-    draw:function(now){var q=this;if(typeof chibi==='function')chibi(q.x,q.y,'hsl('+hue+',60%,35%)','hsl('+hue+',70%,55%)',q.name,Math.sin(now/200+i)*2);else lite(q)()}};
-   P[p.id]=p;cnt++})(i)}
-  rt=0;
-  if(!API._t&&n>0)API._t=setInterval(function(){var d=.05;for(var id in P){var p=P[id];if(p.vx!=null){p.x+=p.vx*d;p.y+=p.vy*d}}},50);
-  if(n<=0&&API._t){clearInterval(API._t);API._t=0}}
+ draw:draw
 };
 window.__plLOD=API;
 }catch(e){try{console.error('player-lod',e)}catch(_){(self.__E||Object)(_)}}})();
@@ -18678,12 +18598,7 @@ function tUi(){return[
  switchRow('Thu gọn bảng nhiệm vụ nhỏ','Chỉ giữ thanh tiêu đề của bảng nhiệm vụ',function(){var q=$('qtk');return !!(q&&q.classList.contains('cl'))},function(on){var q=$('qtk'),t=$('qtT');if(q&&t&&q.classList.contains('cl')!==on)t.click()}),
  switchRow('Hiện khung chat nhỏ','Khung chat ở góc dưới màn hình',function(){return !UI.nochat},function(on){UI.nochat=!on;saveUI();applyUI()}),
  switchRow('Mũi tên chỉ dẫn','Bật/tắt TẤT CẢ mũi tên chỉ đường: nhiệm vụ, hái thuốc, Sư Phụ',function(){return window.__nvQG!==false},function(on){window.__nvQG=!!on;try{localStorage.setItem('nvQG',on?'1':'0')}catch(e){(self.__E||Object)(e)}var b=$('nvTg');if(b)b.style.opacity=on?1:.45}),
- ].concat((window.__ELOG&&window.__ELOG.adm&&window.__ELOG.adm())?[
- sec('Chẩn đoán (admin)'),
- switchRow('Ghi log lỗi','Bật khi game bị đứng hoặc lỗi: thu lại các lỗi bị bỏ qua để báo cho admin',function(){return !!(window.__ELOG&&window.__ELOG.on())},function(on){if(window.__ELOG)window.__ELOG.set(on)}),
- btnRow('Xem log lỗi','Mở danh sách lỗi đã ghi, có nút Sao chép','Xem log',function(){if(window.__ELOG)window.__ELOG.show()}),
- btnRow('Thử 50 người chơi giả','Kiểm tra giới hạn số người vẽ đầy đủ. Bấm lại để xoá','Bật/Tắt',function(){var L=window.__plLOD;if(!L)return;L.demo(L.count()>0?0:50)})
-]:[])}
+ ]}
 function tScr(){var rows=[sec('Camera')];var z=findZB();
  var r=rowBase('Kính lúp','Chạm để đổi mức thu xa / phóng gần camera (dùng ở bản đồ 3D)');
  if(z){z.classList.add('zb');r._l.appendChild(z);var n=el('div','sub');n.id='stZn';n.style.display='none';n.textContent='Bản đồ này không dùng kính lúp.';r.appendChild(n)}
@@ -34935,4 +34850,29 @@ window.__wbDrop=function(m,i){try{
   }catch(er2){try{cc.restore()}catch(_){}}
   return r};
 }catch(err){try{console.error('hero-first',err)}catch(_){}}})();
+</script>
+
+<script id="soi-lag">
+(function(){var on=0,inE=0,F=0,A={},I={},calls=0,box,t0=0,hooked=0;
+function add(k,d){if(inE)A[k]=(A[k]||0)+d}
+function wrap(o,n,label){var f=o&&o[n];if(typeof f!=='function')return;o[n]=function(){if(!on)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{add(label,performance.now()-t)}}}
+function tag(o,n,label){var f=o&&o[n];if(typeof f!=='function')return;o[n]=function(){var t=performance.now(),r=f.apply(this,arguments);if(on){add('tạo '+label,performance.now()-t);if(r&&r.forEach)r.forEach(function(e){e.__lb=label})}return r}}
+function hook(){if(hooked)return;hooked=1;
+ [['__edgeDeco','núi đá ven map'],['__gateDraw','cổng'],['__houseDraw','nhà'],['envDraw','lá'],['ambientTreeFx','lá cây, chim'],['npcDraw','NPC'],['skBack','hiệu ứng sau'],['skFront','hiệu ứng trước']].forEach(function(x){wrap(window,x[0],x[1])});
+ var R=window.__RT;if(R){tag(R,'objs','vật thể map');wrap(R,'sortAll','sắp xếp');
+  var d=R.drawE;R.drawE=function(e){if(!on)return d.apply(this,arguments);var t=performance.now();try{return d.apply(this,arguments)}finally{add('vẽ '+(e.__lb||(e.hero?'nhân vật':e.mn?'quái/người':'khác')),performance.now()-t)}}}
+ tag(window,'__petDraw','thú');
+ var P=CanvasRenderingContext2D.prototype,di=P.drawImage;
+ P.drawImage=function(im){if(!on||!inE)return di.apply(this,arguments);var t=performance.now();di.apply(this,arguments);var d=performance.now()-t;calls++;
+  var k=(im.tagName==='IMG'?'ảnh ':'canvas ')+im.width+'x'+im.height;var q=I[k]||(I[k]={t:0,n:0,m:0});q.t+=d;q.n++;if(d>q.m)q.m=d};
+ var m=window.__PERF.m;window.__PERF.m=function(i){if(on){if(i===2)inE=1;if(i===3){inE=0;F++;if(performance.now()-t0>3000)show()}}return m.apply(this,arguments)}}
+function show(){var a=Object.keys(A).sort(function(x,y){return A[y]-A[x]}).slice(0,7),b=Object.keys(I).sort(function(x,y){return I[y].t-I[x].t}).slice(0,5);
+ box.textContent='MS MỖI KHUNG (phần Môi trường)\n'+a.map(function(k){return k+': '+(A[k]/F).toFixed(1)}).join('\n')+'\n— ảnh vẽ tốn nhất ('+Math.round(calls/F)+' lần vẽ/khung) —\n'+b.map(function(k){var q=I[k];return k+': '+(q.t/F).toFixed(1)+' · '+(q.n/F).toFixed(1)+' lần · max '+Math.round(q.m)}).join('\n');
+ A={};I={};F=0;calls=0;t0=performance.now()}
+var b=document.createElement('button');b.textContent='SOI LAG';
+b.style.cssText='position:fixed;left:36%;top:4px;z-index:2147483647;padding:10px 16px;background:#c22;color:#fff;font:bold 13px sans-serif';
+b.onclick=function(e){e.stopPropagation();hook();on=!on;inE=0;A={};I={};F=0;calls=0;t0=performance.now();b.textContent=on?'TẮT SOI':'SOI LAG';
+ if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:6px;top:46px;z-index:2147483000;background:rgba(0,0,0,.82);color:#9dffb0;font:11px/1.35 monospace;padding:6px;white-space:pre;pointer-events:none';document.body.appendChild(box)}
+ box.style.display=on?'block':'none';box.textContent='Đang soi… đi qua đi lại, chờ 3 giây'};
+(function p(){if(document.body)document.body.appendChild(b);else setTimeout(p,300)})()})();
 </script>
