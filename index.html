@@ -20885,7 +20885,7 @@ function buildRock3D(o){
   var BK={on:!window.__BK_OFF,g:true,spr:!window.__BK_OFF};
   window.__bkSig=function(){if(!BK.on)return 0;var m=String(window.__REALMAP||window.MAPID||'');return (m==='main'||/^mp:phai-\d+$/.test(m))?2:1};
   var __GRS=null;
-  function __bkGrass(){return BK.on&&BK.g&&(GOK||!!window.__rokGrass)}
+  function __bkGrass(){return window.CO_DUNG===0&&BK.on&&BK.g&&(GOK||!!window.__rokGrass)}
   function __lb(a,y){var lo=0,hi=a.length,m;while(lo<hi){m=(lo+hi)>>1;if(a[m].y<y)lo=m+1;else hi=m}return lo}
   function pebG(g,o){var s=o.s,x=o.x,y=o.y,P=['#9a968c','#b3aea2','#7f7b72','#c4bfb2','#8b8478'],i;
    g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y+2,12*s,4*s,0,0,7);g.fill();
@@ -20950,7 +20950,7 @@ function buildRock3D(o){
    try{var i,o,xa=x0-45,xb=x0+W+45;g.save();
     try{window.__rokBake&&window.__rokBake(g,x0,y0,W,H)}catch(e){try{console.error('rok-bake',e)}catch(e2){(self.__E||Object)(e2)}}
     for(i=__lb(EDG,y0-16);i<EDG.length;i++){o=EDG[i];if(o.y>y0+H+16)break;if(o.x<xa||o.x>xb)continue;pebG(g,o)}
-    if(BK.g&&(GOK||window.__rokGrass)){
+    if(__bkGrass()){
      if(!__GRS){__GRS=OB.filter(function(q){return q.k==='grass'});__GRS.sort(function(a,b){return a.y-b.y})}
      for(i=__lb(__GRS,y0-6);i<__GRS.length;i++){o=__GRS[i];if(o.y>y0+H+52)break;if(o.x<xa||o.x>xb)continue;grG(g,o)}}
     /* cây/đá/núi/bụi ngoài biên: có thể cao tới ~520px (dừa x3) nên quét thêm phía dưới tile */
@@ -24371,8 +24371,9 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
    g.setTransform(k,0,0,k,-bx*k,-by*k);try{ok=!!ISO0.bgTo(g,bx,by,w,w,0)}catch(e){bad=true}
    return {cv:cvs,ok:ok,t:now,n:rn,bad:bad}}
   ISO0.bg=function(){
-   var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<1.5?512:(zz<3?1024:1536),zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
+   var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
    var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0;
+   var RG=window.BG_RING!=null?+window.BG_RING:2,need=(i1-i0+1+2*RG)*(j1-j0+1+2*RG);LIM=Math.max(40,need+8);
    if(lx!==null){var ddx=x0-lx,ddy=y0-ly;if(Math.abs(ddx)<400&&Math.abs(ddy)<400){vx=vx*.9+ddx*.1;vy=vy*.9+ddy*.1}else{vx=vy=0}}lx=x0;ly=y0;
    for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
     key=i+','+j;t=TC.get(key);
@@ -24384,9 +24385,9 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
     TC.delete(key);TC.set(key,t);
     c.drawImage(t.cv,i*TS-PD,j*TS-PD,w,w)}
    /* dựng trước 1 mảnh ở phía trước hướng đi (chỉ khi khung này chưa phải dựng gì và còn rảnh) */
-   if(built===0&&(i1-i0+3)*(j1-j0+3)<=LIM-2&&performance.now()-t0<4){
+   if(built===0&&performance.now()-t0<8){
     var pxx=x0+W/2+vx*45,pyy=y0+H/2+vy*45,best=null,bd=1e18,dxx,dyy,dd,kk;
-    for(j=j0-1;j<=j1+1;j++)for(i=i0-1;i<=i1+1;i++){kk=i+','+j;if(TC.has(kk))continue;dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
+    for(j=j0-RG;j<=j1+RG;j++)for(i=i0-RG;i<=i1+RG;i++){kk=i+','+j;if(TC.has(kk))continue;dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
     if(best){t=bld(best[0],best[1],sz,w,k,now,0);TC.set(best[2],t);window.__tbp=(window.__tbp|0)+1}}
    while(TC.size>LIM){var ek=TC.keys().next().value;rec(TC.get(ek));TC.delete(ek)}}}}catch(e){try{console.error('bg-cache',e)}catch(_){(self.__E||Object)(_)}}
  /* [ĐÃ BẬT LẠI WEBGL] đã bỏ dòng 'return' vô hiệu hoá module này. Muốn tắt hẳn: thêm lại 'return;' ở đây, hoặc bỏ tick WebGL trong bảng 🧊 */
