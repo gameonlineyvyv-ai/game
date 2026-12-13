@@ -1,5 +1,21 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="tim-khung">
+(function(){var L=[],off={},o=window.setInterval;
+window.setInterval=function(f,ms){if(typeof f!=='function')return o.apply(window,arguments);var a=[].slice.call(arguments),id=L.length;L.push({f:f,ms:ms});a[0]=function(){if(off[id])return;return f.apply(this,arguments)};return o.apply(window,a)};
+var box,msg,yes,no,C,half,step;
+function btn(t,c,fn){var b=document.createElement('button');b.textContent=t;b.style.cssText='margin:4px;padding:10px 14px;color:#fff;font:bold 13px sans-serif;background:'+c;b.onclick=function(e){e.stopPropagation();fn()};box.appendChild(b);return b}
+function set(ids){off={};ids.forEach(function(i){off[i]=1})}
+function say(t){msg.textContent=t}
+function done(t){off={};say(t);yes.style.display=no.style.display='none'}
+function next(){if(C.length===1){var x=L[C[0]];return done('TÌM RA (chụp gửi mình):\nsố '+C[0]+' · mỗi '+x.ms+'ms\n'+(x.f.name||'')+' '+String(x.f).replace(/\s+/g,' ').slice(0,160))}
+ half=C.slice(0,Math.ceil(C.length/2));set(half);say('Bước '+step+' · còn '+C.length+' nghi phạm\nĐi 5–10 giây rồi bấm:')}
+function answer(gone){if(step===0){if(!gone)return done('KHÔNG phải do hẹn giờ lặp.\nChụp bảng này gửi mình.');C=L.map(function(_,i){return i})}else C=gone?half:C.slice(half.length);step++;next()}
+function start(){step=0;yes.style.display=no.style.display='';set(L.map(function(_,i){return i}));say('Bước đầu: đã tắt '+L.length+' việc hẹn giờ\nĐi 5–10 giây rồi bấm:')}
+(function ui(){if(!document.body)return setTimeout(ui,300);box=document.createElement('div');box.style.cssText='position:fixed;left:30%;top:4px;max-width:45%;z-index:2147483647;background:rgba(0,0,0,.82);padding:4px;text-align:center';
+ msg=document.createElement('div');msg.style.cssText='color:#9dffb0;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all';
+ btn('TÌM KHỰNG','#c22',start);box.appendChild(msg);yes=btn('HẾT KHỰNG','#1a7f37',function(){answer(true)});no=btn('CÒN KHỰNG','#b35c00',function(){answer(false)});yes.style.display=no.style.display='none';document.body.appendChild(box)})()})();
+</script>
 <script id="test-som">window.__X={};(function(){var si=window.setInterval;window.setInterval=function(f){if(typeof f!=='function')return si.apply(window,arguments);var a=[].slice.call(arguments);a[0]=function(){if(!window.__X.timer)return f.apply(this,arguments)};return si.apply(window,a)}})();</script>
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Tải lại do chính game (đồng bộ tài khoản acct-pass, chống treo fzT) thì giữ nguyên phiên. Tắt: đặt window.__rrOff=1 trước đoạn này. */
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
@@ -34850,29 +34866,4 @@ window.__wbDrop=function(m,i){try{
   }catch(er2){try{cc.restore()}catch(_){}}
   return r};
 }catch(err){try{console.error('hero-first',err)}catch(_){}}})();
-</script>
-
-<script id="soi-lag">
-(function(){var on=0,inE=0,F=0,A={},I={},calls=0,box,t0=0,hooked=0;
-function add(k,d){if(inE)A[k]=(A[k]||0)+d}
-function wrap(o,n,label){var f=o&&o[n];if(typeof f!=='function')return;o[n]=function(){if(!on)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{add(label,performance.now()-t)}}}
-function tag(o,n,label){var f=o&&o[n];if(typeof f!=='function')return;o[n]=function(){var t=performance.now(),r=f.apply(this,arguments);if(on){add('tạo '+label,performance.now()-t);if(r&&r.forEach)r.forEach(function(e){e.__lb=label})}return r}}
-function hook(){if(hooked)return;hooked=1;
- [['__edgeDeco','núi đá ven map'],['__gateDraw','cổng'],['__houseDraw','nhà'],['envDraw','lá'],['ambientTreeFx','lá cây, chim'],['npcDraw','NPC'],['skBack','hiệu ứng sau'],['skFront','hiệu ứng trước']].forEach(function(x){wrap(window,x[0],x[1])});
- var R=window.__RT;if(R){tag(R,'objs','vật thể map');wrap(R,'sortAll','sắp xếp');
-  var d=R.drawE;R.drawE=function(e){if(!on)return d.apply(this,arguments);var t=performance.now();try{return d.apply(this,arguments)}finally{add('vẽ '+(e.__lb||(e.hero?'nhân vật':e.mn?'quái/người':'khác')),performance.now()-t)}}}
- tag(window,'__petDraw','thú');
- var P=CanvasRenderingContext2D.prototype,di=P.drawImage;
- P.drawImage=function(im){if(!on||!inE)return di.apply(this,arguments);var t=performance.now();di.apply(this,arguments);var d=performance.now()-t;calls++;
-  var k=(im.tagName==='IMG'?'ảnh ':'canvas ')+im.width+'x'+im.height;var q=I[k]||(I[k]={t:0,n:0,m:0});q.t+=d;q.n++;if(d>q.m)q.m=d};
- var m=window.__PERF.m;window.__PERF.m=function(i){if(on){if(i===2)inE=1;if(i===3){inE=0;F++;if(performance.now()-t0>3000)show()}}return m.apply(this,arguments)}}
-function show(){var a=Object.keys(A).sort(function(x,y){return A[y]-A[x]}).slice(0,7),b=Object.keys(I).sort(function(x,y){return I[y].t-I[x].t}).slice(0,5);
- box.textContent='MS MỖI KHUNG (phần Môi trường)\n'+a.map(function(k){return k+': '+(A[k]/F).toFixed(1)}).join('\n')+'\n— ảnh vẽ tốn nhất ('+Math.round(calls/F)+' lần vẽ/khung) —\n'+b.map(function(k){var q=I[k];return k+': '+(q.t/F).toFixed(1)+' · '+(q.n/F).toFixed(1)+' lần · max '+Math.round(q.m)}).join('\n');
- A={};I={};F=0;calls=0;t0=performance.now()}
-var b=document.createElement('button');b.textContent='SOI LAG';
-b.style.cssText='position:fixed;left:36%;top:4px;z-index:2147483647;padding:10px 16px;background:#c22;color:#fff;font:bold 13px sans-serif';
-b.onclick=function(e){e.stopPropagation();hook();on=!on;inE=0;A={};I={};F=0;calls=0;t0=performance.now();b.textContent=on?'TẮT SOI':'SOI LAG';
- if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:6px;top:46px;z-index:2147483000;background:rgba(0,0,0,.82);color:#9dffb0;font:11px/1.35 monospace;padding:6px;white-space:pre;pointer-events:none';document.body.appendChild(box)}
- box.style.display=on?'block':'none';box.textContent='Đang soi… đi qua đi lại, chờ 3 giây'};
-(function p(){if(document.body)document.body.appendChild(b);else setTimeout(p,300)})()})();
 </script>
