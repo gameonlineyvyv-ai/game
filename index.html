@@ -17241,15 +17241,15 @@ let COL=BASE;
  setInterval(tick,700);setTimeout(tick,300);setTimeout(function(){var a=document.getElementById('avt');if(a)a.classList.add('avt-ok')},2500)})();
 </script>
 <script id="ft-grid">
-/* (SỬA) Các nút Điểm danh/Quà/Treo máy/Chợ/Cửa hàng/Tin mới/Thú cưng/Xếp hạng: xếp lưới 3 cột nhiều dòng + nút tam giác thu gọn/mở rộng */
+/* (SỬA) Các nút Điểm danh/Quà/Treo máy/Chợ/Cửa hàng/Tin mới/Thú cưng/Xếp hạng: xếp lưới 4 cột x 3 hàng (không tràn xuống hàng 4) + nút tam giác thu gọn/mở rộng */
 (function(){try{
  var row=document.getElementById('ftRow'),wrap=document.getElementById('wrap')||document.body;if(!row)return;
  var st=document.createElement('style');
- st.textContent='#ftRow{display:grid!important;grid-template-columns:repeat(3,36px)!important;gap:6px!important;align-items:start}'
+ st.textContent='#ftRow{display:grid!important;grid-template-columns:repeat(4,36px)!important;gap:6px!important;align-items:start}'
  +'#ftRow>button{position:relative!important;left:auto!important;right:auto!important;top:auto!important}'
- +'#ftTgl{grid-column:3;grid-row:1;width:36px;height:36px;border-radius:50%;border:2px solid #ffd98a;background:rgba(0,0,0,.55);color:#ffd98a;font-size:15px;line-height:1;padding:0;cursor:pointer;position:relative}'
+ +'#ftTgl{grid-column:4;grid-row:1;width:36px;height:36px;border-radius:50%;border:2px solid #ffd98a;background:rgba(0,0,0,.55);color:#ffd98a;font-size:15px;line-height:1;padding:0;cursor:pointer;position:relative}'
  +'#ftRow.ftc{grid-template-columns:36px!important}#ftRow.ftc>button{display:none!important}#ftRow.ftc>#ftTgl{display:block!important;grid-column:1}'
-  +'#ftRow>#gear{grid-column:3;line-height:normal;font-size:17px}#jset{top:8px!important}';
+  +'#ftRow>#gear{line-height:normal;font-size:17px}#jset{top:8px!important}';
  document.head.appendChild(st);
  var rk=document.getElementById('rkBtn');if(rk)row.appendChild(rk);
  var t=document.createElement('button');t.id='ftTgl';t.type='button';t.title='Thu gọn / mở rộng';
