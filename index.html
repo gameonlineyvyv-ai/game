@@ -2762,73 +2762,8 @@ function bgFor(){const b=IM.bg,k=Math.max(TW/b.width,H/b.height),pw=Math.round(b
   const o=document.createElement('canvas');o.width=pw;o.height=ph;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,pw,ph);
   BGC={s:b,pw,ph,c:o};return o}catch(e){return b}}
 
-/* ===== HIỆU ỨNG MÔI TRƯỜNG: lá rơi dưới tán cây lớn + chim sẻ bay thấp ===== */
-const ENV={leaves:[],sparrows:[],seed:0};
-function envRand(){ENV.seed=(ENV.seed*1664525+1013904223)>>>0;return ENV.seed/4294967296}
-function envInit(){
- ENV.seed=Date.now()>>>0; ENV.leaves=[]; ENV.sparrows=[];
- for(let i=0;i<28;i++) ENV.leaves.push({x:0,y:0,vx:0,vy:0,r:0,a:0,life:0,max:0,rot:0,vr:0,s:1});
- for(let i=0;i<5;i++) ENV.sparrows.push({x:0,y:0,vx:0,phase:0,amp:0,life:0,max:0,flip:false});
-}
-function envLeafSpawn(p,now){
- const tile=TW||W*2, side=envRand()<.5?0:1;
- const base=side?tile-150:150;
- p.x=Math.max(30,Math.min(WW-30,Math.floor((h.x-W/2)/tile)*tile+base+(envRand()-.5)*130));
- p.y=35+envRand()*210; p.vx=(envRand()-.5)*22; p.vy=18+envRand()*34; p.r=envRand()*6.28;p.vr=(envRand()-.5)*3.5;p.a=.15+.35*envRand();p.life=0;p.max=3.5+envRand()*3.5;p.rot=envRand()*6.28;p.s=.65+envRand()*.8;
-}
-function envSparrowSpawn(p){
- const left=Math.max(20,h.x-W/2-40), right=Math.min(WW-20,h.x+W/2+40);
- p.x=envRand()<.5?left:right;p.vx=p.x<left+10?38+envRand()*22:-(38+envRand()*22);p.y=GY+5+envRand()*45;p.phase=envRand()*6.28;p.amp=3+envRand()*5;p.life=0;p.max=7+envRand()*6;p.flip=p.vx<0;
-}
-function envDraw(now,dt){
- /* Tắt hoàn toàn hệ lá môi trường chung. Lá chỉ được vẽ bởi ambientTreeFx
-    trong vùng tán cây lớn đã chỉ định, tránh xuất hiện ở khu vực không có cây. */
- return;
-}
-
 function loop(now){if(window.__acctHold&&window.__acctHold()){requestAnimationFrame(loop);return}/* [TÀI KHOẢN] chưa nạp xong thì chưa vẽ → không còn chớp map/nhân vật thử */try{loopB(now)}catch(e){showErr(e)}requestAnimationFrame(loop)}
 var FN=0,FT=0,DTS=0;
-
-/* ===== CHIM SẺ + LÁ RƠI: chỉ ở cây lớn bên trái ===== */
-const BIRD_SPR=['','','',''].map(u=>{const i=new Image();i.src=u;return i});
-const BIRD_SEQ=[0,1,2,3,2,1];
-const BIRDS=[
-  {x:85,y:274,vx:.32,phase:0,sc:.16},
-  {x:140,y:282,vx:-.28,phase:2.8,sc:.15}
-];
-/* 2 vùng lá cố định theo đúng 2 vị trí người dùng đã khoanh: cây lớn bên trái + cây lớn giữa bản đồ. */
-const LEAF_ZONES=[
-  {cx:1680,rx:175,y0:55,y1:305},
-  {cx:105,rx:175,y0:55,y1:300}
-];
-function leafMake(z){return {z,x:z.cx+(Math.random()-.5)*z.rx*2,y:z.y0+Math.random()*90,vx:(Math.random()-.5)*9,vy:22+Math.random()*28,r:Math.random()*6.28,vr:(Math.random()-.5)*2.2,s:.65+Math.random()*.5,p:Math.random()*10}}
-const TREE_LEAVES=Array.from({length:30},(_,i)=>leafMake(LEAF_ZONES[i%LEAF_ZONES.length]));
-function ambientTreeFx(now,dt){
-  /* lá: chỉ rơi từ tán cây lớn xuống vùng gốc */
-  c.save();
-  for(const q of TREE_LEAVES){
-    q.x+=q.vx*dt+Math.sin(now/700+q.p)*7*dt; q.y+=q.vy*dt; q.r+=q.vr*dt;
-    if(q.y>q.z.y1){q.x=q.z.cx+(Math.random()-.5)*q.z.rx*2;q.y=q.z.y0+Math.random()*55;q.vy=22+Math.random()*28}
-    if(q.x<q.z.cx-q.z.rx||q.x>q.z.cx+q.z.rx) q.vx*=-1;
-    const a=Math.max(.62,Math.min(1,1-(q.y-70)/330));
-    c.globalAlpha=Math.max(.88,a);c.translate(q.x,q.y);c.rotate(q.r);c.scale(q.s,q.s);
-    c.fillStyle='#2f7f1f';c.beginPath();c.moveTo(0,-6);c.bezierCurveTo(7,-4,8,3,0,7);c.bezierCurveTo(-7,4,-7,-3,0,-6);c.fill();
-    c.restore();c.save();
-  }
-  c.restore();
-  /* chim sẻ: bay thấp sát gốc cây, có chân và vỗ cánh bằng chuỗi sprite */
-  for(const b of BIRDS){
-    b.x+=b.vx*dt;
-    if(b.x<45||b.x>430){b.vx*=-1}
-    const bob=Math.sin(now/250+b.phase)*4, flap=Math.floor((now/105+b.phase*2))%BIRD_SEQ.length;
-    const im=BIRD_SPR[BIRD_SEQ[flap]]; if(!im.complete||!im.naturalWidth)continue;
-    const sc=b.sc, w=im.naturalWidth*sc, h2=im.naturalHeight*sc, bsp=shrinkSprite(im,w,h2);
-    c.save();c.translate(b.x,b.y+bob);
-    if(b.vx<0)c.scale(-1,1);
-    c.globalAlpha=.96;c.drawImage(bsp,-w/2,-h2*.62,w,h2);c.restore();
-  }
-}
-
 
 const SHRINK_C=new WeakMap();
 function shrinkSprite(im,w,h){
@@ -2889,8 +2824,7 @@ function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);w
    for(let i=0;i<nt;i++){const x0=i*TW;if(x0+TW<CAM-2||x0>CAM+W+2)continue;c.save();c.beginPath();c.rect(x0,-800,TW,H+800);c.clip();/* cho phép vẽ phần trời phía trên khi camera cuộn lên */
     if(i%2){c.translate(x0+TW,0);c.scale(-1,1)}else c.translate(x0,0);
     c.drawImage(b,(TW-dw)/2,H-dh,dw,dh);c.restore()}}
-  window.__PERF&&__PERF.m(2);try{!window.__X.obj&&window.__edgeDeco&&window.__edgeDeco(0,now)}catch(e){(self.__E||Object)(e)}envDraw(now,dt);
-  if(window.MAPID!=='dola'&&String(window.MAPID).indexOf('mp:')!==0&&!(window.__ISO&&window.__ISO.on()))ambientTreeFx(now,dt);
+  window.__PERF&&__PERF.m(2);try{!window.__X.obj&&window.__edgeDeco&&window.__edgeDeco(0,now)}catch(e){(self.__E||Object)(e)}
   const all=__RT.sortAll([...(window.__ISO&&window.__ISO.on()?__RT.objs():[]),...(window.__monCap?window.__monCap(mons.filter(__monVis)):mons.filter(__monVis)).map(m=>({mn:1,px:m.x,py:m.y,y:m.y,f:()=>{if(m.fl>0)c.globalAlpha=.6;slime(m,now);c.globalAlpha=1}})),...bots.map(b=>({mn:1,px:b.x,py:b.y,y:b.y,f:()=>botDraw(b,now)})),...(window.__gd?window.__gd.draw():[]),...(window.__petDraw?window.__petDraw(now):[]),...(window.__plLOD?window.__plLOD.draw(now):[]),...(((h.z||0)>.5||RG.length||FP.length)?[{hero:1,px:h.x,py:h.y,y:h.y-.1,f:()=>jumpShadow()},{hero:1,px:h.x,py:h.y,y:h.y,f:()=>jumpHero(now,d>4)}]:[{hero:1,px:h.x,py:h.y,y:h.y,f:()=>heroDraw(now,d>4)}])]);
  if(window.__X.obj)for(let q=all.length-1;q>=0;q--)if(!all[q].hero)all.splice(q,1);
  if(!window.__X.obj&&window.MAPID!=='dola'&&String(window.MAPID).indexOf('mp:')!==0){__RT.wrap(NPC.x,npcY(),function(){npcDraw(now)});if(window.__houseDraw&&!(window.__ISO&&window.__ISO.on()))window.__houseDraw(now)}if(window.__gateDraw)window.__gateDraw(now);/* NPC vẽ TRƯỚC mọi hiệu ứng skill → skill (Susanoo, vòng gió, rune...) luôn đè lên NPC *//* (SỬA) đang bật Susano: tắc kè vẽ TRƯỚC Susano để Susano luôn đè lên */{var __hi=all.findIndex(o=>o.hero);if(__hi<0){__RT.fxOn(40);skBack(now);__RT.fxOff();all.forEach(o=>__RT.drawE(o))}else{/* quái vẽ TRƯỚC skill nền → skill luôn đè lên quái */for(var __i=0;__i<all.length;__i++){var __o=all[__i];if(__o.hero)continue;if(__i<__hi||__o.mn)__RT.drawE(__o)}__RT.fxOn(40);skBack(now);__RT.fxOff();all.forEach(o=>{if(o.hero)__RT.drawE(o)});for(var __j=__hi+1;__j<all.length;__j++){var __p=all[__j];if(!__p.hero&&!__p.mn)__RT.drawE(__p)}}}try{!window.__X.obj&&window.__edgeDeco&&window.__edgeDeco(1,now)}catch(e){(self.__E||Object)(e)}__RT.fxOn(40);skFront(now);
