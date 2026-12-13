@@ -173,6 +173,7 @@ if(!mobile){
 }catch(e){}})();
 </script>
 <style id="boot-bg">html,body{background:#08080a}</style>
+<style id="early-hide">/* [ẨN SỚM] các nút/mục đã ẩn vĩnh viễn: đặt ở đầu trang để không còn hiện thoáng qua lúc mới mở game (trước đây lệnh ẩn nằm cuối file nên tải tới mới có hiệu lực). Muốn hiện lại mục nào: xoá selector của nó ở đây VÀ ở chỗ ẩn gốc. */#fs,#gd,#jset,#top #hp,#top #mpb,#top #mpl,#top #lv,#top #xp,#top #xpLabel{display:none!important}</style>
 <script id="splash-mod">
 /* [MÀN CHÀO ĐẦU GAME] Thêm mới, KHÔNG sửa code cũ. Mở game lần đầu trong phiên: hiện ảnh (loginPoster, không có thì 1 ảnh loading ngẫu nhiên từ trang quản trị) + thanh tiến độ THẬT ở dưới.
    Tiến độ = cấu hình (/config) + video nền (phần đã nạp thật vào bộ nhớ) + nhạc nền (số byte đã tải thật). Chỉ hết 100% khi video và nhạc đã chạy được.
@@ -1036,6 +1037,15 @@ function showAuth(note){
   for(i=0;i<n;i++){a=(i-(n-1)/2)*.30+(f?.08:-.08);h=(14+((i*37)%9))*s;
    c.strokeStyle=i%2?'#4d9a38':'#76c14a';c.lineWidth=3.2*s;c.beginPath();c.moveTo(x+(i-2.5)*3.2*s,y);c.quadraticCurveTo(x+(i-2.5)*3.2*s+Math.sin(a)*h*.4,y-h*.6,x+(i-2.5)*3.2*s+Math.sin(a)*h*.9,y-h);c.stroke()}
   c.restore()};
+ /* [TỐI ƯU LAG] cụm cỏ trước đây vẽ lại ~6 nét vector + 1 bóng MỖI cụm MỖI khung hình. Nay vẽ 1 lần vào ảnh cache (theo cỡ + chiều) rồi chỉ drawImage. */
+ (function(){var o=window.__rokGrass,cache={};if(typeof o!=='function')return;
+  window.__rokGrass=function(c,x,y,s,f){
+   try{var q=Math.round(s*20)/20;if(!(q>=.1&&q<=4))return o(c,x,y,s,f);
+    var k=q+(f?'f':'n'),e=cache[k];
+    if(!e){var K=2,W=Math.ceil(52*q)+8,H=Math.ceil(32*q)+8,ox=W/2,oy=Math.ceil(28*q)+4,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;
+     var g=cv.getContext('2d');g.scale(K,K);o(g,ox,oy,q,f);e=cache[k]={cv:cv,W:W,H:H,ox:ox,oy:oy}}
+    c.drawImage(e.cv,x-e.ox*s/q,y-e.oy*s/q,e.W*s/q,e.H*s/q)}catch(er){o(c,x,y,s,f)}};
+ })();
  /* ── đá cuội bo tròn ── */
  window.__rokRock=function(c,x,y,s){
   var sg=c.createRadialGradient(x+6*s,y+1,1,x+6*s,y+1,24*s);sg.addColorStop(0,'rgba(20,40,10,.32)');sg.addColorStop(1,'rgba(20,40,10,0)');
@@ -5569,7 +5579,7 @@ function getClass(){return CLASSES.find(function(k){return k.id===S.cls})||CLASS
  }
  var nb=el('<div id="clsNew" title="Đổi / thêm môn phái">👥</div>');
  nb.addEventListener('click',function(){lockFetch().then(function(){open('extra')})});
- function start(){document.body.appendChild(nb);init();if(!STORE_OK)warnStore()}
+ function start(){/* [đã xoá icon 👥 đổi môn phái khỏi màn hình] */init();if(!STORE_OK)warnStore()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
  window.newCharacter=function(){try{localStorage.removeItem('chibi-rpg')}catch(e){}__rl()};
 })();
@@ -19147,7 +19157,7 @@ window.__hot={deco:deco,set:set};
   +'#wbBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99998;width:min(340px,92vw);display:none;background:#eee4d4;color:#5a4635;border:3px solid #8b6a45;border-radius:10px;font-family:"Trebuchet MS",sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}'
   +'#wbBox .hd{display:flex;align-items:center;padding:8px 10px;border-bottom:2px solid #c5ad8b}#wbBox .hd b{flex:1;font-size:15px}#wbBox button{font:bold 12px "Trebuchet MS",sans-serif;border:2px solid #8b6a45;border-radius:6px;background:#ffd86b;color:#513514;padding:4px 9px;cursor:pointer}'
   +'#wbBox .bd{padding:8px 10px;font-size:13px;line-height:1.5}#wbBox .rw{background:#f7f0e4;border:2px solid #c5ad8b;border-radius:6px;padding:6px 8px;margin-bottom:6px}';document.head.appendChild(css);
- var btn=document.createElement('button');btn.id='wbBtn';btn.textContent='🐉';document.body.appendChild(btn);
+ var btn=document.createElement('button');btn.id='wbBtn';btn.textContent='🐉';/* [đã xoá icon 🐉 Boss thế giới khỏi màn hình: không gắn vào trang nữa, chức năng boss theo lịch vẫn chạy] */
  var box=document.createElement('div');box.id='wbBox';document.body.appendChild(box);var open=false;
  function hms(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+'g '+String(Math.floor(s%3600/60)).padStart(2,'0')+'p'}
  function render(){ensure();var r='';BOSSES.forEach(function(B,i){var st=S.wb[i]||{},m=live[i];
@@ -19163,6 +19173,7 @@ window.__hot={deco:deco,set:set};
 }catch(e){try{console.error('world-boss',e)}catch(_){(self.__E||Object)(_)}}})();
 
 </script>
+<script id="rm-fs-ui">/* [xoá giao diện nút ⛶ (đã ẩn); tính năng toàn màn hình trong code vẫn giữ nguyên vì đã gắn sự kiện từ trước] */(function(){try{var e=document.getElementById('fs');if(e)e.remove()}catch(x){}})();</script>
 </body></html>
 
 <script id="phai6-chuy-lua">
@@ -21888,7 +21899,7 @@ window.__ISL_IMG={};(function(){var D={hs:'assets/emb_2bbd5e70e4.png',ts:'assets
    +'#xpBox .ls{overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}'
    +'#xpBox .it{display:flex;align-items:center;gap:6px;background:#f7f0e4;border:2px solid #c5ad8b;border-radius:6px;padding:5px 7px;font-size:12px}#xpBox .it .tx{flex:1;line-height:1.3}#xpBox .it small{opacity:.75}';
   document.head.appendChild(css);
-  var btn=document.createElement('button');btn.id='xpBtn';btn.textContent='🐎';btn.title='Xa phu · Boss';document.body.appendChild(btn);
+  var btn=document.createElement('button');btn.id='xpBtn';btn.textContent='🐎';btn.title='Xa phu · Boss';/* [đã xoá icon 🐎 Xa phu khỏi màn hình] */
   var box=document.createElement('div');box.id='xpBox';document.body.appendChild(box);
   var tab='xp',openF=false,tick=0;
   function close(){openF=false;box.style.display='none'}
@@ -23752,7 +23763,7 @@ function html(n,cap){LN=n;LC=cap;var s=st(),now=Date.now(),L=s.live,o='<h3>👹 
 function refresh(){try{var d=document.querySelector('#petDg .dg');if(d)d.innerHTML='<button class="x" data-a="dclose">×</button>'+html(LN,LC)}catch(e){(self.__E||Object)(e)}}
 window.__petBoss={spawn:spawn,go:go,html:html,state:function(){return st()},ids:IDS};
 /* nút 👹 ở màn hình chính + bảng */
-var bt=document.createElement('button');bt.textContent='👹';bt.title='Boss thú cưng';bt.style.cssText='position:fixed;left:8px;top:196px;z-index:8;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:17px;padding:0;cursor:pointer;display:none';document.body.appendChild(bt);
+var bt=document.createElement('button');bt.textContent='👹';bt.title='Boss thú cưng';bt.style.cssText='position:fixed;left:8px;top:196px;z-index:8;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:17px;padding:0;cursor:pointer;display:none';/* [đã xoá icon 👹 Boss thú cưng khỏi màn hình: không gắn vào trang nữa] */
 var pn=document.createElement('div');pn.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(420px,92vw);max-height:86vh;overflow:auto;display:none;background:#241a36;color:#e8e0ff;border:3px solid #8b6ac5;border-radius:10px;padding:12px;font:13px "Trebuchet MS",sans-serif';document.body.appendChild(pn);
 function pnDraw(){var __h='<div style="text-align:right"><button onclick="this.parentNode.parentNode.style.display=\'none\'" style="font-weight:bold;border:2px solid #8b6ac5;border-radius:6px;background:#ffd86b;padding:3px 9px;cursor:pointer">✕</button></div>'+html((S.pet&&S.pet.list||[]).length,12);if(pn._last===__h)return;pn._last=__h;pn.innerHTML=__h}
 bt.addEventListener('click',function(){pn.style.display=pn.style.display==='block'?'none':'block';if(pn.style.display==='block')pnDraw()});
@@ -23819,7 +23830,7 @@ window.__pbOnline={loop:loop};
 (function(){try{
 var st=document.createElement('style');
 st.textContent=':root{--sv-b:1.25}'
-+'.svG{display:inline-block;filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(var(--sv-b)) contrast(1.15) drop-shadow(0 0 2px rgba(255,214,110,.55)) drop-shadow(0 1px 0 rgba(110,70,10,.9));animation:svShine 3.6s ease-in-out infinite}'
++'.svG{display:inline-block;filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(var(--sv-b)) contrast(1.15) drop-shadow(0 0 2px rgba(255,214,110,.55)) drop-shadow(0 1px 0 rgba(110,70,10,.9))}'
 +'@keyframes svShine{0%,100%{filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(var(--sv-b)) contrast(1.15) drop-shadow(0 0 1px rgba(255,214,110,.4)) drop-shadow(0 1px 0 rgba(110,70,10,.9))}50%{filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.8) contrast(1.1) drop-shadow(0 0 5px rgba(255,225,130,.95)) drop-shadow(0 1px 0 rgba(110,70,10,.9))}}'
 +'button.svB{border-color:#f2c24e!important;background:linear-gradient(150deg,rgba(96,70,26,.8),rgba(24,17,8,.88) 60%,rgba(70,50,18,.8))!important;box-shadow:inset 0 1px 0 rgba(255,230,150,.4),inset 0 -1px 0 rgba(0,0,0,.5),0 0 6px rgba(255,200,80,.3)!important;color:#ffe9b0!important}'
 +'@media (prefers-reduced-motion:reduce){.svG{animation:none}}';
@@ -33858,8 +33869,8 @@ setInterval(function(){try{
  EV.forEach(function(n){window.addEventListener(n,function(e){try{if(!covered())return;e.stopImmediatePropagation();if(n.indexOf('touch')===0&&e.cancelable)e.preventDefault()}catch(x){}},true)})
 }catch(e){try{console.error('khien-cham',e)}catch(_){}}})();
 </script>
-<style id="v110-hide-icons">/* [v110] Ẩn icon Boss thú cưng (👹) và icon Đổi/thêm môn phái (👥). Muốn hiện lại: xoá thẻ style này. */#clsNew,button[title="Boss thú cưng"]{display:none!important}</style>
-<style id="v62-hide-wb-icon">/* [v62] Ẩn icon 🐉 Boss thế giới (3 boss ngẫu nhiên theo khung giờ). CHỈ ẩn nút, KHÔNG xoá chức năng: boss vẫn xuất hiện theo lịch. Muốn hiện lại: xoá thẻ style này. */#wbBtn{display:none!important}</style>
+<style id="v110-hide-icons">/* [v110] Ẩn icon Đổi/thêm môn phái (👥). */#clsNew{display:none!important}</style>
+
 <script id="ve-xe-mod">
 /* ═════ [v121] VÉ XE — di chuyển thần tốc giữa Làng Mũi Cà Mau và 34 tỉnh (MODULE THÊM MỚI, không sửa code cũ) ═════
    • Vé xe đỏ: xe đỏ ×3 tốc độ chạy · 3 ngọc xanh/vé (cộng dồn trong Hành trang) · rơi từ quái map 34 tỉnh 0,001%.
