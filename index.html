@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<script id="test-som">window.__X={};(function(){var si=window.setInterval;window.setInterval=function(f){if(typeof f!=='function')return si.apply(window,arguments);var a=[].slice.call(arguments);a[0]=function(){if(!window.__X.timer)return f.apply(this,arguments)};return si.apply(window,a)}})();</script>
+<script id="test-som">window.__X={};/* [ĐÃ XOÁ] đoạn bọc setInterval dùng để đo thử (mọi hẹn giờ phải chạy qua thêm 1 lớp). Chỉ giữ đối tượng rỗng để các điểm kiểm tra cũ không báo lỗi. */</script>
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Tải lại do chính game (đồng bộ tài khoản acct-pass, chống treo fzT) thì giữ nguyên phiên. Tắt: đặt window.__rrOff=1 trước đoạn này. */
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
 try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];ty=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'')}catch(e){}
