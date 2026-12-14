@@ -18,7 +18,11 @@ var fz=+ss.getItem('fzT')||0;if(fz&&Date.now()-fz<60000)return;
  4. Muốn xoá/thay code ngoài yêu cầu thì phải hỏi người dùng trước.
  5. MỖI LẦN SỬA file này PHẢI đổi số BUILD (tìm var BUILD='...' ở đầu file, ví dụ 2026-12-12-b → đổi chữ cái cuối hoặc ngày) để game báo "Có bản mới" và ô ⚙ Cài đặt hiện đúng số phiên bản (dòng "Phiên bản" ở cuối MỖI tab của khung ⚙ Cài đặt, tự lấy từ BUILD; hàm render() trong khung settings-pro). Báo số BUILD mới cho người dùng khi giao file. KHÔNG xoá dòng "Phiên bản" này.
 -->
-<html lang="vi"><head>
+<html lang="vi"><head><script id="lag-probe">(function(){var L=[],box=null;function show(t){L.push(t);if(L.length>6)L.shift();if(!box&&document.body){box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;z-index:2147483647;max-width:70vw;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:4px;pointer-events:none;white-space:pre-wrap;word-break:break-all';document.body.appendChild(box)}if(box)box.textContent=L.join('\n')}
+function w(n){var o=window[n];window[n]=function(f){if(typeof f!=='function')return o.apply(this,arguments);var a=[].slice.call(arguments);a[0]=function(){var t=performance.now();try{return f.apply(this,arguments)}finally{var d=performance.now()-t;if(d>15)show('['+n+'] '+d.toFixed(0)+'ms '+String(f).replace(/\s+/g,' ').slice(0,200))}};return o.apply(this,a)}}
+w('setInterval');w('setTimeout');
+var p=0;(function loop(t){if(p&&t-p>60)show('KHUNG '+(t-p).toFixed(0)+'ms @'+(t/1000).toFixed(1)+'s');p=t;requestAnimationFrame(loop)})(performance.now());
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){show('GC/LONG '+e.duration.toFixed(0)+'ms')})}).observe({entryTypes:['longtask']})}catch(e){}})();</script>
 <!-- [MÁY CHỦ TRỰC TIẾP] 1) Địa chỉ máy chủ game: ĐỔI 1 DÒNG NÀY thành địa chỉ Northflank (https://....code.run, không có dấu / cuối). Để trống = dùng máy chủ Cloudflare cũ.
      2) Đường WebSocket /live: máy chủ báo ngay khi có tin nhắn / lời mời / giao dịch ... để máy này hỏi lại liền, không chờ chu kỳ. -->
 <script>
@@ -16501,7 +16505,7 @@ var ST=document.createElement('style');ST.textContent='#ftRow{position:absolute;
 document.head.appendChild(ST);
 var row=document.createElement('div');row.id='ftRow';W().appendChild(row);
 function place(){try{var w=document.getElementById('wrap'),mm=document.getElementById('mmap'),tp=document.getElementById('top'),js=document.getElementById('jset');if(!w)return;var r=(mm&&mm.offsetWidth)?(w.clientWidth-mm.offsetLeft+8):184;row.style.right=r+'px';if(tp)tp.style.setProperty('right',(r+row.offsetWidth+6)+'px','important');if(js)js.style.setProperty('right',(r+row.offsetWidth+6)+'px','important')}catch(e){(self.__E||Object)(e)}}
-place();setInterval(place,1500);addEventListener('resize',place);
+place();[400,1500,3500,8000].forEach(function(t){setTimeout(place,t)});addEventListener('resize',place);addEventListener('orientationchange',function(){setTimeout(place,300)});document.addEventListener('fullscreenchange',function(){setTimeout(place,300)});/* [SỬA GIẬT 1,5s] bỏ setInterval(place,1500): mỗi lần đọc offsetWidth/clientWidth rồi ghi style buộc trình duyệt tính lại bố cục cả trang -> khựng đều 1,5s. Giờ chỉ chạy khi đổi kích thước/xoay màn hình/toàn màn hình + vài lần lúc mới nạp */
 }catch(err){try{console.error('feat-pack',err)}catch(_){(self.__E||Object)(_)}}})();
 </script>
 <script id="guild-vltk">
@@ -19107,7 +19111,7 @@ window.__hot={deco:deco,set:set};
  btn.addEventListener('click',function(e){e.stopPropagation();open=true;box.style.display='block';render()});
  box.addEventListener('click',function(e){e.stopPropagation();if(e.target.closest('button[data-x]')){open=false;box.style.display='none'}});
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(function(n){box.addEventListener(n,function(e){e.stopPropagation()});btn.addEventListener(n,function(e){e.stopPropagation()})});
- setInterval(function(){try{btn.style.display=VN.on()?'block':'none'}catch(e){(self.__E||Object)(e)}},1500);
+ var __bd='';setInterval(function(){try{var nv=VN.on()?'block':'none';if(nv!==__bd){__bd=nv;btn.style.display=nv}}catch(e){(self.__E||Object)(e)}},1500);
  window.__WB={status:function(){ensure();return S.wb},live:function(){return live},
   spawn:function(i){i=i|0;ensure();var B=BOSSES[i];if(!B)return;var st=S.wb[i]=S.wb[i]||{};if(live[i]){var k=mons.indexOf(live[i]);if(k>=0)mons.splice(k,1);delete live[i]}
    st.alive=true;st.x=h.x+170;st.y=h.y+30;st.city='(test)';st.hp=CF('hp');save();sync()},cfg:CF};
@@ -20823,7 +20827,7 @@ function buildRock3D(o){
     /* cây/đá/núi/bụi ngoài biên: có thể cao tới ~520px (dừa x3) nên quét thêm phía dưới tile */
     /*[CÂY DỰNG ĐỨNG] không gộp cây/đá/núi/bụi vào nền nữa (gộp làm chúng bị ép dẹp theo mặt đất); vẽ lại như vật thể đứng*/
     g.restore();
-    if(BK.g&&!GOK)r=false/* ảnh cỏ chưa nạp (đang dùng cỏ dự phòng) → báo mảnh chưa xong để dựng lại khi ảnh nạp xong */
+    if(BK.g&&!GOK&&!window.__rokGrass)r=false/* [SỬA GIẬT MAP 34 TỈNH] có cỏ dự phòng __rokGrass thì coi mảnh là xong, đừng dựng lại mảnh nền liên tục chờ ảnh cỏ */ /* ảnh cỏ chưa nạp (đang dùng cỏ dự phòng) → báo mảnh chưa xong để dựng lại khi ảnh nạp xong */
    }catch(e){try{g.restore()}catch(e3){(self.__E||Object)(e3)}BK.on=false;try{console.error('bk-bake',e)}catch(e2){(self.__E||Object)(e2)}}
    return r};
 
