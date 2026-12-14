@@ -5035,6 +5035,16 @@ function open(){ensure();root.classList.add('show');root.setAttribute('aria-hidd
   for(i=0;i<mons.length;i++){m=mons[i];if(!m||typeof m.hp!=='number')continue;cur.set(m,m.hp);
    if(m.__saoAdj){var adj=m.__saoAdj;m.__saoAdj=0;if(seen.has(m))seen.set(m,seen.get(m)-adj)}/* phần máu do chính sao Đen phản lại: không tính hút */
    if(seen.has(m)){var d=seen.get(m)-m.hp;if(d>0&&m.hp>0)dmg+=d;else if(d>0)dmg+=seen.get(m)}}
+  /* [THÚ CƯỠI] trúng đòn hoặc đánh trúng quái ở gần → xuống thú ngay (thú chỉ để di chuyển) */
+  var hurt=lastMap===mid&&window.__lhp!==undefined&&h.hp<window.__lhp-0.5&&h.max===window.__lmax,hit=false;
+  if(lastMap===mid)seen.forEach(function(hp,m){if(cur.has(m)&&m.hp<hp&&Math.hypot(m.x-h.x,m.y-h.y)<350)hit=true});
+  window.__lhp=h.hp;window.__lmax=h.max;
+  /* ra đòn hoặc tung chiêu (kể cả PK) cũng xuống thú */
+  var cd=(typeof SK!=='undefined'&&SK.cd)?SK.cd:[],cast=false;
+  for(i=0;i<cd.length;i++)if(window.__lcd&&cd[i]>(window.__lcd[i]||0)+0.4)cast=true;
+  window.__lcd=Array.prototype.slice.call(cd);
+  if(h.atkT>0||cast)hit=true;
+  if((hurt||hit)&&S.mt&&S.mt.ride){S.mt.ride=null;try{save()}catch(e){}}
   if(lastMap===mid){seen.forEach(function(hp,m){if(!cur.has(m)&&hp>0&&Math.hypot(m.x-h.x,m.y-h.y)<700&&!m.dm)dmg+=hp})}
   seen=cur;lastMap=mid;
   if(dmg>0&&(a||b)){dmg=Math.min(dmg,1e9);
