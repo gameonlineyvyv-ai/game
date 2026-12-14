@@ -142,7 +142,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-14-e';window.__BUILD=BUILD;
+ var BUILD='2026-12-15-a';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -211,7 +211,7 @@ if(!mobile){
  try{ss=window.sessionStorage}catch(e){}try{LS=window.localStorage}catch(e){}
  if(window.__spOff)return;
  try{if(ss&&ss.getItem('sp-done')==='1')return}catch(e){}
- var API=window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev';
+ var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run';
  var t0=Date.now(),over=false,tapOn=false,tapAt=0,iv=0,shown=0,noEl=0;
  function rd(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
  function wr(k,v){try{LS.setItem(k,v)}catch(e){}}
@@ -407,7 +407,7 @@ setTimeout(function(){try{finish()}catch(e){}},62000);
 <script id="server-time">
 /* [GIỜ MÁY CHỦ] Thêm mới, không sửa code cũ. Date.now() và new Date() trong game tính theo giờ máy chủ: đổi giờ điện thoại không còn ăn gian được hồi thể lực, boss theo giờ, nhiệm vụ ngày... Máy chủ chưa có /time hoặc mất mạng thì dùng giờ máy như cũ. */
 (function(){
- var D=Date,N=D.now.bind(D),P=performance,API=window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev',KEY='__srvT1';
+ var D=Date,N=D.now.bind(D),P=performance,API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run',KEY='__srvT1';
  /* [v2 CHỐNG ĐỔI GIỜ] Giờ game = giờ máy chủ lúc đồng bộ + thời gian trôi theo đồng hồ đơn điệu performance.now() (KHÔNG phụ thuộc đồng hồ điện thoại) → chỉnh giờ máy giữa chừng không có tác dụng.
     Trước lần đồng bộ đầu: dùng giờ máy chủ đã lưu từ phiên trước (không bao giờ lùi/nhảy tới ngày mới), nên không nhận quà "qua ngày" sớm được. Đồng bộ lại khi mở lại app / mỗi 5 phút.
     Dùng: window.__srvReady (đã đồng bộ chưa) · window.__srvNow() */
@@ -432,7 +432,7 @@ setTimeout(function(){try{finish()}catch(e){}},62000);
    Chưa đăng nhập: window.__noSave=1 để game không ghi đè dữ liệu cũ trên máy. */
 (function(){
 /* ⚠️ GIỮ NGUYÊN dòng API bên dưới: địa chỉ Worker. admin.html cũng ghi địa chỉ này, nếu đổi phải đổi cả 2 file. */
- var API=window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev';/* ← ĐỔI thành địa chỉ Worker của bạn (không có dấu / ở cuối) */
+ var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run';/* ← ĐỔI thành địa chỉ Worker của bạn (không có dấu / ở cuối) */
  var SYNC_SEC=120;
  window.__rl=function(){try{sessionStorage.setItem('acct-pass','1')}catch(e){}location.reload()};
  var TK='acct-token',UK='acct-user',TS='acct-ts',LK='acct-last',LS=localStorage,doc=document;
@@ -5534,7 +5534,7 @@ function getClass(){return CLASSES.find(function(k){return k.id===S.cls})||CLASS
    CL.forEach(function(k,i){if(o&&o.list.some(function(x){return x.cid===o.active&&x.cls===k.id}))sel=i});
    var ov=el('<div id="clsOv"><div class="ttl">Bạn sẽ chơi phái nào?</div><div class="wrap"><div class="arc"></div><div class="rt"><div class="stage"><div class="hero"></div><div class="nm"></div></div><div class="info"><div class="panel"></div><button class="go">Bắt đầu</button></div></div></div></div>');
    /* [NỀN ẢNH MÀN CHỌN NHÂN VẬT] lấy ảnh clsBg từ trang quản trị (đã lưu trong ldCfg/acCfg). Không có ảnh = giữ nền mặc định. */
-   try{var _cc=JSON.parse(localStorage.getItem('ldCfg')||localStorage.getItem('acCfg')||'null')||{},_bp=String(_cc.clsBg||'').trim();if(_bp.charAt(0)==='/'&&!/["'<>\s]/.test(_bp)){ov.style.background='linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.5)),url('+(window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev')+_bp+') center/100% 100% no-repeat'}}catch(e){}
+   try{var _cc=JSON.parse(localStorage.getItem('ldCfg')||localStorage.getItem('acCfg')||'null')||{},_bp=String(_cc.clsBg||'').trim();if(_bp.charAt(0)==='/'&&!/["'<>\s]/.test(_bp)){ov.style.background='linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.5)),url('+(window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run')+_bp+') center/100% 100% no-repeat'}}catch(e){}
    var arc=ov.querySelector('.arc'),hero=ov.querySelector('.hero'),nm=ov.querySelector('.nm'),pn=ov.querySelector('.panel'),go=ov.querySelector('.go'),items=[];
    function curOf(k){return o&&o.list.some(function(x){return x.cid===o.active&&x.cls===k.id})}
    function bend(){var r=arc.getBoundingClientRect(),cy=r.top+r.height/2,hh=r.height/2||1;
@@ -18343,7 +18343,7 @@ lk()})();
 (function(){try{
  var doc=document,LS=null;try{LS=window.localStorage}catch(e){}
  var T=window.__LDT||{s:0,d:0,t:Date.now()};
- var API=window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev';
+ var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run';
  var FR=0,last=-1,WM={};
  (function f(){FR++;requestAnimationFrame(f)})();
  function rd(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
@@ -18417,7 +18417,7 @@ lk()})();
 /* [NHẠC TRONG GAME] Thêm mới, không sửa acct-mod. Nhạc nền do trang quản trị chọn (musicGame, không có thì dùng musicLogin) chỉ tải 1 lần: lưu vào Cache Storage của trình duyệt để lần sau mở game không tải lại, và dùng chung 1 đối tượng Audio (window.__bgm) suốt cả phiên — đổi map/vào ải không nạp lại hay phát lại từ đầu. Bật/tắt nhạc: nút 👤 → "Nhạc". Lỗi/không có nhạc → game im lặng như cũ. */
 (function(){try{
  var doc=document,LS=null;try{LS=window.localStorage}catch(e){(self.__E||Object)(e)}
- var API=window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev';
+ var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run';
  var B=window.__bgm=window.__bgm||{a:null,src:'',armed:false,mute:false};
  try{B.mute=LS.getItem('bgmMute')==='1'}catch(e){(self.__E||Object)(e)}
  var url='',blobUrl='',want='';
@@ -31673,7 +31673,7 @@ function acctName(){try{var u=null;try{u=sessionStorage.getItem('acct-user')}cat
 function content(){return (PREFIX+acctName()).slice(0,23)}
 function toast(t){var n=$('tuNote');if(!n)return;n.textContent=t;clearTimeout(toastT);toastT=setTimeout(function(){n.textContent=''},2200)}
 /* [QR NẠP] CHỈ SỬA ĐÚNG CHỖ ĐƯỢC YÊU CẦU, KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC */
-function adminQr(){try{var c=JSON.parse(localStorage.getItem('ldCfg')||localStorage.getItem('acCfg')||'null')||{},p=String(c.payQr||'').trim();return /^\/media\/a\/[A-Za-z0-9._-]+$/.test(p)?(window.__apiBase||'https://game-tk-api.gameonlineyvyv.workers.dev')+p:''}catch(e){return''}}
+function adminQr(){try{var c=JSON.parse(localStorage.getItem('ldCfg')||localStorage.getItem('acCfg')||'null')||{},p=String(c.payQr||'').trim();return /^\/media\/a\/[A-Za-z0-9._-]+$/.test(p)?(window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run')+p:''}catch(e){return''}}
 function qrUrl(vnd){
  var aq=adminQr();if(aq)return aq;/* ảnh QR admin tải lên được ưu tiên */
  if(CFG.bankBin&&CFG.accountNo)return'https://img.vietqr.io/image/'+encodeURIComponent(CFG.bankBin)+'-'+encodeURIComponent(CFG.accountNo)+'-compact2.png?amount='+vnd+'&addInfo='+encodeURIComponent(content())+(CFG.accountName?'&accountName='+encodeURIComponent(CFG.accountName):'');
