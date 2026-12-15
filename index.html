@@ -24,9 +24,9 @@ window.__phaiPoll=function(is,body,d){var was=true;function w(){var on=false;try
 })();
 </script>
 <script id="boot-probe">/* [ĐO KHỞI ĐỘNG] Ghi lại các lần treo >50ms trong 20 giây đầu và thời điểm các icon nổi (táo, phím tắt, đổi mục tiêu...) xuất hiện. Gõ __BOOT() trong console để xem. Tự dừng sau 20 giây. */
-(function(){var LT=[],ap={},t=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.startTime<20000)LT.push([Math.round(e.startTime),Math.round(e.duration)])})}).observe({entryTypes:['longtask']})}catch(e){}
+(function(){var LT=[],ap={},t=0;/* [TẮT ĐO] longtask observer */
 var Q=[['.appleb','tao'],['#hotBtn','phim_tat'],['.bsk6','boss'],['#jumpBtn','nhay'],['.atkb','danh'],['.skb[data-ik]','skill']];
-t=setInterval(function(){var n=Math.round(performance.now());try{Q.forEach(function(p){if(ap[p[1]]==null&&document.querySelector(p[0]))ap[p[1]]=n})}catch(e){}if(n>20000)clearInterval(t)},200);
+/* [TẮT ĐO] vòng 200ms dò icon */
 window.__BOOT=function(){var o={longTasks_batdau_thoiluong_ms:LT,icon_xuathien_luc_ms:ap};console.log(JSON.stringify(o));return o}})();
 </script>
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Tải lại do chính game (đồng bộ tài khoản acct-pass, chống treo fzT) thì giữ nguyên phiên. Tắt: đặt window.__rrOff=1 trước đoạn này. */
@@ -176,7 +176,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-15-r';window.__BUILD=BUILD;
+ var BUILD='2026-12-15-u';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -562,11 +562,13 @@ function dRem(t){try{var r=JSON.parse(LS.getItem('acct-rem')||'null');if(!r||!t|
    (got?push(true):Promise.resolve()).then(function(){return api('/credits/ack',{ids:ack})}).then(fin,fin)
   },function(){crBusy=false})}
  function auto(){
-  setTimeout(cr,5000);setInterval(cr,30000);
+  /* [HOÃN DỊCH VỤ TÀI KHOẢN] Chỉ chạy ping / nhận quà / đồng bộ máy chủ SAU KHI màn chờ 'Vào game' mờ xong (window.__entryEnd) + 1,5s. Không có màn chờ thì đợi 6s sau khi trang nạp xong. Trong lúc nạp game thì không gọi mạng → nhẹ hơn. Tắt cơ chế hoãn: window.__NOLATE=1 trước khi game nạp. */
+  var LT0=Date.now();function late(){if(window.__NOLATE)return true;if(doc.getElementById('acLbGo')||doc.getElementById('acLbLoad'))return false;if(window.__entryEnd)return Date.now()-window.__entryEnd>1500;return doc.readyState==='complete'&&Date.now()-LT0>6000}
+  setTimeout(function(){if(late())cr()},5000);setInterval(function(){if(late())cr()},30000);
   /* [1 TÀI KHOẢN = 1 PHIÊN] gọi /ping mỗi 5 giây + khi quay lại màn hình: bị đăng nhập nơi khác thì văng ra ngay */
-  function ping(){if(!g(TK)||window.__acctBlock)return;api('/ping').then(function(r){if(r&&r.relogin&&!r.kicked&&g(TK)&&!window.__acctBlock)expire()},function(){})}
+  function ping(){if(!late()||!g(TK)||window.__acctBlock)return;api('/ping').then(function(r){if(r&&r.relogin&&!r.kicked&&g(TK)&&!window.__acctBlock)expire()},function(){})}
   setInterval(ping,5000);doc.addEventListener('visibilitychange',function(){if(!doc.hidden)ping()});addEventListener('focus',ping);
-  setInterval(function(){push(false)},SYNC_SEC*1000);
+  setInterval(function(){if(late())push(false)},SYNC_SEC*1000);
   doc.addEventListener('visibilitychange',function(){if(doc.hidden)push(false)});
   addEventListener('pagehide',function(){push(false)})}
 
@@ -5765,10 +5767,10 @@ function getClass(){return CLASSES.find(function(k){return k.id===S.cls})||CLASS
    /* (map chung: không còn xoá nền theo từng phái) */
    var im=bgLiftImg(img(C.bg));
   if(im){
-   if(C.bgStretch){c.drawImage(im,0,0,WW,H)}
+   if(C.bgStretch){c.drawImage((typeof shrinkSprite==='function'?shrinkSprite(im,WW,H):im),0,0,WW,H)}/* [NỀN NHẸ] thu nhỏ ảnh nền 1 lần, mỗi khung chỉ chép 1:1; tắt: window.__NOBGCACHE=1 */
    else{var k=H/im.height,dw=im.width*k,n=Math.ceil(WW/dw)+1;
     for(var i=0;i<n;i++){var x0=i*dw;if(x0+dw<CAM-2||x0>CAM+W+2)continue;c.save();c.beginPath();c.rect(x0,0,dw,H);c.clip();
-     if(i%2){c.translate(x0+dw,0);c.scale(-1,1)}else c.translate(x0,0);c.drawImage(im,0,0,dw,H);c.restore()}}
+     if(i%2){c.translate(x0+dw,0);c.scale(-1,1)}else c.translate(x0,0);c.drawImage((typeof shrinkSprite==='function'&&!window.__NOBGCACHE?shrinkSprite(im,dw,H):im),0,0,dw,H);c.restore()}}
    return}
   /* nền mặc định (map trống) */
   var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b3a67');g.addColorStop(.62,'#6f86b8');g.addColorStop(.63,'#4b5d3a');g.addColorStop(1,'#2f3b25');
@@ -18914,7 +18916,7 @@ function ui(){if(!bo){var s=document.createElement('style');s.textContent='@keyf
  var hd=document.querySelector('#qtk .h');if(hd&&!document.getElementById('nvTg')){var b=document.createElement('button');b.type='button';b.id='nvTg';['pointerdown','touchstart','mousedown','click'].forEach(function(e){b.addEventListener(e,function(ev){ev.stopPropagation()})});b.addEventListener('click',function(){window.__nvQG=(window.__nvQG===false);try{localStorage.setItem('nvQG',window.__nvQG===false?'0':'1')}catch(_){(self.__E||Object)(_)}b.style.opacity=window.__nvQG===false?.45:1;toast(window.__nvQG===false?'Đã TẮT tất cả mũi tên chỉ dẫn':'Đã BẬT tất cả mũi tên chỉ dẫn')});hd.appendChild(b);b.textContent='🧭'}
  var tg=document.getElementById('nvTg');if(tg)tg.style.opacity=window.__nvQG===false?.45:1}
 /* ── chặn đi quá vòng bo ── */
-function guard(){if(!ready||!on()||!geo())return;ui();var n=st(),o=n.o;
+var __uiT=0;function guard(){if(!ready||!on()||!geo())return;var __n=Date.now();if(__n-__uiT>1000||!bo){__uiT=__n;ui()}var n=st(),o=n.o;
  if(o<N){var L0=limitU(o);wl=(wl==null||Math.abs(wl-L0)>6000)?L0:wl+(L0-wl)*.07;if(Math.abs(L0-wl)<.5)wl=L0}else wl=null;/* [v75] vòng bo trượt mượt khi mở tỉnh mới */
  if(o>=N){bo.style.display='none';ar.style.display='none';return}
  var L=limitU(o),u=U(h.y),d=L-u;/* d>0: còn cách vòng bo */
@@ -18965,7 +18967,7 @@ var lg=null,lm=null;
 function watch(){if(!ready)return;var g=S.gold||0,m=S.gem||0;if(lg==null){lg=g;lm=m;return}
  var ns=Date.now()<(window.__nvNS||0),c=st().c;if(!ns){if(g<lg)c.sg=(c.sg|0)+(lg-g);if(m<lm)c.sgem=(c.sgem|0)+(lm-m)}lg=g;lm=m}
 setInterval(watch,120);setInterval(function(){if(ready)try{localStorage.setItem(key(),JSON.stringify(S.nvq))}catch(e){(self.__E||Object)(e)}},4000);
-hook();setInterval(hook,800);setInterval(tick,500);setInterval(guard,33);
+hook();setInterval(hook,800);setInterval(tick,500);setInterval(guard,100);
 }catch(e){try{console.error('nv-gate',e)}catch(_){(self.__E||Object)(_)}}})();
 
 </script>
@@ -21096,7 +21098,7 @@ function buildRock3D(o){
    for(i=0;i<mons.length;i++){m=mons[i];if(inside(m.x,m.y)){m.__lx=m.x;m.__ly=m.y}else if(m.__lx!==undefined){m.x=m.__lx;m.y=m.__ly}else{var q=landPoint(m.dm?0:700);m.x=q.x;m.y=q.y;m.__lx=q.x;m.__ly=q.y}}
    try{bots.forEach(function(b){if(!inside(b.tx,b.ty)){var q=landPoint(0);b.tx=q.x;b.ty=q.y}if(!inside(b.x,b.y)){var p=landPoint(0);b.x=p.x;b.y=p.y}})}catch(e){(self.__E||Object)(e)}
    if(h.fly||(h.z||0)>=4)return;
-   for(i=0;i<OB.length;i++){var o=OB[i];if(!o.col)continue;if(o.k==='scene'||o.k==='rockb'){var sx=o.x,sy=o.y-o.ry,snx=(h.x-sx)/o.rx,sny=(h.y-sy)/o.ry,sd=Math.hypot(snx,sny);if(sd<1){if(sd<.001){snx=0;sny=1;sd=1}h.x=sx+snx/sd*o.rx;h.y=sy+sny/sd*o.ry}continue}if(Math.abs(o.x-h.x)>70||Math.abs(o.y-h.y)>40)continue;
+   for(i=0;i<(window.__obColOn?OB.length:0);i++){var o=OB[i];if(!o.col)continue;if(o.k==='scene'||o.k==='rockb'){var sx=o.x,sy=o.y-o.ry,snx=(h.x-sx)/o.rx,sny=(h.y-sy)/o.ry,sd=Math.hypot(snx,sny);if(sd<1){if(sd<.001){snx=0;sny=1;sd=1}h.x=sx+snx/sd*o.rx;h.y=sy+sny/sd*o.ry}continue}if(Math.abs(o.x-h.x)>70||Math.abs(o.y-h.y)>40)continue;
     var rx=(o.k==='tree'?13:o.k==='palm'?7:o.k==='karst'?24:15)*o.s*((o.k==='tree'||o.k==='palm')?(window.__TS||1):1),ry=rx*.5,nx=(h.x-o.x)/rx,ny=(h.y-o.y)/ry,d=Math.hypot(nx,ny);
     if(d<1){if(d<.001){nx=0;ny=1;d=1}h.x=o.x+nx/d*rx;h.y=o.y+ny/d*ry}}
    var best=null,bd=1e9;for(i=0;i<CITIES.length;i++){var dd=Math.hypot(CITIES[i].x-h.x,(CITIES[i].y-h.y)*1.4);if(dd<bd){bd=dd;best=CITIES[i]}}
