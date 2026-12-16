@@ -3272,8 +3272,10 @@ function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);w
  ctrlGuard(dt);
  skillStep(dt,now);flyStep(dt,d>4);
  h.cd-=dt*(window.__ASPM||1);h.atkT-=dt*(window.__ASPM||1);h.lockT=Math.max(0,(h.lockT||0)-dt*(window.__ASPM||1));h.hitT-=dt;if(d>4){const kk=h.dir==2?1.35:.8,_fs=__RT.fwd(dx,dy),fx_=_fs[0],fy_=_fs[1];if(Math.abs(fy_)>Math.abs(fx_)*kk)h.dir=fy_>0?0:1;else{h.dir=2;h.face=fx_<0}}
- let near=null,nd=ATK.AR||52;mons.forEach(m=>{if(Math.abs(m.x-h.x)>nd)return;const q=Math.hypot(m.x-h.x,(m.y-h.y)/(window.__ringFY?window.__ringFY():1));if(q<nd){nd=q;near=m}});{const L=window.__lk&&window.__lk(ATK.AR||52);if(L)near=L}/* [ĐỔI MỤC TIÊU] */
- if(ATK.auto&&near&&!window.__mvU/* [v104] đang tự điều khiển chạy thì Auto không chen đòn → vẫn rút lui được */&&!h.fly&&(h.z||0)<4&&h.cd<=0&&h.atkT<=0)atkStart(near);
+ /* [TỐI ƯU THỬ NGHIỆM 1] Chỉ dò mục tiêu khi bật Auto; trước đây quét toàn bộ danh sách quái mỗi khung hình kể cả khi Auto tắt. Không đổi cách chọn mục tiêu khi Auto đang bật. */
+ if(ATK.auto){let near=null,nd=ATK.AR||52;const __rf=window.__ringFY?window.__ringFY():1;mons.forEach(m=>{if(Math.abs(m.x-h.x)>nd)return;const q=Math.hypot(m.x-h.x,(m.y-h.y)/__rf);if(q<nd){nd=q;near=m}});const L=window.__lk&&window.__lk(ATK.AR||52);if(L)near=L;
+  if(near&&!window.__mvU/* [v104] đang tự điều khiển chạy thì Auto không chen đòn → vẫn rút lui được */&&!h.fly&&(h.z||0)<4&&h.cd<=0&&h.atkT<=0)atkStart(near);
+ }
  ATK.buf-=dt;if((ATK.hold||ATK.buf>0)&&!h.fly&&(h.z||0)<4&&h.cd<=0&&h.atkT<=0){let t=null,td=ATK.R;mons.forEach(m=>{if(Math.abs(m.x-h.x)>td)return;const q=Math.hypot(m.x-h.x,(m.y-h.y)/(window.__ringFY?window.__ringFY():1));if(q<td){td=q;t=m}});{const L=window.__lk&&window.__lk(ATK.R);if(L)t=L}/* [ĐỔI MỤC TIÊU] */
   if(t){atkStart(t);ATK.buf=0}/* [v112] KHÔNG có mục tiêu trong tầm thì KHÔNG đánh (trước đây vẫn vung/ném vào khoảng không). Skill vẫn tung được không cần mục tiêu. */}
  if(h.pend&&h.atkT>0&&1-h.atkT/.55>=(window.__HITP||.62)){const t=h.pend;h.pend=null;if(mons.includes(t))hit(t)}
