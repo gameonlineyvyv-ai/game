@@ -1,5 +1,29 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="name-label-cache">/* [CACHE TÊN NGƯỜI CHƠI/BOT – TEST l] strokeText+fillText mỗi khung cho mỗi người là thao tác chữ nặng nhất của canvas. Nay vẽ chữ 1 lần ra ảnh nhỏ theo (tên+màu), mỗi khung chỉ drawImage. Hình y hệt. Tắt: localStorage.nameCache='0' */
+(function(){var C={},N=0,R=Math.max(2,Math.min(3,window.devicePixelRatio||2)),off=false;try{off=localStorage.getItem('nameCache')==='0'}catch(e){}
+window.__nl=function(c,t,col,x,y){
+ if(off||c.textBaseline!=='alphabetic'||c.textAlign!=='center'){c.strokeText(t,x,y);c.fillText(t,x,y);return}
+ var k=t+'|'+col,e=C[k];
+ if(!e){if(N>400){C={};N=0}
+  var m=c.measureText(t).width,w=Math.ceil(m+10),h=20,cv=document.createElement('canvas');cv.width=Math.ceil(w*R);cv.height=Math.ceil(h*R);
+  var g=cv.getContext('2d');g.scale(R,R);g.font=c.font;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin=c.lineJoin;g.lineWidth=c.lineWidth;g.strokeStyle=c.strokeStyle;g.fillStyle=col;
+  g.strokeText(t,w/2,15);g.fillText(t,w/2,15);e=C[k]={cv:cv,w:w,h:h};N++}
+ var ga=c.globalAlpha;c.drawImage(e.cv,x-e.w/2,y-15,e.w,e.h)}})();</script>
+<script id="lazy-big-img">/* [NẠP ẢNH LỚN KHI CẦN – TEST k] 116 bảng sprite >=1 triệu điểm ảnh (~1,1 GB khi giải mã) trước đây nạp hết ngay lúc mở game -> hết RAM, trình duyệt vứt/giải mã lại liên tục = khựng. Nay ảnh lớn chỉ bắt đầu tải khi code game ĐỌC trạng thái ảnh (complete/naturalWidth/decode) hoặc vẽ ảnh đó; các cách dùng ảnh khác giữ nguyên. Tắt hẳn: localStorage.lazyBig='0' rồi tải lại. Xem số liệu: window.__LZ */
+(function(){try{if(localStorage.getItem('lazyBig')==='0')return;
+var BIG=new Set(["052_27a6db4a.webp", "053_a9d27446.webp", "067_0e56073b.webp", "069_a586ecf2.webp", "1000056028.png", "6_khung_chem (1).png", "6_khung_chem.png", "anh_1_da_xoa_chu_dola_ai.png", "anh_2_da_xoa_chu_dola_ai-1.png", "anh_3_da_xoa_chu_dola_ai-2.png", "b64_101a607cc9.webp", "b64_12245c3ad4.webp", "b64_1d4edb61c6.webp", "b64_1ff1814535.webp", "b64_2b2604a238.webp", "b64_34e77e67bf.webp", "b64_36b4012b76.webp", "b64_47f249a8d4.webp", "b64_54a4353654.webp", "b64_674b176859.webp", "b64_69d7bce1d6.webp", "b64_6aa7bdb254.webp", "b64_7116db2e6c.webp", "b64_7f907354c9.webp", "b64_9014dc432d.webp", "b64_93e20e6c15.webp", "b64_97af6ade2e.webp", "b64_9cf68029d3.webp", "b64_9e6c644d3a.webp", "b64_a36c9633cc.webp", "b64_a5cce1a797.webp", "b64_b4e77dac00.webp", "b64_d0db4867a1.webp", "b64_d975ee3fc4.webp", "b64_de0fdab46c.webp", "b64_e4bb6daa1d.webp", "b64_e6e59f7f1f.webp", "b64_e7b023b7e1.webp", "b64_e9f922a888.webp", "b64_fa86b7d6c8.webp", "chibi_dao_nho_2.png", "dao_phai8_nam_ngang.png", "emb_04f3368e75.webp", "emb_0b44db4e48.webp", "emb_0d9109920b.webp", "emb_0e7ea8a0f0.webp", "emb_1550da35a3.webp", "emb_1dcdb3e85a.webp", "emb_2f525f0f64.webp", "emb_3153b04301.webp", "emb_33f8c408da.webp", "emb_3633ada8f8.webp", "emb_3f68537ce8.webp", "emb_480539ff5a.webp", "emb_4f5356ff85.webp", "emb_5090ebe3af.webp", "emb_52aee7f41b.webp", "emb_55317ac53d.webp", "emb_572682ea5f.webp", "emb_5d16c4bfad.webp", "emb_5d8dbd8ef2.webp", "emb_65afb7f318.webp", "emb_69a7dfbd5a.webp", "emb_6ac93bfa83.webp", "emb_72bd4c3671.webp", "emb_739fc17974.webp", "emb_73a61f6cea.webp", "emb_7813e3d2c4.webp", "emb_79e01c1151.webp", "emb_8262743810.webp", "emb_86850a1779.webp", "emb_8a83e178c6.webp", "emb_8add4391f6.webp", "emb_975c3da581.webp", "emb_980d9218f3.webp", "emb_9ac335ec54.webp", "emb_9f6c7035c2.webp", "emb_9f7e389946.webp", "emb_9fc71ed201.webp", "emb_a1c840b79e.webp", "emb_afb23be99b.webp", "emb_b0a256ef58.webp", "emb_b202d6481d.webp", "emb_b6da99410c.webp", "emb_b9a61da8f6.webp", "emb_bccc3bb72f.webp", "emb_c14293b639.webp", "emb_c78f81e1f3.webp", "emb_ca84e96963.webp", "emb_cf13b5b69e.webp", "emb_d1169dbf71.webp", "emb_d6219b2ef9.webp", "emb_dc379b5081.webp", "emb_e1b16258b4.webp", "emb_e2ba7dedb0.webp", "emb_e38535998d.webp", "emb_e70279c200.webp", "emb_f71374924c.webp", "img_27a6db4a70.webp", "img_a9d274466d.webp", "khung_chuong_phai2_xem_truoc.png", "nhan_vat_cam_dao_khop_v4.png", "nhan_vat_cam_dao_v4.png", "phai1_chuong_4khung_v8.png", "phai8_3d_khung_B.png", "quay_thuong_24o (1).png", "quay_thuong_24o.png", "t_0577ea05fe63.webp", "t_082caf52055c.webp", "t_6a2c4f990270.webp", "t_7efa3bd2ba23.webp", "t_b5e258d74177.webp", "t_d11a853c7f41.webp", "t_ee0dfaa0bbe6.webp", "vong_quay_2ruong.png", "xem_nhanh_12_phai.png"]),P=HTMLImageElement.prototype,ds=Object.getOwnPropertyDescriptor(P,'src'),dc=Object.getOwnPropertyDescriptor(P,'complete'),dw=Object.getOwnPropertyDescriptor(P,'naturalWidth'),dh=Object.getOwnPropertyDescriptor(P,'naturalHeight'),dd=P.decode,
+LZ=window.__LZ={held:0,started:0},HELD=new WeakMap();
+function nm(v){try{var m=String(v).match(/assets\/([^\/?#]+)$/);return m?m[1]:''}catch(e){return''}}
+function go(im){var u=HELD.get(im);if(u===undefined)return;HELD.delete(im);LZ.started++;ds.set.call(im,u)}
+Object.defineProperty(P,'src',{configurable:true,enumerable:true,get:function(){return HELD.has(this)?HELD.get(this):ds.get.call(this)},set:function(v){if(BIG.has(nm(v))){HELD.set(this,v);LZ.held++;return}HELD.delete(this);ds.set.call(this,v)}});
+Object.defineProperty(P,'complete',{configurable:true,enumerable:true,get:function(){if(HELD.has(this)){go(this);return false}return dc.get.call(this)}});
+Object.defineProperty(P,'naturalWidth',{configurable:true,enumerable:true,get:function(){if(HELD.has(this)){go(this);return 0}return dw.get.call(this)}});
+Object.defineProperty(P,'naturalHeight',{configurable:true,enumerable:true,get:function(){if(HELD.has(this)){go(this);return 0}return dh.get.call(this)}});
+P.decode=function(){if(HELD.has(this))go(this);return dd.call(this)};
+var da=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im){if(im&&HELD.has(im)){go(im);return}return da.apply(this,arguments)};
+var cb=window.createImageBitmap;if(cb)window.createImageBitmap=function(im){if(im&&HELD.has&&HELD.has(im))go(im);return cb.apply(this,arguments)};
+}catch(e){}})();</script>
 <script id="sched-core">
 /* [BỘ ĐIỀU PHỐI HẸN GIỜ DUY NHẤT – kiểu game lớn] Trước đây ~190 setInterval riêng lẻ (~730 lần đánh thức/giây khi đứng yên). Nay mọi setInterval chu kỳ 21..1000ms
    chạy chung 1 bộ hẹn giờ gốc: mỗi lần dậy chạy gộp tất cả việc đến hạn (dung sai 6ms), chu kỳ trung bình giữ đúng (không trôi: next += chu kỳ). Lỗi 1 hàm không làm hỏng hàm khác.
@@ -308,7 +332,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-16-i';window.__BUILD=BUILD;
+ var BUILD='2026-12-16-l';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -1627,7 +1651,7 @@ document.getElementById('fs').onclick=async()=>{try{if(document.fullscreenElemen
 let __landscapeOnce=false;function __startLandscape(ev){if(__landscapeOnce)return;if(window.__kbTarget&&window.__kbTarget(ev))return;__landscapeOnce=true;forceLandscape();}
 window.addEventListener('pointerdown',__startLandscape,{passive:true});
 window.addEventListener('touchstart',__startLandscape,{once:true,passive:true});
-var H=450;var W=800,ROT=false,LW=800,LH=450,WW=2400,TW=800,CAM=0,HSC=.45,GY=305,GYM=343;const cv=document.getElementById('cv'),c=cv.getContext('2d'),$=id=>document.getElementById(id);var DPR=Math.min(window.devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;c.scale(DPR,DPR);c.imageSmoothingQuality='high';
+var H=450;var W=800,ROT=false,LW=800,LH=450,WW=2400,TW=800,CAM=0,HSC=.45,GY=305,GYM=343;const cv=document.getElementById('cv'),c=cv.getContext('2d'),$=id=>document.getElementById(id);var DPR=Math.min(window.devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;c.scale(DPR,DPR);c.imageSmoothingQuality='high';/* [TEST LAG j] khung chính lọc ảnh 'low'; tắt: localStorage.smoothHigh='1' */try{if(localStorage.getItem('smoothHigh')!=='1')Object.defineProperty(c,'imageSmoothingQuality',{get:function(){return'low'},set:function(){},configurable:true})}catch(e){}
 /* ╔══════════════════════════════════════════════════════════════════╗
    ║ [XOAY CAMERA] v65 — camera xoay đa chiều quanh nhân vật (như Võ Lâm) ║
    ║ Chỉ chạy ở map 2.5D (ISO). Góc = 0 thì mọi thứ y như bản cũ.         ║
@@ -21965,7 +21989,7 @@ G.M3D_MON={T:T,build:build,KS:KS};
     if(m.__sd===undefined)m.__sd=tg;m.__sd+=(tg-m.__sd)*.14;
     var xs=.62+.38*Math.abs(m.__sd),w2=im.width/im.height*hh;
     c.save();c.translate(m.x,m.y);c.scale((m.__sd<0?-1:1)*xs,1+Math.sin(t/(m.wmv?110:200)+m.ph)*(m.wmv?.05:.03));c.drawImage(im.__s||im,-w2/2,-hh,w2,hh);c.restore()}}
-   var by=m.y-hh-12;c.fillStyle='#000';c.fillRect(m.x-19,by,38,7);c.fillStyle='#4a1020';c.fillRect(m.x-18,by+1,36,5);c.fillStyle='#ff3d5a';c.fillRect(m.x-18,by+1,36*Math.max(0,m.hp)/m.max,5);
+   var by=m.y-hh-12;if(m.hp<m.max||window.__hpFull){c.fillStyle='#000';c.fillRect(m.x-19,by,38,7);c.fillStyle='#4a1020';c.fillRect(m.x-18,by+1,36,5);c.fillStyle='#ff3d5a';c.fillRect(m.x-18,by+1,36*Math.max(0,m.hp)/m.max,5);}/* [TỐI ƯU kiểu video] quái đầy máu không vẽ thanh máu; bật lại: window.__hpFull=true */
    /* TỐI ƯU: nhãn tên quái vẽ sẵn 1 lần cho mỗi cấp (cache) rồi chỉ drawImage — bỏ strokeText/fillText mỗi khung */var __lb=(window.__VNLB=window.__VNLB||{})[m.vnL];if(!__lb){var __s0='Lv.'+m.vnL+' '+NAMES[m.vnL-1],__k0=document.createElement('canvas'),__R0=Math.max(2,window.DPR||1);__k0.width=Math.ceil(150*__R0);__k0.height=Math.ceil(18*__R0);var __x0=__k0.getContext('2d');__x0.scale(__R0,__R0);__x0.font='bold 10px sans-serif';__x0.textAlign='center';__x0.lineWidth=3;__x0.strokeStyle='rgba(0,0,0,.85)';__x0.strokeText(__s0,75,13);__x0.fillStyle=tierCol(m.vnL);__x0.fillText(__s0,75,13);__lb=window.__VNLB[m.vnL]=__k0}c.drawImage(__lb,m.x-75,by-16,150,18)};
   /* [v30] QUÁI VÂY NHÂN VẬT: khi đuổi/đánh, mỗi con nhận 1 "ô đứng" riêng quanh nhân vật (vòng trong rồi vòng ngoài), không đứng chồng lên nhau.
      Chỉnh: VN_RING = bán kính các vòng, VN_SLOTGAP = khoảng cách tối thiểu giữa 2 con */
@@ -27511,7 +27535,7 @@ window.__pkSeason={newsSync:newsSync,onMatch:onMatch,bye:bye,view:view,infoHtml:
   if(o.atk>0){var p=1-o.atk/.35,an=-1.2+2.4*p;c.save();c.translate(x+dir*8,y-24-b);c.scale(dir,1);c.rotate(an);blade(c,26);c.restore()}
   else if(o.s!==undefined){c.save();c.translate(x+dir*11,y-14-b);blade(c,20);c.restore()}
   c.globalAlpha=1;
-  if(o.n){c.font='bold 10px "Trebuchet MS",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';var ny=y-50-b;c.strokeText(o.n,x,ny);c.fillStyle=tag||'#fff';c.fillText(o.n,x,ny)}
+  if(o.n){c.font='bold 10px "Trebuchet MS",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';var ny=y-50-b;c.fillStyle=tag||'#fff';__nl(c,o.n,tag||'#fff',x,ny)}
   if(o.hp!==undefined){var by=y-63-b,hw=34,fr=Math.max(0,o.hp/(o.mx||HP0));c.fillStyle='#000';c.fillRect(x-hw/2-1,by-1,hw+2,6);c.fillStyle=o.s?'#e04a3a':'#3a8ae0';c.fillRect(x-hw/2,by,hw*fr,4);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x-hw/2,by,hw*fr,1.5);
    /* [PK · THANH KI] thanh Ki xanh dương ngay dưới thanh HP (chỉ vẽ khi máy chủ đã trả kf) */if(o.kf!==undefined){var kfr=Math.max(0,Math.min(1,o.kf));c.fillStyle='#000';c.fillRect(x-hw/2-1,by+5,hw+2,5);c.fillStyle='#38b6ff';c.fillRect(x-hw/2,by+6,hw*kfr,3);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(x-hw/2,by+6,hw*kfr,1)}}}
  /* ───────── nền tĩnh ───────── */
@@ -27898,7 +27922,7 @@ window.LOIDAI_API={opponents:function(info){
   if(o.atk>0){var p=1-o.atk/.35,an=-1.2+2.4*p;c.save();c.translate(x+dir*8,y-24-b);c.scale(dir,1);c.rotate(an);blade(c,26);c.restore()}
   else if(o.s!==undefined){c.save();c.translate(x+dir*11,y-14-b);blade(c,20);c.restore()}
   c.globalAlpha=1;
-  if(o.n){c.font='bold 10px "Trebuchet MS",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';var ny=y-50-b;c.strokeText(o.n,x,ny);c.fillStyle=tag||'#fff';c.fillText(o.n,x,ny)}
+  if(o.n){c.font='bold 10px "Trebuchet MS",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';var ny=y-50-b;c.fillStyle=tag||'#fff';__nl(c,o.n,tag||'#fff',x,ny)}
   if(o.hp!==undefined){var by=y-63-b,hw=34,fr=Math.max(0,o.hpf);c.fillStyle='#000';c.fillRect(x-hw/2-1,by-1,hw+2,6);c.fillStyle=o.s?'#e04a3a':'#3a8ae0';c.fillRect(x-hw/2,by,hw*fr,4);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x-hw/2,by,hw*fr,1.5);
    /* [PK · THANH KI] thanh Ki xanh dương ngay dưới thanh HP (chỉ vẽ khi máy chủ đã trả kf) */if(o.kf!==undefined){var kfr=Math.max(0,Math.min(1,o.kf));c.fillStyle='#000';c.fillRect(x-hw/2-1,by+5,hw+2,5);c.fillStyle='#38b6ff';c.fillRect(x-hw/2,by+6,hw*kfr,3);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(x-hw/2,by+6,hw*kfr,1)}}}
  function chibi(x,y,o,t,tag){chibiOn(c,x,y,o,t,tag)}
