@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <script id="hitch-log">/* [GHI CÚ KHỰNG – TEST n] Cứ khung nào cách khung trước >45ms thì ghi: khoảng cách, số lệnh canvas/đọc ảnh/JSON/tạo canvas trong khung đó, và (Chrome mới) script nào chiếm thời gian (long-animation-frame). Hiện 6 dòng cuối ở giữa-trên màn hình. Tắt: localStorage.hitch='0' */
-(function(){try{if(localStorage.getItem('hitch')==='0')return;
+(function(){try{if(localStorage.getItem('hitch')!=='1')return;
 var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern','dataURL','canvasNew','json','jsonStr','decode','bitmap'];
 function z(){for(var i=0;i<names.length;i++){C[names[i]]=0;T[names[i]]=0}}z();
 function wrap(o,m,key,timed){var f=o&&o[m];if(!f)return;o[m]=function(){C[key]++;if(!timed)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{T[key]+=performance.now()-t}}}
@@ -91,7 +91,7 @@ var cb=window.createImageBitmap;if(cb)window.createImageBitmap=function(im){if(i
   timer=0;wakes++;var t=now(),i,e,a=L.slice();
   for(i=0;i<a.length;i++){e=a[i];if(e.dead||e.n>t+6)continue;
    e.n+=e.p;if(e.n<t-e.p)e.n=t+e.p;/* bị trễ nhiều (tab ẩn / máy đơ) → không chạy bù dồn dập */
-   runs++;var t0=now();try{e.f.apply(window,e.a)}catch(x){try{(self.__E||Object)(x)}catch(_){}}var dd=now()-t0;if(dd>12){var r=SLW[e.site]||(SLW[e.site]={site:e.site,n:0,max:0});r.n++;if(dd>r.max)r.max=dd}}
+   runs++;var t0=now();try{e.f.apply(window,e.a)}catch(x){try{(self.__E||Object)(x)}catch(_){}}var dd=now()-t0;if(dd>12){var nm=String(e.f.__f||e.f).replace(/\s+/g,' ').slice(0,70),r=SLW[nm]||(SLW[nm]={site:nm,n:0,max:0});r.n++;if(dd>r.max)r.max=dd}}
   for(i=L.length-1;i>=0;i--)if(L[i].dead)L.splice(i,1);
   plan()}
  window.setInterval=function(f,d){
@@ -167,8 +167,8 @@ var fz=+ss.getItem('fzT')||0;if(fz&&Date.now()-fz<60000)return;
 /* [BẢNG ĐO TRỰC TIẾP – để quay video gửi mình] Hiện góc dưới-trái màn hình, không chặn cảm ứng. Cập nhật mỗi giây từ số đo thật trên máy bạn (fps, thời gian từng đoạn trong khung, khung chậm, hẹn giờ chậm, bộ nhớ).
    Tắt: window.__HUD(false) hoặc thêm ?hud=0 sau địa chỉ · Bật lại: window.__HUD(true) hoặc ?hud=1 (nhớ lựa chọn). Mặc định BẬT ở bản này. */
 (function(){try{
- var on=true,q=/[?&]hud=(\d)/.exec(location.search),LS=null;try{LS=window.localStorage}catch(e){}
- if(q){on=q[1]==='1';try{LS&&LS.setItem('hud',q[1])}catch(e){}}else{try{var v=LS&&LS.getItem('hud');if(v==='0')on=false}catch(e){}}
+ var on=false,q=/[?&]hud=(\d)/.exec(location.search),LS=null;try{LS=window.localStorage}catch(e){}
+ if(q){on=q[1]==='1';try{LS&&LS.setItem('hud',q[1])}catch(e){}}else{try{var v=LS&&LS.getItem('hud');if(v==='1')on=true}catch(e){}}
  var el=null,prev=null,lt=0,ltM=0,tm=0;
  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt++;if(e.duration>ltM)ltM=e.duration})}).observe({entryTypes:['longtask']})}catch(e){}
  function mk(){if(el||!document.body)return;el=document.createElement('pre');el.id='perfHud';
@@ -382,7 +382,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-16-r';window.__BUILD=BUILD;
+ var BUILD='2026-12-16-s';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -1966,7 +1966,7 @@ function bgLift(k){try{let cv0=k;if(!(cv0 instanceof HTMLCanvasElement)){cv0=doc
  x.putImageData(id,0,0);return cv0}catch(e){return k}}
 var __BGL=new WeakMap();function bgLiftImg(im){if(!im)return im;let r=__BGL.get(im);if(!r){r=bgLift(im);__BGL.set(im,r)}return r}
 function sharpImg(i,amt){try{const k=document.createElement('canvas');k.width=i.naturalWidth||i.width;k.height=i.naturalHeight||i.height;k.getContext('2d').drawImage(i,0,0);return sharpenCanvas(k,amt)}catch(e){return i}}
-var GQ={t:0,n:0,cool:0,slow:0,bad:0,t0:0,skip:0,dp:2}/* (SỬA) 1.5→2.5: nét hơn; gfxGuard tự hạ nếu máy chậm */;/* (SỬA) dp:1.5 cố định: tránh gfxGuard tự TĂNG độ phân giải rồi dựng lại sprite gây giật từng đợt */
+var GQ={t:0,n:0,cool:0,slow:0,bad:0,t0:0,skip:0,dp:1.5}/* (SỬA) 1.5→2.5: nét hơn; gfxGuard tự hạ nếu máy chậm */;/* (SỬA) dp:1.5 cố định: tránh gfxGuard tự TĂNG độ phân giải rồi dựng lại sprite gây giật từng đợt */
 function gfxGuard(dt0,now){
  c.filter='none';c.shadowBlur=0;c.imageSmoothingEnabled=!(window.__X&&window.__X.ns);c.imageSmoothingQuality='medium';
  if(!GQ.t0)GQ.t0=now;
@@ -18875,7 +18875,7 @@ function $(i){return doc.getElementById(i)}
 function el(t,c,h){var e=doc.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function num(v,d){v=parseFloat(v);return isNaN(v)?d:v}
 var UI={};try{UI=JSON.parse(g('set_ui','{}'))||{}}catch(e){UI={}}
-var bgmVol=num(g('set_bgmVol',50),50),voiceVol=num(g('set_voiceVol',100),100),dpSet=num(g('set_dp',2),2);
+var bgmVol=num(g('set_bgmVol',50),50),voiceVol=num(g('set_voiceVol',100),100),dpSet=num(g('set_dp',1.5),1.5);
 
 /* ---------- CSS ---------- */
 var css=doc.createElement('style');css.id='stProCss';
@@ -18933,8 +18933,8 @@ try{var OA=window.Audio;if(OA&&!OA.__stPro){var NA=function(src){var a=arguments
 function saveUI(){sv('set_ui',JSON.stringify(UI))}
 function applyUI(){wrap.classList.toggle('st-noqtk',!!UI.noqtk);wrap.classList.toggle('st-nochat',!!UI.nochat)}
 applyUI();
-function applyDp(first){try{if(typeof GQ==='undefined')return;if(first&&dpSet===2)return;GQ.dp=dpSet;window.dispatchEvent(new Event('resize'))}catch(e){(self.__E||Object)(e)}}
-if(dpSet!==2)setTimeout(function(){applyDp(true)},2500);
+function applyDp(first){try{if(typeof GQ==='undefined')return;if(first&&dpSet===1.5)return;GQ.dp=dpSet;window.dispatchEvent(new Event('resize'))}catch(e){(self.__E||Object)(e)}}
+if(dpSet!==1.5)setTimeout(function(){applyDp(true)},2500);
 
 var ZB=null;function findZB(){if(ZB)return ZB;var js=$('jset');if(js){var bs=js.children;for(var i=0;i<bs.length;i++)if(/K.nh l.p/.test(bs[i].textContent||'')){ZB=bs[i];break}}return ZB}
 
@@ -18994,7 +18994,7 @@ function tScr(){var rows=[sec('Camera')];var z=findZB();
   rows.push(sec('Hình ảnh'));
  rows.push(sliderRow('Độ sáng màn hình','Kéo sang phải cho sáng hơn, như chỉnh độ sáng điện thoại (100% = gốc)',50,200,5,function(){return Math.round((window.__BF||1.4)*100)},function(v){try{window.__setBright&&window.__setBright(v/100)}catch(e){(self.__E||Object)(e)}},function(v){return v+'%'}));
  rows.push(btnRow('Khôi phục độ sáng','Về mức sáng mặc định (140%)','Mặc định',function(){try{window.__setBright&&window.__setBright(1.4)}catch(e){(self.__E||Object)(e)}render(true)}));
- rows.push(radioRow('Độ nét hình ảnh','Máy nóng hoặc giật thì chọn Tiết kiệm',[[9,'Siêu max (100% màn hình)'],[2,'Siêu nét (mặc định)'],[1.5,'Nét'],[1,'Tiết kiệm (mượt, đỡ nóng)']],function(){return dpSet>=9?9:(dpSet>=2?2:(dpSet>=1.5?1.5:1))},function(v){dpSet=+v;sv('set_dp',v);applyDp(false)}));
+ rows.push(radioRow('Độ nét hình ảnh','Máy nóng hoặc giật thì chọn Tiết kiệm',[[9,'Siêu max (100% màn hình)'],[2,'Siêu nét'],[1.5,'Nét (mặc định)'],[1,'Tiết kiệm (mượt, đỡ nóng)']],function(){return dpSet>=9?9:(dpSet>=2?2:(dpSet>=1.5?1.5:1))},function(v){dpSet=+v;sv('set_dp',v);applyDp(false)}));
  rows.push(sec('Người chơi khác'));
  rows.push(radioRow('Số người chơi hiển thị đầy đủ','Người được chọn + người gần nhất vẽ đầy đủ, những người còn lại chỉ hiện tên và bóng. Chọn số nhỏ khi đông người (săn boss) sẽ đỡ giật',[[1,'1'],[3,'3'],[5,'5'],[10,'10'],[20,'20'],[999,'Tất cả']],function(){var l=window.__plLOD?window.__plLOD.limit():10;return [1,3,5,10,20].indexOf(l)>=0?l:(l>=999?999:10)},function(v){if(window.__plLOD)window.__plLOD.setLimit(v)}));
  return rows}
