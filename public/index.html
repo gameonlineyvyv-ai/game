@@ -149,6 +149,22 @@ var fz=+ss.getItem('fzT')||0;if(fz&&Date.now()-fz<60000)return;
  5. MỖI LẦN SỬA file này PHẢI đổi số BUILD (tìm var BUILD='...' ở đầu file, ví dụ 2026-12-12-b → đổi chữ cái cuối hoặc ngày) để game báo "Có bản mới" và ô ⚙ Cài đặt hiện đúng số phiên bản (dòng "Phiên bản" ở cuối MỖI tab của khung ⚙ Cài đặt, tự lấy từ BUILD; hàm render() trong khung settings-pro). Báo số BUILD mới cho người dùng khi giao file. KHÔNG xoá dòng "Phiên bản" này.
 -->
 <html lang="vi"><head>
+<script id="fs-cover-fix">
+/* [SỬA LỆCH KHUNG KHI TOÀN MÀN HÌNH] Thêm mới. Máy đã toàn màn hình nhưng trình duyệt còn báo khung cũ (nhỏ hơn) -> màn tải/đăng nhập/vào game
+   bị hụt, lộ nền tím. Khi toàn màn hình + nằm ngang: ép các lớp đó phủ đúng kích thước màn hình máy, nền trang đổi sang đen. */
+(function(){
+ var ids=['acctOv','acctCover','acLobby','spGate','ldMapOv'],css='html,body{background:#08080a!important}@media (orientation:landscape){';
+ css+=ids.map(function(i){return 'html.fsfull #'+i}).join(',')+'{width:var(--fsW)!important;height:var(--fsH)!important;right:auto!important;bottom:auto!important}}';
+ var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
+ function up(){
+  var d=document.documentElement,full=!!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches;
+  if(full){d.style.setProperty('--fsW',Math.max(screen.width,screen.height,innerWidth)+'px');d.style.setProperty('--fsH',Math.max(Math.min(screen.width,screen.height),Math.min(innerWidth,innerHeight))+'px')}
+  d.classList.toggle('fsfull',full)}
+ up();
+ ['resize','orientationchange','load'].forEach(function(n){addEventListener(n,up)});
+ document.addEventListener('fullscreenchange',function(){up();setTimeout(up,400)});
+})();
+</script>
 <script id="perf-rec">
 /* [ĐO KHUNG] loopB đã gắn sẵn __PERF.m(0..5) nhưng chưa ai định nghĩa. Đo thời gian 5 đoạn mỗi khung; khung >25ms được cộng dồn theo đoạn.
    Xem kết quả trong bảng debug (nút SAO CHÉP): dòng "ĐO KHUNG". Đoạn 1=cập nhật+logic, 2=nền, 3=vật thể/quái/NPC, 4=hiệu ứng, 5=giao diện (ui). */
@@ -382,7 +398,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-16-s';window.__BUILD=BUILD;
+ var BUILD='2026-12-16-x';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -19574,6 +19590,41 @@ window.__hot={deco:deco,set:set};
 }catch(e){try{(self.__E||Object)(e)}catch(_){}}})();
 </script>
 
+<script id="login-kb-fix">
+/* [SỬA KHUNG ĐĂNG NHẬP + BÀN PHÍM] Thêm mới. Chỉ áp dụng khi màn đăng nhập đang mở và máy nằm ngang:
+   (1) toàn màn hình vẫn bật như cũ; (2) nền giữ nguyên chiều cao dù trình duyệt báo thấp đi
+   (hết mảng tím sau khi thu bàn phím); (3) đang gõ thì đẩy khung lên để ô nhập nằm trên bàn phím. */
+(function(){
+ var W=0,H=0,timer=0;
+ function ov(){return document.getElementById('acctOv')}
+ function land(){return innerWidth>Math.max(innerHeight,H)}
+ var st=document.createElement('style');
+ st.textContent='@media (orientation:landscape){#acctOv{height:var(--acH,100%)!important;bottom:auto!important}}';
+ (document.head||document.documentElement).appendChild(st);
+ function box(){var o=ov();return o&&o.querySelector('.bx')}
+ function typing(){var a=document.activeElement,o=ov();return !!(a&&o&&o.contains(a)&&a.tagName==='INPUT'&&a.type!=='checkbox')}
+ function place(){
+  var b=box(),o=ov();if(!b)return;
+  b.style.removeProperty('top');
+  if(!typing()||!land())return;
+  o.scrollTop=0;
+  var y=document.activeElement.getBoundingClientRect().top;
+  if(y>8)b.style.setProperty('top',(8-y)+'px','important')}
+ function later(){clearTimeout(timer);timer=setTimeout(place,350)}
+ var last=innerHeight;
+ function size(){
+  if(innerWidth!==W){W=innerWidth;H=0}
+  H=Math.max(H,innerHeight);
+  document.documentElement.style.setProperty('--acH',H+'px');
+  /* bàn phím vừa thu (chiều cao trở lại đủ) mà ô vẫn đang chọn -> bỏ chọn để khung về giữa */
+  if(innerHeight>=H-4&&last<H-60&&typing())document.activeElement.blur();
+  last=innerHeight;later()}
+ size();
+ addEventListener('resize',size);
+ document.addEventListener('focusin',later,true);
+ document.addEventListener('focusout',later,true);
+})();
+</script>
 </body></html>
 
 <script id="phai6-chuy-lua">
