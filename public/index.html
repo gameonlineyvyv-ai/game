@@ -1,5 +1,28 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="hitch-log">/* [GHI CÚ KHỰNG – TEST n] Cứ khung nào cách khung trước >45ms thì ghi: khoảng cách, số lệnh canvas/đọc ảnh/JSON/tạo canvas trong khung đó, và (Chrome mới) script nào chiếm thời gian (long-animation-frame). Hiện 6 dòng cuối ở giữa-trên màn hình. Tắt: localStorage.hitch='0' */
+(function(){try{if(localStorage.getItem('hitch')==='0')return;
+var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern','dataURL','canvasNew','json','jsonStr','decode','bitmap'];
+function z(){for(var i=0;i<names.length;i++){C[names[i]]=0;T[names[i]]=0}}z();
+function wrap(o,m,key,timed){var f=o&&o[m];if(!f)return;o[m]=function(){C[key]++;if(!timed)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{T[key]+=performance.now()-t}}}
+var P=CanvasRenderingContext2D.prototype;
+wrap(P,'drawImage','drawImage',0);wrap(P,'fillText','text',0);wrap(P,'strokeText','text',0);
+wrap(P,'getImageData','getImageData',1);wrap(P,'putImageData','putImageData',1);wrap(P,'createPattern','pattern',1);
+wrap(HTMLCanvasElement.prototype,'toDataURL','dataURL',1);wrap(HTMLCanvasElement.prototype,'toBlob','dataURL',1);
+wrap(JSON,'parse','json',1);wrap(JSON,'stringify','jsonStr',1);
+wrap(HTMLImageElement.prototype,'decode','decode',0);
+if(window.createImageBitmap)wrap(window,'createImageBitmap','bitmap',0);
+var ce=document.createElement;document.createElement=function(n){if(String(n).toLowerCase()==='canvas')C.canvasNew++;return ce.apply(document,arguments)};
+var R=[],loaf=[],last=0,box=null,n=0;
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration<45)return;var sc=(e.scripts||[]).slice().sort(function(a,b){return b.duration-a.duration}).slice(0,2).map(function(x){return Math.round(x.duration)+'ms '+(x.invoker||x.name||'?')+(x.sourceFunctionName?' '+x.sourceFunctionName:'')+(x.sourceCharPosition>=0?' @'+x.sourceCharPosition:'')+(x.forcedStyleAndLayoutDuration>5?' layoutÉp'+Math.round(x.forcedStyleAndLayoutDuration):'')}),rs=e.renderStart?Math.round(e.renderStart-e.startTime):0,sl=e.styleAndLayoutStart?Math.round((e.startTime+e.duration)-e.styleAndLayoutStart):0;loaf.push({t:e.startTime,txt:'LoAF '+Math.round(e.duration)+'ms (script→'+rs+' · style/layout/vẽ '+sl+') '+sc.join(' | ')});if(loaf.length>20)loaf.shift()})}).observe({type:'long-animation-frame',buffered:true})}catch(e){}
+function show(){if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:2147483640;pointer-events:none;font:9px/1.15 monospace;color:#7CFC00;background:rgba(0,0,0,.55);padding:2px 5px;max-width:92vw;white-space:pre-wrap;text-align:left';(document.body||document.documentElement).appendChild(box)}
+ var L=R.slice(-4).map(function(r){return r.s});var la=loaf.slice(-2).map(function(r){return r.txt});box.textContent='KHỰNG '+n+' cú\n'+L.concat(la).join('\n')}
+function tick(t){requestAnimationFrame(tick);if(document.hidden){last=0;z();return}
+ if(last&&t-last>45&&t-last<3000){n++;var s='Δ'+Math.round(t-last)+'ms';names.forEach(function(k){if(C[k])s+=' '+k+' '+C[k]+(T[k]>=1?':'+T[k].toFixed(0)+'ms':'')});R.push({s:s});if(R.length>30)R.shift();if(n%2===1||t-last>150)show()}
+ last=t;z()}
+requestAnimationFrame(tick);setInterval(function(){if(n&&box)show()},1500);
+window.__hitch={R:R,loaf:loaf,dump:function(){return R.map(function(r){return r.s}).concat(loaf.map(function(r){return r.txt})).join('\n')}}
+}catch(e){}})();</script>
 <script id="name-label-cache">/* [CACHE TÊN NGƯỜI CHƠI/BOT – TEST l] strokeText+fillText mỗi khung cho mỗi người là thao tác chữ nặng nhất của canvas. Nay vẽ chữ 1 lần ra ảnh nhỏ theo (tên+màu), mỗi khung chỉ drawImage. Hình y hệt. Tắt: localStorage.nameCache='0' */
 (function(){var C={},N=0,R=Math.max(2,Math.min(3,window.devicePixelRatio||2)),off=false;try{off=localStorage.getItem('nameCache')==='0'}catch(e){}
 window.__nl=function(c,t,col,x,y){
@@ -11,7 +34,7 @@ window.__nl=function(c,t,col,x,y){
   g.strokeText(t,w/2,15);g.fillText(t,w/2,15);e=C[k]={cv:cv,w:w,h:h};N++}
  var ga=c.globalAlpha;c.drawImage(e.cv,x-e.w/2,y-15,e.w,e.h)}})();</script>
 <script id="lazy-big-img">/* [NẠP ẢNH LỚN KHI CẦN – TEST k] 116 bảng sprite >=1 triệu điểm ảnh (~1,1 GB khi giải mã) trước đây nạp hết ngay lúc mở game -> hết RAM, trình duyệt vứt/giải mã lại liên tục = khựng. Nay ảnh lớn chỉ bắt đầu tải khi code game ĐỌC trạng thái ảnh (complete/naturalWidth/decode) hoặc vẽ ảnh đó; các cách dùng ảnh khác giữ nguyên. Tắt hẳn: localStorage.lazyBig='0' rồi tải lại. Xem số liệu: window.__LZ */
-(function(){try{if(localStorage.getItem('lazyBig')==='0')return;
+(function(){try{if(localStorage.getItem('lazyBig')!=='1')return;/* [TẮT MẶC ĐỊNH – bản -k làm mất nhân vật] chỉ bật khi thử: localStorage.lazyBig='1' */
 var BIG=new Set(["052_27a6db4a.webp", "053_a9d27446.webp", "067_0e56073b.webp", "069_a586ecf2.webp", "1000056028.png", "6_khung_chem (1).png", "6_khung_chem.png", "anh_1_da_xoa_chu_dola_ai.png", "anh_2_da_xoa_chu_dola_ai-1.png", "anh_3_da_xoa_chu_dola_ai-2.png", "b64_101a607cc9.webp", "b64_12245c3ad4.webp", "b64_1d4edb61c6.webp", "b64_1ff1814535.webp", "b64_2b2604a238.webp", "b64_34e77e67bf.webp", "b64_36b4012b76.webp", "b64_47f249a8d4.webp", "b64_54a4353654.webp", "b64_674b176859.webp", "b64_69d7bce1d6.webp", "b64_6aa7bdb254.webp", "b64_7116db2e6c.webp", "b64_7f907354c9.webp", "b64_9014dc432d.webp", "b64_93e20e6c15.webp", "b64_97af6ade2e.webp", "b64_9cf68029d3.webp", "b64_9e6c644d3a.webp", "b64_a36c9633cc.webp", "b64_a5cce1a797.webp", "b64_b4e77dac00.webp", "b64_d0db4867a1.webp", "b64_d975ee3fc4.webp", "b64_de0fdab46c.webp", "b64_e4bb6daa1d.webp", "b64_e6e59f7f1f.webp", "b64_e7b023b7e1.webp", "b64_e9f922a888.webp", "b64_fa86b7d6c8.webp", "chibi_dao_nho_2.png", "dao_phai8_nam_ngang.png", "emb_04f3368e75.webp", "emb_0b44db4e48.webp", "emb_0d9109920b.webp", "emb_0e7ea8a0f0.webp", "emb_1550da35a3.webp", "emb_1dcdb3e85a.webp", "emb_2f525f0f64.webp", "emb_3153b04301.webp", "emb_33f8c408da.webp", "emb_3633ada8f8.webp", "emb_3f68537ce8.webp", "emb_480539ff5a.webp", "emb_4f5356ff85.webp", "emb_5090ebe3af.webp", "emb_52aee7f41b.webp", "emb_55317ac53d.webp", "emb_572682ea5f.webp", "emb_5d16c4bfad.webp", "emb_5d8dbd8ef2.webp", "emb_65afb7f318.webp", "emb_69a7dfbd5a.webp", "emb_6ac93bfa83.webp", "emb_72bd4c3671.webp", "emb_739fc17974.webp", "emb_73a61f6cea.webp", "emb_7813e3d2c4.webp", "emb_79e01c1151.webp", "emb_8262743810.webp", "emb_86850a1779.webp", "emb_8a83e178c6.webp", "emb_8add4391f6.webp", "emb_975c3da581.webp", "emb_980d9218f3.webp", "emb_9ac335ec54.webp", "emb_9f6c7035c2.webp", "emb_9f7e389946.webp", "emb_9fc71ed201.webp", "emb_a1c840b79e.webp", "emb_afb23be99b.webp", "emb_b0a256ef58.webp", "emb_b202d6481d.webp", "emb_b6da99410c.webp", "emb_b9a61da8f6.webp", "emb_bccc3bb72f.webp", "emb_c14293b639.webp", "emb_c78f81e1f3.webp", "emb_ca84e96963.webp", "emb_cf13b5b69e.webp", "emb_d1169dbf71.webp", "emb_d6219b2ef9.webp", "emb_dc379b5081.webp", "emb_e1b16258b4.webp", "emb_e2ba7dedb0.webp", "emb_e38535998d.webp", "emb_e70279c200.webp", "emb_f71374924c.webp", "img_27a6db4a70.webp", "img_a9d274466d.webp", "khung_chuong_phai2_xem_truoc.png", "nhan_vat_cam_dao_khop_v4.png", "nhan_vat_cam_dao_v4.png", "phai1_chuong_4khung_v8.png", "phai8_3d_khung_B.png", "quay_thuong_24o (1).png", "quay_thuong_24o.png", "t_0577ea05fe63.webp", "t_082caf52055c.webp", "t_6a2c4f990270.webp", "t_7efa3bd2ba23.webp", "t_b5e258d74177.webp", "t_d11a853c7f41.webp", "t_ee0dfaa0bbe6.webp", "vong_quay_2ruong.png", "xem_nhanh_12_phai.png"]),P=HTMLImageElement.prototype,ds=Object.getOwnPropertyDescriptor(P,'src'),dc=Object.getOwnPropertyDescriptor(P,'complete'),dw=Object.getOwnPropertyDescriptor(P,'naturalWidth'),dh=Object.getOwnPropertyDescriptor(P,'naturalHeight'),dd=P.decode,
 LZ=window.__LZ={held:0,started:0},HELD=new WeakMap();
 function nm(v){try{var m=String(v).match(/assets\/([^\/?#]+)$/);return m?m[1]:''}catch(e){return''}}
@@ -332,7 +355,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-16-l';window.__BUILD=BUILD;
+ var BUILD='2026-12-16-n';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
