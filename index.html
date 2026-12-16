@@ -33,6 +33,33 @@ window.__nl=function(c,t,col,x,y){
   var g=cv.getContext('2d');g.scale(R,R);g.font=c.font;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin=c.lineJoin;g.lineWidth=c.lineWidth;g.strokeStyle=c.strokeStyle;g.fillStyle=col;
   g.strokeText(t,w/2,15);g.fillText(t,w/2,15);e=C[k]={cv:cv,w:w,h:h};N++}
  var ga=c.globalAlpha;c.drawImage(e.cv,x-e.w/2,y-15,e.w,e.h)}})();</script>
+<script id="text-cache">/* [CACHE CHỮ TRÊN KHUNG CHÍNH] 28-32 lệnh fillText/strokeText mỗi khung (tên, nhãn…) là thứ nặng nhất của đoạn "vật thể". Chữ nào lặp lại ≥3 lần thì vẽ 1 lần ra ảnh nhỏ rồi mỗi khung chỉ drawImage. Chỉ áp dụng cho màu thường (không bóng/gradient/xoay). Tắt: localStorage.textCache='0' */
+(function(){try{if(localStorage.getItem('textCache')==='0')return}catch(e){}
+var P=CanvasRenderingContext2D.prototype,oF=P.fillText,oS=P.strokeText,C=new Map(),S=new Map(),MC=document.createElement('canvas').getContext('2d');
+function run(c,mode,orig,args){
+ try{var t=args[0],x=args[1],y=args[2];
+  if(args.length>3||typeof t!=='string'||t.length>80||t.length<1||!c.canvas||c.canvas.id!=='cv')return orig.apply(c,args);
+  var st=mode?c.strokeStyle:c.fillStyle;
+  if(typeof st!=='string'||c.shadowBlur||c.shadowOffsetX||c.shadowOffsetY||c.globalCompositeOperation!=='source-over'||(c.filter&&c.filter!=='none'))return orig.apply(c,args);
+  var m=c.getTransform(),a=Math.abs(m.a),d=Math.abs(m.d);
+  if(Math.abs(m.b)>1e-3||Math.abs(m.c)>1e-3||!(a>.05&&a<8)||Math.abs(a-d)>.03*a)return orig.apply(c,args);
+  var s=Math.round(a*8)/8||a,lw=mode?c.lineWidth:0;
+  var k=(mode?'S':'F')+'|'+c.font+'|'+st+'|'+(mode?lw+'|'+c.lineJoin+'|'+c.miterLimit:'')+'|'+c.textAlign+'|'+c.textBaseline+'|'+s+'|'+t;
+  var e=C.get(k);
+  if(!e){var n=S.get(k)||0;if(n<2){if(S.size>4000)S.clear();S.set(k,n+1);return orig.apply(c,args)}
+   MC.font=c.font;MC.textAlign=c.textAlign;MC.textBaseline=c.textBaseline;var q=MC.measureText(t),
+   pad=Math.ceil(lw/2+2),l=q.actualBoundingBoxLeft,r=q.actualBoundingBoxRight,as=q.actualBoundingBoxAscent,ds=q.actualBoundingBoxDescent,
+   bw=Math.ceil((l+r+2*pad)*s),bh=Math.ceil((as+ds+2*pad)*s);
+   if(!(bw>0&&bh>0)||bw>2048||bh>512)return orig.apply(c,args);
+   var cv=document.createElement('canvas');cv.width=bw;cv.height=bh;var g=cv.getContext('2d');
+   g.setTransform(s,0,0,s,0,0);g.font=c.font;g.textAlign=c.textAlign;g.textBaseline=c.textBaseline;
+   if(mode){g.strokeStyle=st;g.lineWidth=lw;g.lineJoin=c.lineJoin;g.miterLimit=c.miterLimit;orig.call(g,t,l+pad,as+pad)}else{g.fillStyle=st;orig.call(g,t,l+pad,as+pad)}
+   if(C.size>700)C.clear();e=C.set(k,{cv:cv,ax:l+pad,by:as+pad,w:bw/s,h:bh/s}).get(k)}
+  c.drawImage(e.cv,x-e.ax,y-e.by,e.w,e.h)
+ }catch(er){return orig.apply(c,args)}}
+P.fillText=function(){return run(this,0,oF,arguments)};
+P.strokeText=function(){return run(this,1,oS,arguments)};
+})();</script>
 <script id="lazy-big-img">/* [NẠP ẢNH LỚN KHI CẦN – TEST k] 116 bảng sprite >=1 triệu điểm ảnh (~1,1 GB khi giải mã) trước đây nạp hết ngay lúc mở game -> hết RAM, trình duyệt vứt/giải mã lại liên tục = khựng. Nay ảnh lớn chỉ bắt đầu tải khi code game ĐỌC trạng thái ảnh (complete/naturalWidth/decode) hoặc vẽ ảnh đó; các cách dùng ảnh khác giữ nguyên. Tắt hẳn: localStorage.lazyBig='0' rồi tải lại. Xem số liệu: window.__LZ */
 (function(){try{if(localStorage.getItem('lazyBig')!=='1')return;/* [TẮT MẶC ĐỊNH – bản -k làm mất nhân vật] chỉ bật khi thử: localStorage.lazyBig='1' */
 var BIG=new Set(["052_27a6db4a.webp", "053_a9d27446.webp", "067_0e56073b.webp", "069_a586ecf2.webp", "1000056028.png", "6_khung_chem (1).png", "6_khung_chem.png", "anh_1_da_xoa_chu_dola_ai.png", "anh_2_da_xoa_chu_dola_ai-1.png", "anh_3_da_xoa_chu_dola_ai-2.png", "b64_101a607cc9.webp", "b64_12245c3ad4.webp", "b64_1d4edb61c6.webp", "b64_1ff1814535.webp", "b64_2b2604a238.webp", "b64_34e77e67bf.webp", "b64_36b4012b76.webp", "b64_47f249a8d4.webp", "b64_54a4353654.webp", "b64_674b176859.webp", "b64_69d7bce1d6.webp", "b64_6aa7bdb254.webp", "b64_7116db2e6c.webp", "b64_7f907354c9.webp", "b64_9014dc432d.webp", "b64_93e20e6c15.webp", "b64_97af6ade2e.webp", "b64_9cf68029d3.webp", "b64_9e6c644d3a.webp", "b64_a36c9633cc.webp", "b64_a5cce1a797.webp", "b64_b4e77dac00.webp", "b64_d0db4867a1.webp", "b64_d975ee3fc4.webp", "b64_de0fdab46c.webp", "b64_e4bb6daa1d.webp", "b64_e6e59f7f1f.webp", "b64_e7b023b7e1.webp", "b64_e9f922a888.webp", "b64_fa86b7d6c8.webp", "chibi_dao_nho_2.png", "dao_phai8_nam_ngang.png", "emb_04f3368e75.webp", "emb_0b44db4e48.webp", "emb_0d9109920b.webp", "emb_0e7ea8a0f0.webp", "emb_1550da35a3.webp", "emb_1dcdb3e85a.webp", "emb_2f525f0f64.webp", "emb_3153b04301.webp", "emb_33f8c408da.webp", "emb_3633ada8f8.webp", "emb_3f68537ce8.webp", "emb_480539ff5a.webp", "emb_4f5356ff85.webp", "emb_5090ebe3af.webp", "emb_52aee7f41b.webp", "emb_55317ac53d.webp", "emb_572682ea5f.webp", "emb_5d16c4bfad.webp", "emb_5d8dbd8ef2.webp", "emb_65afb7f318.webp", "emb_69a7dfbd5a.webp", "emb_6ac93bfa83.webp", "emb_72bd4c3671.webp", "emb_739fc17974.webp", "emb_73a61f6cea.webp", "emb_7813e3d2c4.webp", "emb_79e01c1151.webp", "emb_8262743810.webp", "emb_86850a1779.webp", "emb_8a83e178c6.webp", "emb_8add4391f6.webp", "emb_975c3da581.webp", "emb_980d9218f3.webp", "emb_9ac335ec54.webp", "emb_9f6c7035c2.webp", "emb_9f7e389946.webp", "emb_9fc71ed201.webp", "emb_a1c840b79e.webp", "emb_afb23be99b.webp", "emb_b0a256ef58.webp", "emb_b202d6481d.webp", "emb_b6da99410c.webp", "emb_b9a61da8f6.webp", "emb_bccc3bb72f.webp", "emb_c14293b639.webp", "emb_c78f81e1f3.webp", "emb_ca84e96963.webp", "emb_cf13b5b69e.webp", "emb_d1169dbf71.webp", "emb_d6219b2ef9.webp", "emb_dc379b5081.webp", "emb_e1b16258b4.webp", "emb_e2ba7dedb0.webp", "emb_e38535998d.webp", "emb_e70279c200.webp", "emb_f71374924c.webp", "img_27a6db4a70.webp", "img_a9d274466d.webp", "khung_chuong_phai2_xem_truoc.png", "nhan_vat_cam_dao_khop_v4.png", "nhan_vat_cam_dao_v4.png", "phai1_chuong_4khung_v8.png", "phai8_3d_khung_B.png", "quay_thuong_24o (1).png", "quay_thuong_24o.png", "t_0577ea05fe63.webp", "t_082caf52055c.webp", "t_6a2c4f990270.webp", "t_7efa3bd2ba23.webp", "t_b5e258d74177.webp", "t_d11a853c7f41.webp", "t_ee0dfaa0bbe6.webp", "vong_quay_2ruong.png", "xem_nhanh_12_phai.png"]),P=HTMLImageElement.prototype,ds=Object.getOwnPropertyDescriptor(P,'src'),dc=Object.getOwnPropertyDescriptor(P,'complete'),dw=Object.getOwnPropertyDescriptor(P,'naturalWidth'),dh=Object.getOwnPropertyDescriptor(P,'naturalHeight'),dd=P.decode,
@@ -355,7 +382,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-16-o';window.__BUILD=BUILD;
+ var BUILD='2026-12-16-r';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -1663,7 +1690,7 @@ window.GAME_ADMIN_RULES = Object.freeze({
 <script>
 /* [FIX CHỚP ĐEN KHI GÕ TK/MK] đang gõ (ô nhập có focus / vừa bật-tắt bàn phím) thì KHÔNG ép vào toàn màn hình nữa */window.__kbTarget=function(e){try{var t=e&&e.target;if(!t||!t.closest)return false;var i=t.closest('input,textarea,select,label');if(!i)return false;if(i.tagName==='INPUT'){var ty=(i.type||'').toLowerCase();if(/^(checkbox|radio|range|button|submit|file|color)$/.test(ty))return false}return true}catch(x){return false}};window.__kbBusy=function(){try{var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|range|button|submit|file|color)$/.test((a.type||'').toLowerCase()))return true}catch(e){(self.__E||Object)(e)}return Date.now()<(window.__kbUntil||0)};['focusin','focusout'].forEach(function(n){document.addEventListener(n,function(){window.__kbUntil=Date.now()+1500},true)});
 /* [ỨNG DỤNG ĐÃ CÀI] game chạy dạng app (Thêm vào Màn hình chính) thì KHÔNG gọi requestFullscreen nữa → hết thông báo "Kéo từ trên xuống..." của Chrome. Muốn như cũ: xoá các chỗ có __isApp */
-window.__isApp=function(){try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
+window.__isApp=function(){if(window.__FSAPP!==true)return false;/* [KHOÁ CỨNG TOÀN MÀN HÌNH] luôn gọi requestFullscreen (có thông báo "Kéo từ trên xuống...") kể cả khi chạy dạng app; muốn bỏ qua khi là app: window.__FSAPP=true */try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
 async function forceLandscape(){if(window.__kbBusy&&window.__kbBusy())return;try{if(!document.fullscreenElement&&!window.__isApp()){await document.documentElement.requestFullscreen();}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){(self.__E||Object)(e)} }catch(e){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){(self.__E||Object)(e)}}}
 document.getElementById('fs').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await forceLandscape();}}catch(e){(self.__E||Object)(e)}};
 /* MẶC ĐỊNH NGANG: ở lần chạm đầu tiên tự vào toàn màn hình + khóa màn hình ngang (Android Chrome). Thành công thì thôi; đã gỡ giao diện xoay khi cầm dọc */
@@ -6509,7 +6536,7 @@ function getClass(){return CLASSES.find(function(k){return k.id===S.cls})||CLASS
   var hq=[0,0];for(var q=0;q<2;q++){var t=(ph+q*.5)%1,a=t<.5?Math.sin(t*6.2832):0;hq[q]=a*amp*WLIFT}
   var tr=Math.sin(ph*6.2832),ab=Math.abs(tr)*amp,B=ab*WBOB,sq=amp;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60);
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(f.armOK&&f.base2?f.base2:f.cv,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);walkArms(key,f,tr*amp,ox,oy,w,hh);
@@ -7108,7 +7135,7 @@ function armSplit(key,a2,s2){
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn tay theo nhịp */
    var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
    var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
@@ -7490,7 +7517,7 @@ function armSplit(key,a2,s2){
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn tay theo nhịp */
    var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
@@ -9873,7 +9900,7 @@ window.__P4HL=function(){return HL.t>=0&&HL.t<.8};/* đang vung gậy chữa là
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn tay theo nhịp */
    var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
@@ -10463,7 +10490,7 @@ window.__P4HL=function(){return HL.t>=0&&HL.t<.8};/* đang vung gậy chữa là
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn tay theo nhịp */
    var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
@@ -11184,7 +11211,7 @@ window.__P4HL=function(){return HL.t>=0&&HL.t<.8};/* đang vung gậy chữa là
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn tay theo nhịp */
    var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
@@ -11842,7 +11869,7 @@ function afIdx(p){var s=p<.2?p/.2*24:p<.4?24+(p-.2)/.2*24:48+(p-.4)/.6*24;return
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn 2 tay đảo nhau theo nhịp bước */
   var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
@@ -13263,7 +13290,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   var A2=f.A2,bi=f.cv,at=tr*amp,alv=0;if(A2){try{bi=A2.get(at);alv=A2.fr(at).lv}catch(e){bi=f.cv}}/* [TAY] ảnh thân đã uốn 2 tay đảo nhau theo nhịp bước */
   var wd=bi.__wd;if(!wd){wd=bi.__wd=bi.getContext('2d').getImageData(0,W.ys,cw,W.sh).data}W.src=wd;
   var ck=Math.round(hq[0]*6)+'|'+Math.round(hq[1]*6)+'|'+Math.round(B*6)+'|'+Math.round(sq*60)+'|'+alv;
-  if(W.k!==ck){try{warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);W.k=ck}catch(e){f.WL=null;return false}}
+  if(W.k!==ck){try{/* [NHỚ DÁNG CHÂN ĐÃ UỐN] trước đây mỗi khung đi bộ đổi dáng là uốn lại từng điểm ảnh (nặng, gây khựng khi di chuyển); nay nhớ lại theo khoá ck, đi hết 1 vòng chân là chỉ còn drawImage */var __M=W.__M||(W.__M=new Map()),__S=__M.get(ck);if(!__S){if(!W.__scr)W.__scr=W.o;warpLegs(f,g,hq[0],hq[1],B,sq);W.ox.putImageData(W.od,0,0);__S=document.createElement('canvas');__S.width=W.__scr.width;__S.height=W.__scr.height;__S.getContext('2d').drawImage(W.__scr,0,0);__M.set(ck,__S);var __Q=window.__LWQ||(window.__LWQ=[]);__Q.push([__M,ck]);if(__Q.length>150){var __E=__Q.shift();__E[0].delete(__E[1])}}W.o=__S;W.k=ck}catch(e){f.WL=null;return false}}
   c.save();c.scale(sx,1);c.translate(0,-ab*WBOB*K);c.transform(1,0,WSK*tr*amp,1,0,0);
   c.drawImage(bi,0,0,cw,W.y0+1,ox,oy,w,(W.y0+1)*syk);
   c.drawImage(W.o,0,0,cw,W.o.height,ox,oy+W.y0*syk,w,W.o.height*syk);
