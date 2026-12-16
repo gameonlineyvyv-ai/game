@@ -37,7 +37,7 @@ window.__nl=function(c,t,col,x,y){
 (function(){var si=window.setInterval,dung=false,lag=0,n=0,last=0,T0=0,pan,kq;
 window.setInterval=function(f,ms){if(typeof f!=='function'||ms>=5000)return si.apply(window,arguments);var a=[].slice.call(arguments,2);return si.call(window,function(){if(!dung)f.apply(this,a)},ms)};
 function reset(){lag=0;n=0;T0=performance.now();last=0}
-function khung(t){requestAnimationFrame(khung);if(last){n++;if(t-last>25)lag++}last=t;if(t-T0>=5000){kq.textContent=Math.round(n*1000/(t-T0))+' khung/s · khựng '+lag+' lần/5s · '+(window.__nObj|0)+' vật';reset();last=t}}
+function khung(t){requestAnimationFrame(khung);if(last){n++;if(t-last>25)lag++}last=t;if(t-T0>=5000){kq.textContent=Math.round(n*1000/(t-T0))+' khung/s · khựng '+lag+' lần/5s · '+(window.__nObj|0)+' vật · RAM '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+'MB':'?')+' · chạy '+Math.round(performance.now()/1000)+'s';reset();last=t}}
 addEventListener('load',function(){
  pan=document.createElement('div');pan.style.cssText='position:fixed;left:30%;top:2px;z-index:2147483600;background:#000c;color:#fff;font:700 12px system-ui;padding:4px;border-radius:8px;text-align:center';
  kq=document.createElement('div');kq.textContent='đang đo...';pan.appendChild(kq);
