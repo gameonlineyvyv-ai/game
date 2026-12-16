@@ -52,11 +52,11 @@ addEventListener('load',function(){
 (function(){
 try{if(localStorage.getItem('imgWarm')==='0')return}catch(e){}
 if(!window.createImageBitmap||!window.HTMLImageElement)return;
-var BM=new WeakMap(),VER=new WeakMap(),HOOK=new WeakSet(),Q=[],busy=0,used=0,MAXPX=24e6/* ~96MB; máy khoẻ có thể tăng */;
+var BM=new WeakMap(),VER=new WeakMap(),HOOK=new WeakSet(),Q=[],busy=0,used=0,MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''),MAXPX=MOBILE?4e6:24e6/* Android ~16MB bitmap phụ; máy tính giữ ~96MB */;
 var P=new Set(),SEEN=new WeakSet(),ST=window.__IMGWARM={xong:0,cho:0,px:0,tong:0,con:function(){return P.size}};
 function push(im){Q.push(im);ST.cho=Q.length;pump()}
 function pump(){
- while(busy<4&&Q.length){(function(im){
+ while(busy<(MOBILE?1:4)&&Q.length){(function(im){
   var w=im.naturalWidth,h=im.naturalHeight,src=im.src,v=VER.get(im);
   if(!im.complete||!w||!h||BM.has(im)||/\.svg|image\/svg/i.test(src.slice(0,80))||used+w*h>MAXPX){P.delete(im);return}
   busy++;used+=w*h;
@@ -535,7 +535,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-16-x';window.__BUILD=BUILD;
+ var BUILD='2026-12-17-a';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
