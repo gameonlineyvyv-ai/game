@@ -21195,7 +21195,17 @@ window.__RBEDGE=E}catch(e){RMASK=null}ROK=1};RIMG.src="assets/img_dbee578cae.web
    c.globalAlpha=1;for(i=0;i<5;i++){p=((t*.9+i*.2)%1);c.globalAlpha=(beh?.45:1)*(1-p)*.7;c.fillStyle='#fff';c.beginPath();c.ellipse(534+(i-2)*9,292-p*3,6+p*9,2.4+p*3.5,0,0,7);c.fill()}
    for(i=0;i<8;i++){p=((t*1.1+i*.125)%1);var dx2=(i%2?1:-1)*(4+p*(14+i*2)),dy2=-Math.sin(p*3.14)*(14+i%3*6);c.globalAlpha=(beh?.45:1)*(1-p)*.9;c.fillStyle='#eaffff';c.beginPath();c.arc(534+dx2,292+dy2+p*8,1.6,0,7);c.fill()}
    c.restore();c.globalAlpha=1}
-  function dRockB(o){
+  var __RK=new Map();
+  function dRockB(o){/* [MƯỢT] đá đứng yên: vẽ 1 lần ra ảnh, các khung sau chỉ dán */
+   var R=window.__RT||{yaw:0,k:.5},beh=!(window.__XT&&window.__XT.on)&&h.y<o.y-o.ry*2&&h.y>o.y-o.hh*.7&&Math.abs(h.x-o.x)<o.w*.32;
+   var key=Math.round((R.yaw||0)*50)+','+Math.round((R.k||.5)*50)+','+(beh?1:0)+','+((typeof GOK!=='undefined'&&GOK)?1:0),e=__RK.get(o);
+   if(!e||e.key!==key){var S=Math.min(window.devicePixelRatio||1,2),pad=o.w*.25+20,x=o.x-o.w/2-pad,y=o.y-o.ry-o.hh-20,W2=o.w+pad*2,H2=o.hh+o.ry*2+40;
+    if(!(W2>0&&H2>0&&W2*S<=1600&&H2*S<=1600))return __rockRaw(o,c);
+    var k=document.createElement('canvas');k.width=Math.ceil(W2*S);k.height=Math.ceil(H2*S);
+    var cpu=false;try{cpu=localStorage.getItem('cpuCanvas')==='1'}catch(_){}var g=k.getContext('2d',cpu?{willReadFrequently:true}:undefined);g.scale(S,S);g.translate(-x,-y);__rockRaw(o,g);
+    e={key:key,k:k,x:x,y:y,w:k.width/S,h:k.height/S};window.__lastRock=k;__RK.delete(o);__RK.set(o,e);if(__RK.size>16)__RK.delete(__RK.keys().next().value)}
+   c.drawImage(e.k,e.x,e.y,e.w,e.h)}
+  function __rockRaw(o,c){
   /* v24: ĐÁ 3D THẬT — vẽ bằng code: mỗi tảng là một cụm khối đá nhiều mặt (mesh) có chiều cao thật, xoay đúng theo camera, tô sáng theo 1 hướng nắng cố định ngoài thế giới, có bóng đổ trên đất. Không còn dùng ảnh. */
   var Rc=window.__RT||{yaw:0,k:.5},yaw=Rc.yaw||0,kk=Math.min(1,Math.max(.02,Rc.k||.5)),cs=Math.sqrt(Math.max(0,1-kk*kk)),co=Math.cos(yaw),si=Math.sin(yaw),UP=cs/.866,K0=.5,i,j,n,ch,M=o.__m3;
   if(!M){M=o.__m3=buildRock3D(o)}
@@ -24642,13 +24652,17 @@ window.__loRen={pos:function(){return place()}};
 (function(){try{
 var OFFX=48,OFFY=-10,HS=124,FPS=24,AHEAD=10,BEHIND=3,CX=.607,CY=.99;
 var F=["assets/t_13ab2230b67a.webp", "assets/t_310d3e0e9ae8.webp", "assets/t_b39e2e979462.webp", "assets/t_a01a19fa1ea0.webp", "assets/t_5afe52a41889.webp", "assets/t_fe27eaac955d.webp", "assets/t_aa3072ee5e34.webp", "assets/t_8b6f6311d1fc.webp", "assets/t_b354447be1fb.webp", "assets/t_bba805d2cf71.webp", "assets/t_e1370fc4e76d.webp", "assets/t_98799db7b5e7.webp", "assets/t_7c79b96aa836.webp", "assets/t_1fb5c7cc3826.webp", "assets/t_f836acde9838.webp", "assets/t_bba174b8cddd.webp", "assets/t_33f5a58893c7.webp", "assets/t_618c422844d0.webp", "assets/t_2aa4448cd446.webp", "assets/t_60f76f020612.webp", "assets/t_3ff9ebd96665.webp", "assets/t_724d689cb681.webp", "assets/t_d01ee061db87.webp", "assets/t_ba718a6b93e9.webp", "assets/t_38df904c779c.webp", "assets/t_bf4cd5b51ab4.webp", "assets/t_3ee3a222a582.webp", "assets/t_b5e58485360c.webp", "assets/t_812fd864db79.webp", "assets/t_028f3d8f5072.webp", "assets/t_b7c4e8391132.webp", "assets/t_cd54ba112c5a.webp", "assets/t_4e7149c6e23a.webp", "assets/t_31ddfa0feb60.webp", "assets/t_102f4eef53fb.webp", "assets/t_2ea3f3d2e6c0.webp", "assets/t_fefc995699c7.webp", "assets/t_2852a8e64610.webp", "assets/t_7ad06add83a0.webp", "assets/t_a292f8e4e810.webp", "assets/t_93add5567dd6.webp", "assets/t_23a9abfb1ab0.webp", "assets/t_a2be4a6b11bc.webp", "assets/t_5ba4d91daa34.webp", "assets/t_0117ff95ce09.webp", "assets/t_4b8f59416aa9.webp", "assets/t_8a5cba2c8788.webp", "assets/t_078f55b68c22.webp", "assets/t_1e12c568f55e.webp", "assets/t_61f1f5f6c9a6.webp", "assets/t_ffb5cd345612.webp", "assets/t_26baf363cf22.webp", "assets/t_eb7f2bff2ecf.webp", "assets/t_889a30b184a7.webp", "assets/t_dcd5fe1fde2e.webp", "assets/t_b65f04665421.webp", "assets/t_963f0408becf.webp", "assets/t_2e698ba7cbdf.webp", "assets/t_ef71b52cdf77.webp", "assets/t_dba6c299284e.webp", "assets/t_eaf818274554.webp", "assets/t_9790d977111f.webp", "assets/t_a7137d088054.webp", "assets/t_3f520d1fe9a7.webp", "assets/t_69b99d9d8fc6.webp", "assets/t_fb048a128f6a.webp", "assets/t_58deef4ebe9c.webp", "assets/t_e020b6cffe88.webp", "assets/t_d31367f03b5d.webp", "assets/t_c8eed4f4f796.webp", "assets/t_78c64e874642.webp", "assets/t_b80fa8a46e8b.webp", "assets/t_c5ce5282a38a.webp", "assets/t_12f745fc042e.webp", "assets/t_9a28920138f4.webp", "assets/t_8e531242fcea.webp", "assets/t_eec4adee5896.webp", "assets/t_519f8a299925.webp", "assets/t_0c8f63bd7f74.webp", "assets/t_4b512c8c6e3d.webp", "assets/t_ba83e78fecb1.webp", "assets/t_8462a9263f2b.webp", "assets/t_b506b1c16fed.webp", "assets/t_511251a404eb.webp", "assets/t_c51dc2800d97.webp", "assets/t_c36241ff4541.webp", "assets/t_c8845e037f7e.webp"];
-var N=F.length,cache=new Array(N),last=null;
-function want(i){if(!cache[i]){var im=new Image();im.decoding='async';im.src=F[i];cache[i]=im}}
+var N=F.length,bm=new Array(N),last=null,nx=0,started=false;
+/* [MƯỢT] mỗi khung tải 1 lần, thu về đúng cỡ hiển thị (createImageBitmap giải mã ngoài luồng vẽ) rồi giữ lại */
+function loadNext(){if(nx>=N)return;var i=nx++,im=new Image();im.decoding='async';
+ im.onload=function(){var S=Math.round(HS*Math.min(window.devicePixelRatio||1,2));
+  function done(x){bm[i]=x;loadNext()}
+  if(window.createImageBitmap)createImageBitmap(im,{resizeWidth:S,resizeHeight:S,resizeQuality:'high'}).then(done,function(){done(im)});else done(im)};
+ im.onerror=loadNext;im.src=F[i]}
 function draw(){var p=window.__loRen&&window.__loRen.pos&&window.__loRen.pos();if(!p)return;
- var idx=Math.floor(performance.now()/1000*FPS)%N,k,d;
- for(k=0;k<=AHEAD;k++)want((idx+k)%N);
- for(k=0;k<N;k++){d=(k-idx+N)%N;if(cache[k]&&d>AHEAD&&d<N-BEHIND)cache[k]=null}
- var im=cache[idx];if(im&&im.complete&&im.naturalWidth)last=im;
+ if(!started){started=true;loadNext();loadNext()}
+ var idx=Math.floor(performance.now()/1000*FPS)%N;
+ if(bm[idx])last=bm[idx];
  if(!last)return;
  c.save();c.translate(p[0]+OFFX,p[1]+OFFY);
  c.imageSmoothingEnabled=true;try{c.imageSmoothingQuality='high'}catch(e){(self.__E||Object)(e)}
@@ -35885,13 +35899,4 @@ window.__wbDrop=function(m,i){try{
   return r};
 }catch(err){try{console.error('hero-first',err)}catch(_){}}})();
 </script>
-<script id="top-nang">/* Đo 5 vật vẽ lâu nhất. Chạm vào bảng để ẩn. Xoá khối này khi đo xong */
-(function(){var P=CanvasRenderingContext2D.prototype,n=null,worst={};
-['drawImage','fill','stroke','fillText','strokeText','createRadialGradient','createLinearGradient','getImageData'].forEach(function(k){var f=P[k];P[k]=function(){if(n)n[k]=(n[k]||0)+1;return f.apply(this,arguments)}});
-var box,wait=setInterval(function(){var R=window.__RT;if(!R||!R.drawE)return;clearInterval(wait);var d=R.drawE;
- R.drawE=function(o){n={};var t=performance.now();try{return d.apply(this,arguments)}finally{var ms=performance.now()-t,key=(o.hero?'nhân vật':o.mn?'quái/người':(o.__ok||'vật'))+' @'+Math.round(o.px)+','+Math.round(o.y);
-  if(!worst[key]||ms>worst[key].ms)worst[key]={ms:ms,n:n,src:String(o.f).replace(/\s+/g,' ').slice(0,60)};n=null}};
- box=document.createElement('pre');box.style.cssText='position:fixed;left:18%;top:22%;z-index:2147483647;margin:0;padding:6px;background:#000d;color:#ff0;font:10px monospace;white-space:pre-wrap;max-width:65%';box.onclick=function(){box.remove()};document.body.appendChild(box);
- setInterval(function(){var a=Object.keys(worst).sort(function(x,y){return worst[y].ms-worst[x].ms}).slice(0,5);
-  box.textContent='5 VẬT NẶNG NHẤT (3 giây qua)\n'+a.map(function(k){var w=worst[k],c=Object.keys(w.n).map(function(i){return i+':'+w.n[i]}).join(' ');return w.ms.toFixed(1)+'ms '+k+' | '+c+'\n   '+w.src}).join('\n');worst={}},3000)},500)})();
-</script>
+
