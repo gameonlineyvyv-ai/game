@@ -49,7 +49,9 @@ var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern',
 function z(){for(var i=0;i<names.length;i++){C[names[i]]=0;T[names[i]]=0}}z();
 function wrap(o,m,key,timed){var f=o&&o[m];if(!f)return;o[m]=function(){C[key]++;if(!timed)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{T[key]+=performance.now()-t}}}
 var P=CanvasRenderingContext2D.prototype;
-wrap(P,'drawImage','drawImage',0);wrap(P,'fillText','text',0);wrap(P,'strokeText','text',0);
+/* [TÌM NGUỒN 900 LỆNH] khung nào tới lệnh drawImage thứ 300 thì ghi chỗ đang gọi (dòng:cột) */
+var NG='';(function(){var f=P.drawImage;P.drawImage=function(){if(++C.drawImage===300){try{var l=Error.stackTraceLimit;Error.stackTraceLimit=14;var st=String(new Error().stack).split('\n').slice(2);Error.stackTraceLimit=l;NG=st.map(function(x){var m=x.match(/at (?:(.*?) \()?.*?:(\d+):(\d+)\)?$/);return m?(m[1]||'?')+' '+m[2]+':'+m[3]:''}).filter(Boolean).join(' < ')}catch(e){}}return f.apply(this,arguments)}})();
+wrap(P,'fillText','text',0);wrap(P,'strokeText','text',0);
 wrap(P,'getImageData','getImageData',1);wrap(P,'putImageData','putImageData',1);wrap(P,'createPattern','pattern',1);
 wrap(HTMLCanvasElement.prototype,'toDataURL','dataURL',1);wrap(HTMLCanvasElement.prototype,'toBlob','dataURL',1);
 wrap(JSON,'parse','json',1);wrap(JSON,'stringify','jsonStr',1);
@@ -59,7 +61,7 @@ var ce=document.createElement;document.createElement=function(n){if(String(n).to
 var R=[],loaf=[],last=0,box=null,n=0;
 try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration<45)return;var sc=(e.scripts||[]).slice().sort(function(a,b){return b.duration-a.duration}).slice(0,2).map(function(x){return Math.round(x.duration)+'ms '+(x.invoker||x.name||'?')+(x.sourceFunctionName?' '+x.sourceFunctionName:'')+(x.sourceCharPosition>=0?' @'+x.sourceCharPosition:'')+(x.forcedStyleAndLayoutDuration>5?' layoutÉp'+Math.round(x.forcedStyleAndLayoutDuration):'')}),rs=e.renderStart?Math.round(e.renderStart-e.startTime):0,sl=e.styleAndLayoutStart?Math.round((e.startTime+e.duration)-e.styleAndLayoutStart):0;loaf.push({t:e.startTime,txt:'LoAF '+Math.round(e.duration)+'ms (script→'+rs+' · style/layout/vẽ '+sl+') '+sc.join(' | ')});if(loaf.length>20)loaf.shift()})}).observe({type:'long-animation-frame',buffered:true})}catch(e){}
 function show(){if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:2147483640;pointer-events:none;font:9px/1.15 monospace;color:#7CFC00;background:rgba(0,0,0,.55);padding:2px 5px;max-width:92vw;white-space:pre-wrap;text-align:left';(document.body||document.documentElement).appendChild(box)}
- var L=R.slice(-4).map(function(r){return r.s});var la=loaf.slice(-2).map(function(r){return r.txt});box.textContent='KHỰNG '+n+' cú\n'+L.concat(la).join('\n')}
+ var L=R.slice(-4).map(function(r){return r.s});var la=loaf.slice(-2).map(function(r){return r.txt});box.textContent=(NG?'NGUỒN: '+NG+'\n':'')+'KHỰNG '+n+' cú\n'+L.concat(la).join('\n')}
 function tick(t){requestAnimationFrame(tick);if(document.hidden){last=0;z();return}
  if(last&&t-last>45&&t-last<3000){n++;var s='Δ'+Math.round(t-last)+'ms';names.forEach(function(k){if(C[k])s+=' '+k+' '+C[k]+(T[k]>=1?':'+T[k].toFixed(0)+'ms':'')});R.push({s:s});if(R.length>30)R.shift();if(n%2===1||t-last>150)show()}
  last=t;z()}
