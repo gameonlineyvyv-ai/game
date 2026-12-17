@@ -44,7 +44,7 @@ P.drawImage=function(im,a,b,c,d,e,f,g,h){
 })();
 </script>
 <script id="hitch-log">/* [GHI CÚ KHỰNG – TEST n] Cứ khung nào cách khung trước >45ms thì ghi: khoảng cách, số lệnh canvas/đọc ảnh/JSON/tạo canvas trong khung đó, và (Chrome mới) script nào chiếm thời gian (long-animation-frame). Hiện 6 dòng cuối ở giữa-trên màn hình. Tắt: localStorage.hitch='0' */
-(function(){try{if(localStorage.getItem('hitch')!=='1')return;
+(function(){try{if(localStorage.getItem('hitch')==='0')return;/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Bật sẵn nhật ký khựng (trước: phải đặt localStorage.hitch='1'). Tắt: localStorage.hitch='0' */
 var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern','dataURL','canvasNew','json','jsonStr','decode','bitmap'];
 function z(){for(var i=0;i<names.length;i++){C[names[i]]=0;T[names[i]]=0}}z();
 function wrap(o,m,key,timed){var f=o&&o[m];if(!f)return;o[m]=function(){C[key]++;if(!timed)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{T[key]+=performance.now()-t}}}
@@ -24937,6 +24937,23 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
 }catch(err){try{console.error('city-shops',err)}catch(_){(self.__E||Object)(_)}}})();
 </script>
 
+<script id="bg-baked">/* [NỀN DỰNG SẴN] [NHẮC CLAUDE: CHỈ THÊM ĐOẠN NÀY + 2 CHỖ NHỎ TRONG ISO0.bg – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC]
+   Map chính: đọc mảnh nền đã dựng sẵn từ assets/bg/b_<cột>_<hàng>.webp (mỗi file = khối 4x4 mảnh, mỗi mảnh 448px) thay vì dựng bằng code lúc chạy → hết khựng khi chạy vào vùng mới.
+   Khối nào chưa tải xong / thiếu file / map khác → tự dùng cách dựng cũ (không hỏng). Tắt hẳn: window.__NOBAKED=1 trước đoạn này. */
+(function(){try{
+if(window.__NOBAKED)return;
+var B=4,SZ=448,MAXB=8,BL={},pend=0,nready=0;
+function onMain(){return String(window.__REALMAP||window.MAPID||'')==='main'&&typeof window.__bkSig==='function'&&window.__bkSig()===2}
+function evict(){while(nready>MAXB){var ok=null,ou=1e18;for(var k in BL){var e=BL[k];if(e.st===2&&e.u<ou){ou=e.u;ok=k}}if(!ok)return;if(performance.now()-ou<1500)return;try{BL[ok].bm.close()}catch(x){}delete BL[ok];nready--}}
+function load(bi,bj){var k=bi+'_'+bj,e=BL[k];if(e)return e;if(pend>=2)return null;
+ e=BL[k]={bm:null,st:1,u:performance.now()};pend++;
+ fetch('assets/bg/b_'+k+'.webp').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){pend--;e.bm=bm;e.st=2;e.u=performance.now();nready++;evict()},function(){pend--;e.st=3});
+ return e}
+window.__bgBaked={
+ draw:function(c,i,j,x,y,w){if(i<0||j<0||!onMain())return false;var e=load(i>>2,j>>2);if(!e||e.st!==2)return false;e.u=performance.now();c.drawImage(e.bm,(i&3)*SZ,(j&3)*SZ,SZ,SZ,x,y,w,w);return true},
+ has:function(i,j){if(i<0||j<0||!onMain())return false;var k=(i>>2)+'_'+(j>>2),e=BL[k];if(!e){if(nready<MAXB-2)load(i>>2,j>>2);e=BL[k]}return !!e&&e.st!==3}};
+}catch(e){try{console.error('bg-baked',e)}catch(_){}}})();
+</script>
 <script id="gl-persp">
 /* ═══════════════════════════════════════════════════════════════════════
    [v69: nền xa + nghiêng tối thiểu .28 · WEBGL v67 · bỏ sương trắng, hoà màu xa theo màu nền, giảm lag mipmap] Nền vẽ bằng WebGL + phối cảnh thật (xa nhỏ · gần to)
@@ -24971,8 +24988,9 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
    for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
     key=i+','+j;t=TC.get(key);
     var rn=0;if(t&&!t.ok&&(t.n||0)<2&&now-t.t>2500&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;rec(t);t=null}/* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
+    if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
     if(!t){
-     if(performance.now()-t0<10&&built<2){
+     if(performance.now()-t0<10&&built<(window.__BG_PERFRAME||1)/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Trước: built<2 (dựng tới 2 mảnh nền/khung → khựng khi chạy). Nay mặc định 1 mảnh/khung. Muốn về như cũ: window.__BG_PERFRAME=2 */){
       t=bld(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
      else{c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}}
     TC.delete(key);TC.set(key,t);
@@ -24980,7 +24998,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
    /* dựng trước 1 mảnh ở phía trước hướng đi (chỉ khi khung này chưa phải dựng gì và còn rảnh) */
    if(built===0&&performance.now()-t0<8){
     var pxx=x0+W/2+vx*45,pyy=y0+H/2+vy*45,best=null,bd=1e18,dxx,dyy,dd,kk;
-    for(j=j0-RG;j<=j1+RG;j++)for(i=i0-RG;i<=i1+RG;i++){kk=i+','+j;if(TC.has(kk))continue;dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
+    for(j=j0-RG;j<=j1+RG;j++)for(i=i0-RG;i<=i1+RG;i++){kk=i+','+j;if(TC.has(kk)||(window.__bgBaked&&window.__bgBaked.has(i,j)))continue;/* [NHẮC CLAUDE: chỉ thêm vế sau – bỏ qua mảnh đã có bản dựng sẵn] */dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
     if(best){t=bld(best[0],best[1],sz,w,k,now,0);TC.set(best[2],t);window.__tbp=(window.__tbp|0)+1}}
    while(TC.size>LIM){var ek=TC.keys().next().value;rec(TC.get(ek));TC.delete(ek)}}}}catch(e){try{console.error('bg-cache',e)}catch(_){(self.__E||Object)(_)}}
  /* [ĐÃ BẬT LẠI WEBGL] đã bỏ dòng 'return' vô hiệu hoá module này. Muốn tắt hẳn: thêm lại 'return;' ở đây, hoặc bỏ tick WebGL trong bảng 🧊 */
