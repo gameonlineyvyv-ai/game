@@ -1,13 +1,22 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="ghi-khung">/* [BẢN DÒ KHỰNG] chỉ hiện khi khung hình đứng >90ms; không dùng cho người chơi */
+(function(){var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
+function add(s,d){ev.push([T(),s,d||0]);if(ev.length>200)ev.shift()}
+function w(f,k,ms){if(typeof f!=='function')return f;return function(){var t=T();try{return f.apply(this,arguments)}finally{var d=T()-t;if(d>15)add(k+' '+ms+' '+String(f).replace(/\s+/g,' ').slice(0,50),Math.round(d))}}}
+['setInterval','setTimeout'].forEach(function(k){var o=window[k];window[k]=function(f,ms){var a=[].slice.call(arguments);a[0]=w(f,k,ms);return o.apply(window,a)}});
+var of=window.fetch;if(of)window.fetch=function(u){var p=of.apply(this,arguments),n=String(u&&u.url||u).split('?')[0].slice(-30);return p.then(function(r){add('mạng '+n);return r})};
+var si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){var t=T();si.call(this,k,v);var d=T()-t;if(d>15)add('lưu '+k,Math.round(d))};
+var raf=window.requestAnimationFrame;
+raf.call(window,function f(t){raf.call(window,f);if(last&&t-last>90&&!document.hidden){var a=last-150,m=ev.filter(function(e){return e[0]>=a&&e[0]<=t}).sort(function(x,y){return y[2]-x[2]}).slice(0,3);
+ rows.unshift(Math.round(t/1000)+'s khựng '+Math.round(t-last)+'ms: '+(m.map(function(e){return e[1]+(e[2]?' ('+e[2]+'ms)':'')}).join(' | ')||'không rõ'));rows.length=Math.min(rows.length,6);
+ if(!box&&document.body){box=document.createElement('pre');box.style.cssText='position:fixed;left:15%;top:18%;max-width:70%;margin:0;padding:6px;background:#000c;color:#ff0;font:10px monospace;white-space:pre-wrap;pointer-events:none;z-index:2147483647';document.body.appendChild(box)}if(box)box.textContent=rows.join('\n')}last=t});
+})();
+</script>
 <script id="auto-atlas">/* Thu ảnh về đúng cỡ hiển thị + gộp atlas, chỉ cho canvas chính #cv. Tắt: nút "Atlas" (localStorage.atlas='0') */
 (function(){
-var on=true;try{on=localStorage.getItem('atlas')!=='0'}catch(e){}
+var on=true;try{localStorage.removeItem('cpuCanvas');localStorage.removeItem('atlas')}catch(e){}
 var st=window.__ATLAS={on:on,items:0,pages:0,hits:0};
-addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');
- b.style.cssText='position:fixed;left:4px;top:45%;z-index:2147483647;font:11px sans-serif;padding:4px 6px;opacity:.8';
- function t(){b.textContent='Atlas: '+(on?'BẬT '+st.items+' ảnh':'TẮT')}t();setInterval(t,1000);
- b.onclick=function(){try{localStorage.setItem('atlas',on?'0':'1')}catch(e){}location.reload()};document.body.appendChild(b)});
 if(!on)return;
 var P=CanvasRenderingContext2D.prototype,draw=P.drawImage,cache=new WeakMap(),pages=[],S=1024,MAX=6,made=0;
 (function tick(){made=0;requestAnimationFrame(tick)})();
@@ -63,22 +72,7 @@ window.__nl=function(c,t,col,x,y){
   var g=cv.getContext('2d');g.scale(R,R);g.font=c.font;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin=c.lineJoin;g.lineWidth=c.lineWidth;g.strokeStyle=c.strokeStyle;g.fillStyle=col;
   g.strokeText(t,w/2,15);g.fillText(t,w/2,15);e=C[k]={cv:cv,w:w,h:h};N++}
  var ga=c.globalAlpha;c.drawImage(e.cv,x-e.w/2,y-15,e.w,e.h)}})();</script>
-<script id="do-lag">/* [BẢN TEST LAG] gạt từng thứ để tìm thủ phạm; không dùng cho người chơi */
-(function(){var si=window.setInterval,dung=false,lag=0,n=0,last=0,T0=0,pan,kq;
-window.setInterval=function(f,ms){if(typeof f!=='function'||ms>=5000)return si.apply(window,arguments);var a=[].slice.call(arguments,2);return si.call(window,function(){if(!dung)f.apply(this,a)},ms)};
-function reset(){lag=0;n=0;T0=performance.now();last=0}
-function khung(t){requestAnimationFrame(khung);if(last){n++;if(t-last>25)lag++}last=t;if(t-T0>=5000){kq.textContent=Math.round(n*1000/(t-T0))+' khung/s · khựng '+lag+' lần/5s · '+(window.__nObj|0)+' vật · RAM '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+'MB':'?')+' · chạy '+Math.round(performance.now()/1000)+'s';reset();last=t}}
-addEventListener('load',function(){
- pan=document.createElement('div');pan.style.cssText='position:fixed;left:30%;top:2px;z-index:2147483600;background:#000c;color:#fff;font:700 12px system-ui;padding:4px;border-radius:8px;text-align:center';
- kq=document.createElement('div');kq.textContent='đang đo...';pan.appendChild(kq);
- [['Vật thể',function(v){__X.obj=v}],['Cây/đá',function(v){__X.tree=v}],['Quái',function(v){__X.mon=v}],['Nền',function(v){__X.bg=v}],['Giao diện',function(v){__X.ui=v}],['Độ nét',function(v){__X.dp=v?1:0;dispatchEvent(new Event('resize'))}],['Hẹn giờ',function(v){dung=v}]].forEach(function(x){
-  var b=document.createElement('button'),off=false;
-  function ve(){b.textContent=x[0]+(off?': TẮT':': bật');b.style.cssText='margin:2px;padding:6px;border:0;border-radius:6px;color:#fff;font:700 12px system-ui;background:'+(off?'#a33':'#365')}
-  b.onclick=function(){off=!off;x[1](off);ve();reset();kq.textContent='đang đo...'};ve();pan.appendChild(b)});
- var __cb=document.createElement('button'),__cpu=false;try{__cpu=localStorage.getItem('cpuCanvas')==='1'}catch(e){}__cb.textContent='Canvas: '+(__cpu?'CPU':'GPU')+' (bấm để đổi)';__cb.style.cssText='margin:2px;padding:6px;border:0;border-radius:6px;color:#fff;font:700 12px system-ui;background:'+(__cpu?'#a63':'#336')+'';__cb.onclick=function(){try{localStorage.setItem('cpuCanvas',__cpu?'0':'1')}catch(e){}location.reload()};pan.appendChild(__cb);
-document.body.appendChild(pan);reset();requestAnimationFrame(khung)});
-})();
-</script>
+
 <script id="img-warm">/* [GIẢM KHỰNG] Giải nén sẵn mỗi ảnh 1 lần thành ImageBitmap ngay khi tải xong; khi đi tới chỉ việc dán ra, không giải nén lại giữa khung hình. Tắt: localStorage.imgWarm='0' */
 (function(){
 try{if(localStorage.getItem('imgWarm')==='0')return}catch(e){}
@@ -205,12 +199,7 @@ window.__phaiPoll=function(is,body,d){var was=true;function w(){var on=false;try
  document.addEventListener('visibilitychange',function(){if(!document.hidden)wake(performance.now())});
 })();
 </script>
-<script id="boot-probe">/* [ĐO KHỞI ĐỘNG] Ghi lại các lần treo >50ms trong 20 giây đầu và thời điểm các icon nổi (táo, phím tắt, đổi mục tiêu...) xuất hiện. Gõ __BOOT() trong console để xem. Tự dừng sau 20 giây. */
-(function(){var LT=[],ap={},t=0;/* [TẮT ĐO] longtask observer */
-var Q=[['.appleb','tao'],['#hotBtn','phim_tat'],['.bsk6','boss'],['#jumpBtn','nhay'],['.atkb','danh'],['.skb[data-ik]','skill']];
-/* [TẮT ĐO] vòng 200ms dò icon */
-window.__BOOT=function(){var o={longTasks_batdau_thoiluong_ms:LT,icon_xuathien_luc_ms:ap};console.log(JSON.stringify(o));return o}})();
-</script>
+
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Tải lại do chính game (đồng bộ tài khoản acct-pass, chống treo fzT) thì giữ nguyên phiên. Tắt: đặt window.__rrOff=1 trước đoạn này. */
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
 try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];ty=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'')}catch(e){}
@@ -333,52 +322,8 @@ var fz=+ss.getItem('fzT')||0;if(fz&&Date.now()-fz<60000)return;
  }catch(e){(self.__E||Object)(e)}
 })();
 </script>
-<script id="perf-rec">
-/* [ĐO KHUNG] loopB đã gắn sẵn __PERF.m(0..5) nhưng chưa ai định nghĩa. Đo thời gian 5 đoạn mỗi khung; khung >25ms được cộng dồn theo đoạn.
-   Xem kết quả trong bảng debug (nút SAO CHÉP): dòng "ĐO KHUNG". Đoạn 1=cập nhật+logic, 2=nền, 3=vật thể/quái/NPC, 4=hiệu ứng, 5=giao diện (ui). */
-(function(){var mk=[0,0,0,0,0,0],N=0,K=0,mx=0,sl=[0,0,0,0,0],sm=[0,0,0,0,0],worst=[0,0,0,0,0],hist=[],lastD=null,lastT=0,K50=0;
- window.__PERF={m:function(i){var n=performance.now();mk[i]=n;if(i!==5)return;
-  var tot=n-mk[0];if(!(mk[0]>0)||tot<0||tot>2000)return;N++;if(tot>mx)mx=tot;
-  var d=[mk[1]-mk[0],mk[2]-mk[1],mk[3]-mk[2],mk[4]-mk[3],mk[5]-mk[4]],j;
-  for(j=0;j<5;j++){if(!(d[j]>=0))d[j]=0;sm[j]+=d[j]}
-  if(tot>50)K50++;if(tot>25){K++;lastD=d.slice();lastT=tot;for(j=0;j<5;j++){sl[j]+=d[j];if(d[j]>worst[j])worst[j]=d[j]}if(hist.length<8)hist.push(d.map(function(x){return Math.round(x)}).join('/'))}},
-  rep:function(){if(!N)return 'ĐO KHUNG: chưa có dữ liệu';var f=function(a,dv){return a.map(function(x){return (x/dv).toFixed(1)}).join(' / ')};
-   return 'ĐO KHUNG: '+N+' khung · chậm(>25ms) '+K+' · dài nhất '+mx.toFixed(0)+'ms\n  TB mỗi đoạn 1..5 (ms): '+f(sm,N)+'\n  TB trong khung chậm: '+(K?f(sl,K):'-')+'\n  đoạn tệ nhất (ms): '+worst.map(function(x){return x.toFixed(0)}).join(' / ')+'\n  vài khung chậm đầu: '+hist.join(' | ')},
-  snap:function(){return{N:N,sm:sm.slice(),K:K,K50:K50,mx:mx,lastD:lastD,lastT:lastT}},
-  reset:function(){K50=0;N=K=mx=0;sl=[0,0,0,0,0];sm=[0,0,0,0,0];worst=[0,0,0,0,0];hist=[]}}})();
-</script>
-<script id="perf-hud">
-/* [BẢNG ĐO TRỰC TIẾP – để quay video gửi mình] Hiện góc dưới-trái màn hình, không chặn cảm ứng. Cập nhật mỗi giây từ số đo thật trên máy bạn (fps, thời gian từng đoạn trong khung, khung chậm, hẹn giờ chậm, bộ nhớ).
-   Tắt: window.__HUD(false) hoặc thêm ?hud=0 sau địa chỉ · Bật lại: window.__HUD(true) hoặc ?hud=1 (nhớ lựa chọn). Mặc định BẬT ở bản này. */
-(function(){try{
- var on=true,q=/[?&]hud=(\d)/.exec(location.search),LS=null;try{LS=window.localStorage}catch(e){}
- if(q){on=q[1]==='1';try{LS&&LS.setItem('hud',q[1])}catch(e){}}else{try{var v=LS&&LS.getItem('hud');on=(v!=='0')/* [BẢNG ĐO TỰ BẬT] không cần ?hud=1; tắt: window.__HUD(false) */}catch(e){on=true}}
- var el=null,prev=null,lt=0,ltM=0,tm=0;
- try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt++;if(e.duration>ltM)ltM=e.duration})}).observe({entryTypes:['longtask']})}catch(e){}
- function mk(){if(el||!document.body)return;el=document.createElement('pre');el.id='perfHud';
-  el.style.cssText='position:fixed;left:4px;bottom:4px;z-index:2147483640;margin:0;padding:4px 6px;max-width:78vw;font:10px/1.25 monospace;color:#3f3;background:rgba(0,0,0,.62);border-radius:4px;pointer-events:none;white-space:pre-wrap;word-break:break-all;display:'+(on?'block':'none');
-  document.body.appendChild(el)}
- function f1(x){return (x||0).toFixed(1)}
- function tick(){tm=setTimeout(tick,1000);try{
-  mk();if(!el)return;el.style.display=on?'block':'none';if(!on)return;
-  var P=window.__PERF&&__PERF.snap&&__PERF.snap();if(!P)return;
-  var d=prev?{N:P.N-prev.N,sm:P.sm.map(function(x,i){return x-prev.sm[i]}),K:P.K-prev.K,K50:P.K50-prev.K50}:null;prev=P;
-  var cv=document.getElementById('cv'),S=window.__SCHED&&__SCHED.stat(),D=window.__DEDUPE,m=performance.memory,L=[];
-  if(d&&d.N>0){var tot=d.sm.reduce(function(a,b){return a+b},0)/d.N;
-   L.push('BUILD '+(window.__BUILD||'?')+' · '+d.N+' khung/s · TB '+f1(tot)+'ms/khung (mã game)');
-   L.push('đoạn ms: logic '+f1(d.sm[0]/d.N)+' · nền '+f1(d.sm[1]/d.N)+' · vật thể '+f1(d.sm[2]/d.N)+' · hiệu ứng '+f1(d.sm[3]/d.N)+' · UI '+f1(d.sm[4]/d.N))}
-  else L.push('BUILD '+(window.__BUILD||'?')+' · (đang chờ khung đầu)');
-  L.push('khung chậm >25ms: '+P.K+' (>50ms: '+P.K50+') · dài nhất '+P.mx.toFixed(0)+'ms'+(d?' · giây này +'+d.K:''));
-  if(P.lastD)L.push('khung chậm gần nhất '+P.lastT.toFixed(0)+'ms = '+P.lastD.map(function(x){return Math.round(x)}).join('/')+' (logic/nền/vật thể/hiệu ứng/UI)');
-  L.push('canvas '+(cv?cv.width+'x'+cv.height:'?')+' · màn '+innerWidth+'x'+innerHeight+' dpr '+(window.devicePixelRatio||1)+(m?' · heap '+Math.round(m.usedJSHeapSize/1048576)+'MB':'')+(lt?' · longtask '+lt+' (max '+ltM.toFixed(0)+'ms)':''));
-  if(S)L.push('hẹn giờ '+S.timers+' · đánh thức '+S.wakes+' · bỏ khung 30fps '+(window.__idleSk||0)+(D?' · DOM bỏ ghi '+(D.tc+D.ih):''));
-  try{var P3=window.__P3;if(P3&&d){var p3=window.__P3prev||{},s3=[];for(var k3 in P3){s3.push(k3+' '+f1((P3[k3]-(p3[k3]||0))/Math.max(1,d.N)))}window.__P3prev=Object.assign({},P3);L.push('chi tiết vật thể (ms/khung): '+s3.join(' · '))}}catch(e){}
-  var sl=window.__SCHED&&__SCHED.slow&&__SCHED.slow();if(sl&&sl.length){sl.slice(0,4).forEach(function(r){L.push('hẹn giờ chậm: max '+r.max.toFixed(0)+'ms x'+r.n+' @'+r.site)})}
-  el.textContent=L.join('\n')}catch(e){}}
- window.__HUD=function(v){on=v!==false;try{LS&&LS.setItem('hud',on?'1':'0')}catch(e){}if(el)el.style.display=on?'block':'none'};
- tm=setTimeout(tick,1500);
-}catch(e){try{console.error('perf-hud',e)}catch(_){}}})();
-</script>
+
+
 <script id="dom-dedupe">
 /* [CHẶN GHI DOM TRÙNG – kiểu game lớn "chỉ cập nhật khi giá trị đổi"] Đo thực tế lúc đứng yên: ~50 lần/giây game ghi lại đúng nội dung cũ vào giao diện (số MP, nhãn đội, bảng nhiệm vụ, nút skill...) -> trình duyệt phải tính lại style/vẽ lại mỗi lần.
    Giờ gán textContent / innerHTML mà nội dung KHÔNG đổi thì bỏ qua (so sánh chính xác; khác dù 1 ký tự là ghi như cũ). Không đổi kết quả hiển thị. Tắt: window.__NODEDUPE=1 trước đoạn này. Thống kê: __DEDUPE */
@@ -567,7 +512,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-17-f';window.__BUILD=BUILD;
+ var BUILD='2026-12-17-g';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
