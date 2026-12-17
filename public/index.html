@@ -13,7 +13,7 @@ var P=CanvasRenderingContext2D.prototype,draw=P.drawImage,cache=new WeakMap(),pa
 (function tick(){made=0;requestAnimationFrame(tick)})();
 function alloc(w,h){var p=pages[pages.length-1];
  if(p){if(p.x+w+2>S){p.x=0;p.y+=p.h;p.h=0}if(p.y+h+2>S)p=null}
- if(!p){if(pages.length>=MAX)return null;var cv=document.createElement('canvas');cv.width=cv.height=S;var g=cv.getContext('2d');g.imageSmoothingQuality='high';p={cv:cv,g:g,x:0,y:0,h:0};pages.push(p);st.pages=pages.length}
+ if(!p){if(pages.length>=MAX)return null;var cv=document.createElement('canvas');cv.width=cv.height=S;var g=cv.getContext('2d',localStorage.getItem('cpuCanvas')==='1'?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';p={cv:cv,g:g,x:0,y:0,h:0};pages.push(p);st.pages=pages.length}
  var r={p:p,x:p.x+1,y:p.y+1,w:w,h:h};p.x+=w+2;p.h=Math.max(p.h,h+2);return r}
 P.drawImage=function(im,a,b,c,d,e,f,g,h){
  var n=arguments.length;
@@ -35884,4 +35884,14 @@ window.__wbDrop=function(m,i){try{
   }catch(er2){try{cc.restore()}catch(_){}}
   return r};
 }catch(err){try{console.error('hero-first',err)}catch(_){}}})();
+</script>
+<script id="top-nang">/* Đo 5 vật vẽ lâu nhất. Chạm vào bảng để ẩn. Xoá khối này khi đo xong */
+(function(){var P=CanvasRenderingContext2D.prototype,n=null,worst={};
+['drawImage','fill','stroke','fillText','strokeText','createRadialGradient','createLinearGradient','getImageData'].forEach(function(k){var f=P[k];P[k]=function(){if(n)n[k]=(n[k]||0)+1;return f.apply(this,arguments)}});
+var box,wait=setInterval(function(){var R=window.__RT;if(!R||!R.drawE)return;clearInterval(wait);var d=R.drawE;
+ R.drawE=function(o){n={};var t=performance.now();try{return d.apply(this,arguments)}finally{var ms=performance.now()-t,key=(o.hero?'nhân vật':o.mn?'quái/người':(o.__ok||'vật'))+' @'+Math.round(o.px)+','+Math.round(o.y);
+  if(!worst[key]||ms>worst[key].ms)worst[key]={ms:ms,n:n,src:String(o.f).replace(/\s+/g,' ').slice(0,60)};n=null}};
+ box=document.createElement('pre');box.style.cssText='position:fixed;left:18%;top:22%;z-index:2147483647;margin:0;padding:6px;background:#000d;color:#ff0;font:10px monospace;white-space:pre-wrap;max-width:65%';box.onclick=function(){box.remove()};document.body.appendChild(box);
+ setInterval(function(){var a=Object.keys(worst).sort(function(x,y){return worst[y].ms-worst[x].ms}).slice(0,5);
+  box.textContent='5 VẬT NẶNG NHẤT (3 giây qua)\n'+a.map(function(k){var w=worst[k],c=Object.keys(w.n).map(function(i){return i+':'+w.n[i]}).join(' ');return w.ms.toFixed(1)+'ms '+k+' | '+c+'\n   '+w.src}).join('\n');worst={}},3000)},500)})();
 </script>
