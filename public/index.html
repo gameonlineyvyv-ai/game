@@ -24950,6 +24950,7 @@ function load(bi,bj){var k=bi+'_'+bj,e=BL[k];if(e)return e;if(pend>=2)return nul
  fetch('assets/bg/b_'+k+'.webp').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){pend--;e.bm=bm;e.st=2;e.u=performance.now();nready++;evict()},function(){pend--;e.st=3});
  return e}
 window.__bgBaked={
+ state:function(i,j){if(i<0||j<0||!onMain())return 0;var e=load(i>>2,j>>2);if(!e)return 1;return e.st===2?2:e.st===3?0:1},/* 0=không có, 1=đang tải, 2=sẵn */
  draw:function(c,i,j,x,y,w){if(i<0||j<0||!onMain())return false;var e=load(i>>2,j>>2);if(!e||e.st!==2)return false;e.u=performance.now();c.drawImage(e.bm,(i&3)*SZ,(j&3)*SZ,SZ,SZ,x,y,w,w);return true},
  has:function(i,j){if(i<0||j<0||!onMain())return false;var k=(i>>2)+'_'+(j>>2),e=BL[k];if(!e){if(nready<MAXB-2)load(i>>2,j>>2);e=BL[k]}return !!e&&e.st!==3}};
 }catch(e){try{console.error('bg-baked',e)}catch(_){}}})();
@@ -25126,12 +25127,21 @@ if(window.__GLBG_ON!==1){console.log('gl-persp: ĐÃ TẮT WebGL nền (nền v�
  function fadeStep(){if(!FADE.length)return;var now=performance.now();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
   for(var q=FADE.length-1;q>=0;q--){var f=FADE[q],a=Math.min(1,(now-f.t)/260);fcx.clearRect(0,0,CFG.CW,CFG.CH);fcx.globalAlpha=a;fcx.drawImage(f.k,0,0);gl.texSubImage2D(gl.TEXTURE_2D,0,f.sx*CFG.CW,f.sy*CFG.CH,gl.RGBA,gl.UNSIGNED_BYTE,fcv);if(a>=1)FADE.splice(q,1)}
   if(!window.__mipT||now-window.__mipT>300){void 0/*[TẮT MIPMAP]*/;window.__mipT=now}}
+ /* [NỀN WEBGL DÙNG ẢNH DỰNG SẴN] ô dựng sẵn = 512 đơn vị thế giới (lề 2). Trả 2=đã dán, 1=đang tải (chờ tối đa 4s), 0=không có → vẽ bằng code */
+ var waitT={};
+ function baked(x0,y0,sl){var B=window.__bgBaked;if(!B||!B.state)return 0;var a,b,st,w=0,a0=Math.floor(x0/512),a1=Math.floor((x0+cwx-.01)/512),b0=Math.floor(y0/512),b1=Math.floor((y0+cwy-.01)/512);
+  for(b=b0;b<=b1;b++)for(a=a0;a<=a1;a++){st=B.state(a,b);if(!st)return 0;if(st===1)w=1}
+  if(w){var k=x0+','+y0,n=performance.now();if(!waitT[k])waitT[k]=n;return n-waitT[k]<4000?1:0}
+  for(b=b0;b<=b1;b++)for(a=a0;a<=a1;a++)if(!B.draw(cx,a,b,a*512-2,b*512-2,516))return 0;
+  return 2}
  function drawChunk(i,j,sl,sx,sy){
   var x0=i*cwx,y0=j*cwy;
   cx.setTransform(CFG.d,0,0,CFG.d,-x0*CFG.d,-y0*CFG.d);
-  var ok=false;try{ok=ISO.bgTo(cx,x0,y0,cwx,cwy,0)}catch(e){console.error('bgTo',e)}
+  var ok=false,bk=0;try{bk=baked(x0,y0,sl)}catch(e){console.error('baked',e)}
+  if(bk===1)return 0;
+  if(bk===2)ok=true;else try{ok=ISO.bgTo(cx,x0,y0,cwx,cwy,0)}catch(e){console.error('bgTo',e)}
   if(true){gl.texSubImage2D(gl.TEXTURE_2D,0,sx*CFG.CW,sy*CFG.CH,gl.RGBA,gl.UNSIGNED_BYTE,cc)}else{var kk=document.createElement('canvas');kk.width=CFG.CW;kk.height=CFG.CH;kk.getContext('2d').drawImage(cc,0,0);for(var z=FADE.length-1;z>=0;z--)if(FADE[z].sx===sx&&FADE[z].sy===sy)FADE.splice(z,1);FADE.push({sx:sx,sy:sy,k:kk,t:performance.now()})}
-  var __same=slotI[sl]===i&&slotJ[sl]===j;slotT[sl]=performance.now();slotN[sl]=ok?0:(__same?Math.min(10,slotN[sl]+1):1);slotI[sl]=i;slotJ[sl]=j;slotV[sl]=ok?1:2;if(ok){assetsOK=true;window.__bgOK=1}}
+  var __same=slotI[sl]===i&&slotJ[sl]===j;slotT[sl]=performance.now();slotN[sl]=ok?0:(__same?Math.min(10,slotN[sl]+1):1);slotI[sl]=i;slotJ[sl]=j;slotV[sl]=ok?1:2;if(ok){assetsOK=true;window.__bgOK=1}return bk===2?2:3}
  window.__glInvalidate=function(){try{clearRing()}catch(e){}};
  function pump(){
   fadeStep();if(window.__mipD&&performance.now()-window.__mipT>450){void 0/*[TẮT MIPMAP]*/;window.__mipT=performance.now();window.__mipD=0}/* [SỬA GIẬT] làm mịn nền tối đa ~2 lần/giây */var hx=R.hx,hy=R.hy;var __pn=performance.now();if(!assetsOK&&__pn-(window.__bgRT||0)>Math.min(30000,300*Math.pow(2,window.__bgRN||0))){window.__bgRT=__pn;window.__bgRN=(window.__bgRN||0)+1;window.__bgForce=true}else window.__bgForce=false;/* [CHỐNG KHỰNG] thử lại nhanh lúc mới vào (0,3s, 0,6s, 1,2s...) rồi thưa dần tới 30s, không còn thử mãi mỗi 0,8s *//* [SỬA NỀN] ảnh nền nạp chậm → mọi mảnh bị đánh dấu lỗi mà không bao giờ vẽ lại; nay tự thử lại */
@@ -25149,7 +25159,9 @@ if(window.__GLBG_ON!==1){console.log('gl-persp: ĐÃ TẮT WebGL nền (nền v�
   miss.sort(function(a,b){return a[0]-b[0]});
   var budget=miss[0][0]<330*330?8:5,t0=performance.now(),n=0;/* (SỬA) giảm thời gian vẽ nền mỗi khung (20/12ms -> 8/5ms) để lúc mới vào/hồi sinh đỡ giật */
   gl.bindTexture(gl.TEXTURE_2D,tex);
-  for(var m=0;m<miss.length;m++){var q=miss[m];window.__fNear=q[0]<160000;drawChunk(q[1],q[2],q[3],q[4],q[5]);n++;if(performance.now()-t0>budget)break}
+  /* [GIÃN DỰNG NỀN] khi chỉ thiếu vài mảnh (đang đi bộ): tối đa 1 mảnh/lượt, cách nhau 100ms (mảnh đang thấy) hoặc 250ms (ngoài màn hình). Thiếu >6 mảnh (mới vào/dịch chuyển): như cũ. Tắt: localStorage.bgGian='0' */
+  var gian=miss.length<=6;try{if(localStorage.getItem('bgGian')==='0')gian=false}catch(e){}
+  for(var m=0;m<miss.length;m++){var q=miss[m];var cho=gian&&t0-(window.__bgLast||0)<(q[0]<4e7?100:250);if(cho&&!(window.__bgBaked&&window.__bgBaked.state&&window.__bgBaked.state(Math.floor(q[1]*cwx/512),Math.floor(q[2]*cwy/512))))continue;window.__fNear=q[0]<160000;var r=drawChunk(q[1],q[2],q[3],q[4],q[5]);if(r){n++;if(r===3){window.__bgLast=performance.now();if(gian)break}}if(performance.now()-t0>budget)break}
   if(window.__bgOK){window.__bgOK=0;window.__mipD=1}/* [CHỐNG KHỰNG] tấm lỗi không còn kích hoạt dựng lại ảnh nền */if(!window.__mipT){void 0/*[TẮT MIPMAP]*/;window.__mipT=t0;window.__mipD=0}
   ST.pend=miss.length-n;ST.ms=ST.ms*.8+(performance.now()-t0)*.2;ST.chunks+=n}
 
