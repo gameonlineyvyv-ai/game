@@ -1,5 +1,35 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="auto-atlas">/* Thu ảnh về đúng cỡ hiển thị + gộp atlas, chỉ cho canvas chính #cv. Tắt: nút "Atlas" (localStorage.atlas='0') */
+(function(){
+var on=true;try{on=localStorage.getItem('atlas')!=='0'}catch(e){}
+var st=window.__ATLAS={on:on,items:0,pages:0,hits:0};
+addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');
+ b.style.cssText='position:fixed;left:4px;top:45%;z-index:2147483647;font:11px sans-serif;padding:4px 6px;opacity:.8';
+ function t(){b.textContent='Atlas: '+(on?'BẬT '+st.items+' ảnh':'TẮT')}t();setInterval(t,1000);
+ b.onclick=function(){try{localStorage.setItem('atlas',on?'0':'1')}catch(e){}location.reload()};document.body.appendChild(b)});
+if(!on)return;
+var P=CanvasRenderingContext2D.prototype,draw=P.drawImage,cache=new WeakMap(),pages=[],S=1024,MAX=6,made=0;
+(function tick(){made=0;requestAnimationFrame(tick)})();
+function alloc(w,h){var p=pages[pages.length-1];
+ if(p){if(p.x+w+2>S){p.x=0;p.y+=p.h;p.h=0}if(p.y+h+2>S)p=null}
+ if(!p){if(pages.length>=MAX)return null;var cv=document.createElement('canvas');cv.width=cv.height=S;var g=cv.getContext('2d');g.imageSmoothingQuality='high';p={cv:cv,g:g,x:0,y:0,h:0};pages.push(p);st.pages=pages.length}
+ var r={p:p,x:p.x+1,y:p.y+1,w:w,h:h};p.x+=w+2;p.h=Math.max(p.h,h+2);return r}
+P.drawImage=function(im,a,b,c,d,e,f,g,h){
+ var n=arguments.length;
+ if(this.canvas.id!=='cv'||!(im instanceof HTMLImageElement)||!im.complete||!im.naturalWidth)return draw.apply(this,arguments);
+ var sx=0,sy=0,sw=im.naturalWidth,sh=im.naturalHeight,dx,dy,dw,dh;
+ if(n===3){dx=a;dy=b;dw=im.width;dh=im.height}else if(n===5){dx=a;dy=b;dw=c;dh=d}else{sx=a;sy=b;sw=c;sh=d;dx=e;dy=f;dw=g;dh=h}
+ if(!(sw>0&&sh>0&&dw>0&&dh>0)||sx<0||sy<0||sx+sw>im.naturalWidth||sy+sh>im.naturalHeight)return draw.apply(this,arguments);
+ var m=this.getTransform(),tw=Math.ceil(dw*Math.hypot(m.a,m.b)/8)*8,th=Math.ceil(dh*Math.hypot(m.c,m.d)/8)*8;
+ /* chỉ thu khi ảnh gốc to hơn chỗ hiển thị nhiều */
+ if(!(tw>0&&th>0&&tw<=512&&th<=512&&sw*sh>tw*th*1.8))return draw.apply(this,arguments);
+ var M=cache.get(im);if(!M){M=new Map();cache.set(im,M);im.addEventListener('load',function(){cache.delete(im)})}
+ var k=sx+','+sy+','+sw+','+sh+','+tw+','+th,r=M.get(k);
+ if(!r){if(made>=4||!(r=alloc(tw,th)))return draw.apply(this,arguments);made++;draw.call(r.p.g,im,sx,sy,sw,sh,r.x,r.y,tw,th);M.set(k,r);st.items++}
+ st.hits++;return draw.call(this,r.p.cv,r.x,r.y,r.w,r.h,dx,dy,dw,dh)};
+})();
+</script>
 <script id="hitch-log">/* [GHI CÚ KHỰNG – TEST n] Cứ khung nào cách khung trước >45ms thì ghi: khoảng cách, số lệnh canvas/đọc ảnh/JSON/tạo canvas trong khung đó, và (Chrome mới) script nào chiếm thời gian (long-animation-frame). Hiện 6 dòng cuối ở giữa-trên màn hình. Tắt: localStorage.hitch='0' */
 (function(){try{if(localStorage.getItem('hitch')!=='1')return;
 var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern','dataURL','canvasNew','json','jsonStr','decode','bitmap'];
