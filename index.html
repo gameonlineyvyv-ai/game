@@ -1,5 +1,18 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<script id="ghi-khung">/* [BẢN DÒ KHỰNG] chỉ hiện khi khung hình đứng >90ms; không dùng cho người chơi */
+(function(){var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
+function add(s,d){ev.push([T(),s,d||0]);if(ev.length>200)ev.shift()}
+function w(f,k,ms){if(typeof f!=='function')return f;return function(){var t=T();try{return f.apply(this,arguments)}finally{var d=T()-t;if(d>15)add(k+' '+ms+' '+String(f).replace(/\s+/g,' ').slice(0,50),Math.round(d))}}}
+['setInterval','setTimeout'].forEach(function(k){var o=window[k];window[k]=function(f,ms){var a=[].slice.call(arguments);a[0]=w(f,k,ms);return o.apply(window,a)}});
+var of=window.fetch;if(of)window.fetch=function(u){var p=of.apply(this,arguments),n=String(u&&u.url||u).split('?')[0].slice(-30);return p.then(function(r){add('mạng '+n);return r})};
+var si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){var t=T();si.call(this,k,v);var d=T()-t;if(d>15)add('lưu '+k,Math.round(d))};
+var raf=window.requestAnimationFrame;
+raf.call(window,function f(t){raf.call(window,f);if(last&&t-last>90&&!document.hidden){var a=last-150,m=ev.filter(function(e){return e[0]>=a&&e[0]<=t}).sort(function(x,y){return y[2]-x[2]}).slice(0,3);
+ rows.unshift(Math.round(t/1000)+'s khựng '+Math.round(t-last)+'ms: '+(m.map(function(e){return e[1]+(e[2]?' ('+e[2]+'ms)':'')}).join(' | ')||'không rõ'));rows.length=Math.min(rows.length,6);
+ if(!box&&document.body){box=document.createElement('pre');box.style.cssText='position:fixed;left:15%;top:18%;max-width:70%;margin:0;padding:6px;background:#000c;color:#ff0;font:10px monospace;white-space:pre-wrap;pointer-events:none;z-index:2147483647';document.body.appendChild(box)}if(box)box.textContent=rows.join('\n')}last=t});
+})();
+</script>
 <script id="auto-atlas">/* Thu ảnh về đúng cỡ hiển thị + gộp atlas, chỉ cho canvas chính #cv. Tắt: nút "Atlas" (localStorage.atlas='0') */
 (function(){
 var on=true;try{localStorage.removeItem('cpuCanvas');localStorage.removeItem('atlas')}catch(e){}
