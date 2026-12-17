@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <script id="ghi-khung">/* [BẢN DÒ KHỰNG] chỉ hiện khi khung hình đứng >90ms; không dùng cho người chơi */
-(function(){var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
+(function(){try{if(localStorage.getItem('hitch')!=='1')return}catch(e){return}var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
 function add(s,d){ev.push([T(),s,d||0]);if(ev.length>200)ev.shift()}
 function w(f,k,ms){if(typeof f!=='function')return f;return function(){var t=T();try{return f.apply(this,arguments)}finally{var d=T()-t;if(d>15)add(k+' '+ms+' '+String(f).replace(/\s+/g,' ').slice(0,50),Math.round(d))}}}
 ['setInterval','setTimeout'].forEach(function(k){var o=window[k];window[k]=function(f,ms){var a=[].slice.call(arguments);a[0]=w(f,k,ms);return o.apply(window,a)}});
@@ -44,7 +44,7 @@ P.drawImage=function(im,a,b,c,d,e,f,g,h){
 })();
 </script>
 <script id="hitch-log">/* [GHI CÚ KHỰNG – TEST n] Cứ khung nào cách khung trước >45ms thì ghi: khoảng cách, số lệnh canvas/đọc ảnh/JSON/tạo canvas trong khung đó, và (Chrome mới) script nào chiếm thời gian (long-animation-frame). Hiện 6 dòng cuối ở giữa-trên màn hình. Tắt: localStorage.hitch='0' */
-(function(){try{if(localStorage.getItem('hitch')==='0')return;/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Bật sẵn nhật ký khựng (trước: phải đặt localStorage.hitch='1'). Tắt: localStorage.hitch='0' */
+(function(){try{if(localStorage.getItem('hitch')!=='1')return;/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Bật sẵn nhật ký khựng (trước: phải đặt localStorage.hitch='1'). Tắt: localStorage.hitch='0' */
 var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern','dataURL','canvasNew','json','jsonStr','decode','bitmap'];
 function z(){for(var i=0;i<names.length;i++){C[names[i]]=0;T[names[i]]=0}}z();
 function wrap(o,m,key,timed){var f=o&&o[m];if(!f)return;o[m]=function(){C[key]++;if(!timed)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{T[key]+=performance.now()-t}}}
@@ -1488,7 +1488,7 @@ function showAuth(note){
    e.__txt=1}catch(x){(self.__E||Object)(x)}}
  setTimeout(watchErr,1000);
  /* (3) WebGL bị mất */
- function glLost(c){try{if(!c)return false;/* [SỬA báo lỗi giả] gọi getContext sai loại trên canvas đã có context (webgl2 trên canvas webgl) trả null mỗi 2 giây và làm hiện nút ⚠ trên iPhone -> nhớ loại context đã dùng */var g=c.__glc||(c.__glc=(c.id==='glbg'?c.getContext('webgl2'):c.getContext('webgl'))||c.getContext('webgl2')||c.getContext('webgl'));return !!(g&&g.isContextLost&&g.isContextLost())}catch(e){return false}}
+ function glLost(c){if(!c)return false;if(!c.__lsn){c.__lsn=1;c.addEventListener('webglcontextlost',function(){c.__lost=true});c.addEventListener('webglcontextrestored',function(){c.__lost=false})}return !!c.__lost}
  function tryRestore(c){try{var g=c.__glc||c.getContext('webgl2')||c.getContext('webgl'),x=g&&g.getExtension('WEBGL_lose_context');x&&x.restoreContext&&x.restoreContext()}catch(e){(self.__E||Object)(e)}}
  setInterval(function(){
   if(!vis||Date.now()-T0<20000)return;
@@ -24952,9 +24952,9 @@ function load(bi,bj){var k=bi+'_'+bj,e=BL[k];if(e)return e;if(pend>=2)return nul
  fetch('assets/bg/b_'+k+'.webp').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){pend--;e.bm=bm;e.st=2;e.u=performance.now();nready++;evict()},function(){pend--;e.st=3});
  return e}
 window.__bgBaked={
- state:function(i,j){if(i<0||j<0||!onMain())return 0;var e=load(i>>2,j>>2);if(!e)return 1;return e.st===2?2:e.st===3?0:1},/* 0=không có, 1=đang tải, 2=sẵn */
+ state:function(i,j){if(i<0||j<0||!onMain())return 0;var e=load(i>>2,j>>2);if(!e)return 1;return e.st===2?2:(e.st===3||performance.now()-e.u>4000)?0:1},/* 0=không có, 1=đang tải, 2=sẵn */
  draw:function(c,i,j,x,y,w){if(i<0||j<0||!onMain())return false;var e=load(i>>2,j>>2);if(!e||e.st!==2)return false;e.u=performance.now();c.drawImage(e.bm,(i&3)*SZ,(j&3)*SZ,SZ,SZ,x,y,w,w);return true},
- has:function(i,j){if(i<0||j<0||!onMain())return false;var k=(i>>2)+'_'+(j>>2),e=BL[k];if(!e){if(nready<MAXB-2)load(i>>2,j>>2);e=BL[k]}return !!e&&e.st!==3}};
+ has:function(i,j){if(i<0||j<0||!onMain())return false;var k=(i>>2)+'_'+(j>>2),e=BL[k];if(!e){if(nready<MAXB)load(i>>2,j>>2);return true}return e.st!==3}};
 }catch(e){try{console.error('bg-baked',e)}catch(_){}}})();
 </script>
 <script id="gl-persp">
@@ -24992,6 +24992,7 @@ window.__bgBaked={
     key=i+','+j;t=TC.get(key);
     var rn=0;if(t&&!t.ok&&(t.n||0)<2&&now-t.t>2500&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;rec(t);t=null}/* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
     if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
+    if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
     if(!t){
      if(performance.now()-t0<10&&built<(window.__BG_PERFRAME||1)/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Trước: built<2 (dựng tới 2 mảnh nền/khung → khựng khi chạy). Nay mặc định 1 mảnh/khung. Muốn về như cũ: window.__BG_PERFRAME=2 */){
       t=bld(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
