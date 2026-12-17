@@ -45,7 +45,8 @@ addEventListener('load',function(){
   var b=document.createElement('button'),off=false;
   function ve(){b.textContent=x[0]+(off?': TẮT':': bật');b.style.cssText='margin:2px;padding:6px;border:0;border-radius:6px;color:#fff;font:700 12px system-ui;background:'+(off?'#a33':'#365')}
   b.onclick=function(){off=!off;x[1](off);ve();reset();kq.textContent='đang đo...'};ve();pan.appendChild(b)});
- document.body.appendChild(pan);reset();requestAnimationFrame(khung)});
+ var __cb=document.createElement('button'),__cpu=false;try{__cpu=localStorage.getItem('cpuCanvas')==='1'}catch(e){}__cb.textContent='Canvas: '+(__cpu?'CPU':'GPU')+' (bấm để đổi)';__cb.style.cssText='margin:2px;padding:6px;border:0;border-radius:6px;color:#fff;font:700 12px system-ui;background:'+(__cpu?'#a63':'#336')+'';__cb.onclick=function(){try{localStorage.setItem('cpuCanvas',__cpu?'0':'1')}catch(e){}location.reload()};pan.appendChild(__cb);
+document.body.appendChild(pan);reset();requestAnimationFrame(khung)});
 })();
 </script>
 <script id="img-warm">/* [GIẢM KHỰNG] Giải nén sẵn mỗi ảnh 1 lần thành ImageBitmap ngay khi tải xong; khi đi tới chỉ việc dán ra, không giải nén lại giữa khung hình. Tắt: localStorage.imgWarm='0' */
@@ -320,8 +321,8 @@ var fz=+ss.getItem('fzT')||0;if(fz&&Date.now()-fz<60000)return;
 /* [BẢNG ĐO TRỰC TIẾP – để quay video gửi mình] Hiện góc dưới-trái màn hình, không chặn cảm ứng. Cập nhật mỗi giây từ số đo thật trên máy bạn (fps, thời gian từng đoạn trong khung, khung chậm, hẹn giờ chậm, bộ nhớ).
    Tắt: window.__HUD(false) hoặc thêm ?hud=0 sau địa chỉ · Bật lại: window.__HUD(true) hoặc ?hud=1 (nhớ lựa chọn). Mặc định BẬT ở bản này. */
 (function(){try{
- var on=false,q=/[?&]hud=(\d)/.exec(location.search),LS=null;try{LS=window.localStorage}catch(e){}
- if(q){on=q[1]==='1';try{LS&&LS.setItem('hud',q[1])}catch(e){}}else{try{var v=LS&&LS.getItem('hud');if(v==='1')on=true}catch(e){}}
+ var on=true,q=/[?&]hud=(\d)/.exec(location.search),LS=null;try{LS=window.localStorage}catch(e){}
+ if(q){on=q[1]==='1';try{LS&&LS.setItem('hud',q[1])}catch(e){}}else{try{var v=LS&&LS.getItem('hud');on=(v!=='0')/* [BẢNG ĐO TỰ BẬT] không cần ?hud=1; tắt: window.__HUD(false) */}catch(e){on=true}}
  var el=null,prev=null,lt=0,ltM=0,tm=0;
  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt++;if(e.duration>ltM)ltM=e.duration})}).observe({entryTypes:['longtask']})}catch(e){}
  function mk(){if(el||!document.body)return;el=document.createElement('pre');el.id='perfHud';
@@ -536,7 +537,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-17-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-17-f';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -1856,7 +1857,7 @@ document.getElementById('fs').onclick=async()=>{try{if(document.fullscreenElemen
 let __landscapeOnce=false;function __startLandscape(ev){if(__landscapeOnce)return;if(window.__kbTarget&&window.__kbTarget(ev))return;__landscapeOnce=true;forceLandscape();}
 window.addEventListener('pointerdown',__startLandscape,{passive:true});
 window.addEventListener('touchstart',__startLandscape,{once:true,passive:true});
-var H=450;var W=800,ROT=false,LW=800,LH=450,WW=2400,TW=800,CAM=0,HSC=.45,GY=305,GYM=343;const cv=document.getElementById('cv'),c=cv.getContext('2d'),$=id=>document.getElementById(id);var DPR=Math.min(window.devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;c.scale(DPR,DPR);c.imageSmoothingQuality='high';/* [TEST LAG j] khung chính lọc ảnh 'low'; tắt: localStorage.smoothHigh='1' */try{if(localStorage.getItem('smoothHigh')!=='1')Object.defineProperty(c,'imageSmoothingQuality',{get:function(){return'low'},set:function(){},configurable:true})}catch(e){}
+var H=450;var W=800,ROT=false,LW=800,LH=450,WW=2400,TW=800,CAM=0,HSC=.45,GY=305,GYM=343;const cv=document.getElementById('cv'),c=cv.getContext('2d',(function(){try{return localStorage.getItem('cpuCanvas')==='1'?{willReadFrequently:true}:undefined}catch(e){}})())/* [THỬ VẼ CPU] nút 'Canvas: GPU/CPU' trên thanh đo; CPU = willReadFrequently */,$=id=>document.getElementById(id);var DPR=Math.min(window.devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;c.scale(DPR,DPR);c.imageSmoothingQuality='high';/* [TEST LAG j] khung chính lọc ảnh 'low'; tắt: localStorage.smoothHigh='1' */try{if(localStorage.getItem('smoothHigh')!=='1')Object.defineProperty(c,'imageSmoothingQuality',{get:function(){return'low'},set:function(){},configurable:true})}catch(e){}
 /* ╔══════════════════════════════════════════════════════════════════╗
    ║ [XOAY CAMERA] v65 — camera xoay đa chiều quanh nhân vật (như Võ Lâm) ║
    ║ Chỉ chạy ở map 2.5D (ISO). Góc = 0 thì mọi thứ y như bản cũ.         ║
@@ -3258,7 +3259,9 @@ const v=g.createRadialGradient(W/2,Hh/2,Hh*.35,W/2,Hh/2,Math.hypot(W,Hh)*.55);v.
 __VLG={w:W,h:Hh,pw:pw,ph:ph,k:k,b:BR}}
 c.drawImage(__VLG.k,0,0,W,Hh)}
 var __VLC=null,__VLCt=0;
-function __vlFront(now,mv){const R=(typeof HSC==='number'?HSC:1);if(now-__VLCt>400){__VLCt=now;try{const m=c.getTransform(),q=m.transformPoint(new DOMPoint(h.x-46*R,h.y+18*R)),p=c.getImageData(Math.round(q.x),Math.round(q.y),1,1).data;if(p[3]>200&&(p[0]*.3+p[1]*.59+p[2]*.11)>70)__VLC=[p[0],p[1],p[2]]}catch(e){(self.__E||Object)(e)}__VLC=__VLC||[90,150,70]}
+/* [KHÔNG ĐỌC NGƯỢC CANVAS CHÍNH] trước đây mỗi 0,4 giây gọi c.getImageData trên canvas chính để lấy màu đất dưới chân -> Chrome coi là 'đọc ngược nhiều lần' và chuyển canvas chính sang vẽ bằng CPU (chậm, khựng). Nay chép 1 điểm ảnh sang canvas nhỏ riêng rồi đọc ở đó. Về như cũ: window.__VLREAD=1 */
+var __vlSc=null,__vlSx=null;function __vlPx(x,y){if(window.__VLREAD)return c.getImageData(x,y,1,1).data;if(x<0||y<0||x>=cv.width||y>=cv.height)return [0,0,0,0];if(!__vlSc){__vlSc=document.createElement('canvas');__vlSc.width=__vlSc.height=1;__vlSx=__vlSc.getContext('2d',{willReadFrequently:true})}__vlSx.clearRect(0,0,1,1);__vlSx.drawImage(cv,x,y,1,1,0,0,1,1);return __vlSx.getImageData(0,0,1,1).data}
+function __vlFront(now,mv){const R=(typeof HSC==='number'?HSC:1);if(now-__VLCt>400){__VLCt=now;try{const m=c.getTransform(),q=m.transformPoint(new DOMPoint(h.x-46*R,h.y+18*R)),p=__vlPx(Math.round(q.x),Math.round(q.y));if(p[3]>200&&(p[0]*.3+p[1]*.59+p[2]*.11)>70)__VLC=[p[0],p[1],p[2]]}catch(e){(self.__E||Object)(e)}__VLC=__VLC||[90,150,70]}
 const k=__VLC||[70,130,60],sw=mv?3.2:1.2;c.save();c.lineCap='round';c.lineWidth=2*R;for(let i=0;i<7;i++){const bx=h.x-15*R+i*5*R+(i%2)*1.5,by=h.y+3+(i%3)*1.6,ht=(7+(i*5)%5)*R,w=Math.sin(now/260+i*1.7)*sw;c.strokeStyle='rgb('+Math.round(k[0]*.85)+','+Math.round(k[1]*.92)+','+Math.round(k[2]*.78)+')';c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+w*.4,by-ht*.6,bx+w,by-ht);c.stroke();c.strokeStyle='rgb('+Math.min(255,Math.round(k[0]*.95+18))+','+Math.min(255,Math.round(k[1]*1.05+22))+','+Math.min(255,Math.round(k[2]*.85+8))+')';c.lineWidth=1*R;c.beginPath();c.moveTo(bx+w*.3,by-ht*.55);c.lineTo(bx+w,by-ht);c.stroke();c.lineWidth=2*R}c.restore()}
 /* [v89 GIẢM LAG] map Việt Nam có ~1000 quái: chỉ đưa quái gần màn hình vào danh sách vẽ/sắp xếp mỗi khung *//* [v90 GIẢM LAG – MỤC 1] quái ở xa người chơi KHÔNG chạy AI/đánh/dò mục tiêu (giống game online: chỉ xử lý vùng quanh người chơi). Chỉnh: window.MON_SIM_R=1100 (px, 0 = tắt) */function __monFar(m,q){try{var R=window.MON_SIM_R;if(R==null)R=1100;if(!(R>0)||m.boss||m.vtC||m.stBoss||m.wbK!=null||m.__at||m.__ret||m.dm)return false;return Math.abs(m.x-h.x)>R||Math.abs(m.y-h.y)>R*.75}catch(e){return false}}
 function __monVis(m){try{if(window.__RT&&__RT.on())return true;var cy=window.CAMY||0;return m.x>CAM-320&&m.x<CAM+W+320&&m.y>cy-140&&m.y<cy+H+340}catch(e){return true}}
@@ -33586,12 +33589,12 @@ function nhaVe(kind){if(NHC[kind])return NHC[kind];
  return NHC[kind]={cv:cv,w:W,h:H}}
 function nhaPos(){if(NHP)return NHP;var p=storyPos(),t=tlPos(),w=wlPos();if(!p||!t||!w)return null;var V=window.__VN,out=[];
  function land(x,y,hw){return !V||!V.inside||(V.inside(x,y)&&V.inside(x-hw,y)&&V.inside(x+hw,y)&&V.inside(x,y-45))}
- function find(dx,dy,hw){for(var k=0;k<60;k++){var r=k?16+k*6:0,a=k*2.4,x=p.x+dx+Math.cos(a)*r,y=p.y+dy+Math.sin(a)*r*.7,ok=land(x,y,hw);
+ function find(dx,dy,hw,tr){for(var k=0;k<60;k++){var r=k?16+k*6:0,a=k*2.4,x=p.x+dx+Math.cos(a)*r,y=p.y+dy+Math.sin(a)*r*.7,ok=land(x,y,hw);/* [LỬA TRẠI TRÁNH CÂY] tr=1: không đặt chỗ cây dừa/cây che lên lửa */if(ok&&tr&&V&&V.solid&&(V.solid(x,y,55)||V.solid(x,y+28,55)))ok=false;
    if(ok&&(Math.hypot(x-p.x,(y-p.y)*1.4)<hw+55||Math.abs(x-t.x)<hw+45&&Math.abs(y-t.y)<95||Math.abs(x-w.x)<hw+100&&y>w.y-140&&y<w.y+100))ok=false;
    if(ok&&out.some(function(u){return Math.abs(x-u.x)<hw+u.hw+8&&Math.abs(y-u.y)<115}))ok=false;
    if(ok)return {x:x,y:y,hw:hw}}return null}
  NHD.forEach(function(d){var q=find(d[1],d[2],NHT[d[0]].w*.5);if(q){q.k=d[0];out.push(q)}});
- var f=find(LTD[0],LTD[1],34);return NHP={nha:out,lua:f}}
+ var f=find(LTD[0],LTD[1],34,1)||find(LTD[0],LTD[1],34);return NHP={nha:out,lua:f}}
 /* chỗ dân làng không được đi vào */
 function vilBlocked(x,y){var P=nhaPos(),i;if(!P)return false;
  for(i=0;i<P.nha.length;i++){var n=P.nha[i];if(Math.abs(x-n.x)<n.hw+8&&y>n.y-85&&y<n.y+14)return true}
@@ -33682,10 +33685,11 @@ function vpPos(){if(VPP)return VPP;var p=storyPos(),t=tlPos(),w=wlPos(),P=nhaPos
  /* [NÉ ĐÁ TO] ảnh nhà/tháp không được nằm đè lên tảng đá lớn (window.__ISO.big, k:'rockb'): so khung ảnh của vật với khung của tảng đá */
  function rk(x,y,k){var I=window.__ISO,B=I&&I.big,im=VPD[k],s=VPS[k]||1,i;if(!B||!im)return false;var hw=im.w*s/2+30,h=im.h*s+14;
   for(i=0;i<B.length;i++){var b=B[i];if(!b||b.k!=='rockb')continue;if(Math.abs(x-b.x)<hw+b.w*.5+14&&y>b.y-b.hh-26&&y-h<b.y+30)return true}return false}
- function __plc(d,sx,sy){var f=VPF[d[0]],k,q=null,ho=d[0].indexOf('house')===0||d[0]==='thapCung',GX=ho?260:140,GY=ho?300:110,TIER=[1,.75,.5,.3],ti;/* [GIÃN LÀNG] khoảng cách rộng trước, hết chỗ mới nới dần (để không mất củi/giàn phơi/giếng của nhiệm vụ làng) */
+ function __plc(d,sx,sy){return (d[0]==='fire1'&&__plc0(d,sx,sy,1))||__plc0(d,sx,sy,0)}/* [LỬA TRẠI TRÁNH CÂY] lượt 1 tránh cây dừa/cây; hết chỗ thì về cách đặt cũ */
+  function __plc0(d,sx,sy,tr){var f=VPF[d[0]],k,q=null,ho=d[0].indexOf('house')===0||d[0]==='thapCung',GX=ho?260:140,GY=ho?300:110,TIER=[1,.75,.5,.3],ti;/* [GIÃN LÀNG] khoảng cách rộng trước, hết chỗ mới nới dần (để không mất củi/giàn phơi/giếng của nhiệm vụ làng) */
   for(ti=0;ti<TIER.length&&!q;ti++){var gx=GX*TIER[ti],gy=GY*TIER[ti];
    for(k=0;k<170&&!q;k++){var r=k?18+k*6:0,a=k*2.4,x=p.x+sx*VSP+Math.cos(a)*r,y=p.y+sy*VSP+Math.sin(a)*r*.7,j,bad=false;
-    if(!land(x,y,f[0]*.7))continue;
+    if(!land(x,y,f[0]*.7))continue;if(tr&&V&&V.solid&&(V.solid(x,y,55)||V.solid(x,y+28,55)))continue;
     if((ho||ti<TIER.length-1)&&rk(x,y,d[0]))continue;
     for(j=0;j<fixed.length&&!bad;j++)if(clash(x,y,f,fixed[j],gx,gy))bad=true;
     for(j=0;j<out.length&&!bad;j++)if(clash(x,y,f,out[j],gx,gy))bad=true;
