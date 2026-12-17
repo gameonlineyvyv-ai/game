@@ -1,18 +1,5 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<script id="ghi-khung">/* [BẢN DÒ KHỰNG] chỉ hiện khi khung hình đứng >90ms; không dùng cho người chơi */
-(function(){var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
-function add(s,d){ev.push([T(),s,d||0]);if(ev.length>200)ev.shift()}
-function w(f,k,ms){if(typeof f!=='function')return f;return function(){var t=T();try{return f.apply(this,arguments)}finally{var d=T()-t;if(d>15)add(k+' '+ms+' '+String(f).replace(/\s+/g,' ').slice(0,50),Math.round(d))}}}
-['setInterval','setTimeout'].forEach(function(k){var o=window[k];window[k]=function(f,ms){var a=[].slice.call(arguments);a[0]=w(f,k,ms);return o.apply(window,a)}});
-var of=window.fetch;if(of)window.fetch=function(u){var p=of.apply(this,arguments),n=String(u&&u.url||u).split('?')[0].slice(-30);return p.then(function(r){add('mạng '+n);return r})};
-var si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){var t=T();si.call(this,k,v);var d=T()-t;if(d>15)add('lưu '+k,Math.round(d))};
-var raf=window.requestAnimationFrame;
-raf.call(window,function f(t){raf.call(window,f);if(last&&t-last>90&&!document.hidden){var a=last-150,m=ev.filter(function(e){return e[0]>=a&&e[0]<=t}).sort(function(x,y){return y[2]-x[2]}).slice(0,3);
- rows.unshift(Math.round(t/1000)+'s khựng '+Math.round(t-last)+'ms: '+(m.map(function(e){return e[1]+(e[2]?' ('+e[2]+'ms)':'')}).join(' | ')||'không rõ'));rows.length=Math.min(rows.length,6);
- if(!box&&document.body){box=document.createElement('pre');box.style.cssText='position:fixed;left:15%;top:18%;max-width:70%;margin:0;padding:6px;background:#000c;color:#ff0;font:10px monospace;white-space:pre-wrap;pointer-events:none;z-index:2147483647';document.body.appendChild(box)}if(box)box.textContent=rows.join('\n')}last=t});
-})();
-</script>
 <script id="auto-atlas">/* Thu ảnh về đúng cỡ hiển thị + gộp atlas, chỉ cho canvas chính #cv. Tắt: nút "Atlas" (localStorage.atlas='0') */
 (function(){
 var on=true;try{localStorage.removeItem('cpuCanvas');localStorage.removeItem('atlas')}catch(e){}
@@ -512,7 +499,7 @@ window.__diag={show:show,text:text};
    Game hỏi máy chủ file index.html mới nhất (không dùng bộ nhớ đệm): thấy BUILD khác → xoá bộ nhớ đệm cũ và tự tải lại.
    Lúc mới mở game: tự tải lại ngay. Đang chơi: hiện thanh "Có bản mới" để bấm cập nhật (không tự tải lại giữa trận). */
 (function(){try{
- var BUILD='2026-12-17-g';window.__BUILD=BUILD;
+ var BUILD='2026-12-17-h';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -5722,7 +5709,7 @@ function open(){ensure();root.classList.add('show');root.setAttribute('aria-hidd
 /* [LÀM NÉT THÚ CƯỠI / THÚ CƯNG / BOSS] unsharp mask giữ nguyên alpha, chạy 1 lần khi tải ảnh.
    window.PET_SHARP (thú cưng) · window.MOUNT_SHARP (thú cưỡi): 0 = tắt, 1.2 = mặc định, 2 = rất nét. Nếu trình duyệt chặn đọc ảnh (khác nguồn) thì tự giữ ảnh gốc, không lỗi. */
 window.PET_SHARP=1.3;window.MOUNT_SHARP=1.3;
-window.__sharpCv=function(src,amt){try{if(!src||!(amt>0))return src;var w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;if(!w||!h)return src;
+window.__sharpCv=function(src,amt){if(!window.__NETANH)return src;try{if(!src||!(amt>0))return src;var w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;if(!w||!h)return src;
  var cv=document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);var id=x.getImageData(0,0,w,h),d=id.data,s0=new Uint8ClampedArray(d),i,j,k,xx,yy,r,g,b,wt,a,ww,n;
  for(yy=1;yy<h-1;yy++){for(xx=1;xx<w-1;xx++){i=(yy*w+xx)*4;if(s0[i+3]<24)continue;r=g=b=wt=0;
   for(j=-1;j<=1;j++)for(k=-1;k<=1;k++){n=i+(j*w+k)*4;a=s0[n+3];if(!a)continue;ww=a*((j===0?2:1)*(k===0?2:1));r+=s0[n]*ww;g+=s0[n+1]*ww;b+=s0[n+2]*ww;wt+=ww}
@@ -33427,7 +33414,7 @@ if(typeof slime==='function'&&!window.__stSlime){window.__stSlime=1;var _slime=s
    crisp(ảnh, amt độ nét, sat độ rực, con tương phản, warm ấm vàng). Làm nét 2 tầng: chi tiết nhỏ (bán kính 1) + viền/khối (bán kính 2). amt: 1 = nét, 2 = rất nét, 3 = cực nét (dễ vỡ hạt).
    Chỉnh nhanh: CR_NPC / CR_PET / CR_OBJ / CR_GATE = [amt,sat,con,warm] ═════ */
 var CR_NPC=[.8,1.4,1.1,1.05,.55],CR_PET=[1.8,1.3,1.1,1.05],CR_OBJ=[.6,1.2,1.06,1.03,.6,2],CR_GATE=[.6,1.12,1.04,1.0,.5,2];/* [v86 LÀM MƯỢT] P[4]=khử hạt, P[5]=phóng to trước x lần (chỉ dùng cho ảnh vẽ có kích thước đích rõ ràng) */
-function crisp(im,P){try{var amt=P[0],sat=P[1],con=P[2],warm=P[3],w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h||w*h>2500000)return im;
+function crisp(im,P){if(!window.__NETANH)return im;try{var amt=P[0],sat=P[1],con=P[2],warm=P[3],w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h||w*h>2500000)return im;
  var U=(P[5]&&w*h*P[5]*P[5]<=2500000)?P[5]:1;w=Math.round(w*U);h=Math.round(h*U);var cv=document.createElement('canvas');cv.width=w;cv.height=h;var g=cv.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){(self.__E||Object)(e)}g.drawImage(im,0,0,w,h);var id=g.getImageData(0,0,w,h),d=id.data,p,r,gg,b,l,R,G,B;
  crispPx(d,w,h,P);g.putImageData(id,0,0);return cv}catch(e){return im}}
 function crispPx(d,w,h,P){var amt=P[0],sat=P[1],con=P[2],warm=P[3],p,r,gg,b,l,R,G,B;
@@ -33443,7 +33430,7 @@ function crispPx(d,w,h,P){var amt=P[0],sat=P[1],con=P[2],warm=P[3],p,r,gg,b,l,R,
  pass(1,amt);pass(2,amt*.5);}
 /* làm nét trong luồng nền để không khựng game; máy/trình duyệt không cho thì làm tại chỗ như cũ */
 var CRW=null,CRWn=0,CRWq={};
-function crispAsync(im,P,done){try{
+function crispAsync(im,P,done){if(!window.__NETANH)return done(im);try{
  if(CRW===false)return done(crisp(im,P));
  if(!CRW){CRW=new Worker(URL.createObjectURL(new Blob([crispPx.toString()+';onmessage=function(e){var m=e.data,d=new Uint8ClampedArray(m.b);crispPx(d,m.w,m.h,m.P);postMessage({n:m.n,b:m.b},[m.b])}'],{type:'text/javascript'})));
   CRW.onmessage=function(e){var j=CRWq[e.data.n];if(!j)return;delete CRWq[e.data.n];try{j.g.putImageData(new ImageData(new Uint8ClampedArray(e.data.b),j.w,j.h),0,0);j.done(j.cv)}catch(x){j.done(j.im)}};
