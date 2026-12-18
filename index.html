@@ -17,37 +17,6 @@ raf.call(window,function f(t){raf.call(window,f);if(last&&t-last>90&&!document.h
 function show(){if(box)box.textContent=rows.map(function(r){return r.s+(r.j||'')}).join('\n')}
 })();
 </script>
-<script id="lag-log">/* [GHI KHỰNG TỰ ĐỘNG] Không cần bấm F12 kịp lúc. Mỗi lần game khựng (>=80ms) sẽ tự ghi lại: khựng bao lâu, hàm nào chạy lâu nhất (Chrome: long-animation-frame), phần vẽ lại tốn bao nhiêu, số quái/người lúc đó. Xem: gõ __lagDump() trong Console hoặc bấm Ctrl+Shift+L (tự sao chép vào clipboard để dán cho mình). Tắt chữ báo góc trái: __lagShow=false */
-(function(){try{
- var LOG=window.__LAG=[],MAX=80,box=null,hide=0;window.__lagShow=true;
- function cnt(){var o={};try{o.quai=mons.length}catch(e){}try{o.bot=bots.length}catch(e){}try{o.nguoiOnline=window.__plLOD&&window.__plLOD.count?window.__plLOD.count():undefined}catch(e){}try{o.hen=window.__SCHED&&window.__SCHED.stat().timers}catch(e){}return o}
- function toast(r){if(!window.__lagShow||!document.body)return;
-  if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:6px;top:6px;z-index:2147483647;pointer-events:none;font:bold 12px sans-serif;color:#fff;background:rgba(200,30,30,.82);padding:4px 8px;border-radius:6px;max-width:70vw;white-space:pre-wrap';document.body.appendChild(box)}
-  box.textContent='⚠ khựng '+Math.round(r.ms)+'ms'+(r.top?' · '+r.top:'')+'  (Ctrl+Shift+L để lấy báo cáo)';box.style.display='block';clearTimeout(hide);hide=setTimeout(function(){box.style.display='none'},4500)}
- function add(r){r.luc=new Date().toLocaleTimeString();r.dem=cnt();LOG.push(r);if(LOG.length>MAX)LOG.shift();toast(r)}
- function short(s){s=String(s||'');return s.length>60?s.slice(0,60)+'…':s}
- var ok=false;
- try{if(window.PerformanceObserver&&PerformanceObserver.supportedEntryTypes&&PerformanceObserver.supportedEntryTypes.indexOf('long-animation-frame')>=0){
-  new PerformanceObserver(function(l){l.getEntries().forEach(function(e){
-   if(e.duration<80)return;
-   var sc=(e.scripts||[]).map(function(s){return{ham:short(s.sourceFunctionName||s.invoker),loai:s.invokerType,ms:Math.round(s.duration),vitri:s.sourceCharPosition,tuNam:s.windowAttribution}}).sort(function(a,b){return b.ms-a.ms}).slice(0,5);
-   var tot=0;(e.scripts||[]).forEach(function(s){tot+=s.duration});var ren=e.styleAndLayoutStart?e.startTime+e.duration-e.styleAndLayoutStart:0;
-   add({ms:e.duration,chan:Math.round(e.blockingDuration||0),tongScript:Math.round(tot),styleLayoutVe:Math.round(ren),scripts:sc,top:sc[0]?sc[0].ham+' '+sc[0].ms+'ms':'(không có script — có thể do vẽ lại/GC)'})})
-  }).observe({type:'long-animation-frame',buffered:true});ok=true}}catch(e){}
- if(!ok){/* trình duyệt không có LoAF: chỉ đo khoảng cách giữa các khung */
-  var last=0;(function f(n){if(last&&n-last>=120&&!document.hidden)add({ms:n-last,top:'(trình duyệt này không chỉ rõ hàm; hãy dùng Chrome)'});last=n;requestAnimationFrame(f)})(0)}
- window.__lagDump=function(){var s='LAG '+LOG.length+' lần khựng\n'+JSON.stringify(LOG.slice(-15),null,1);
-  try{s+='\nHẹn giờ chậm (>12ms): '+JSON.stringify(window.__SCHED&&window.__SCHED.slow().slice(0,8))}catch(e){}
-  try{console.log(s)}catch(e){}try{navigator.clipboard.writeText(s)}catch(e){}return s};
- addEventListener('keydown',function(e){if(e.ctrlKey&&e.shiftKey&&(e.key==='L'||e.key==='l')){e.preventDefault();window.__lagDump();if(box){box.textContent='Đã sao chép báo cáo khựng — dán cho mình';box.style.display='block';clearTimeout(hide);hide=setTimeout(function(){box.style.display='none'},3500)}}},true);
-
- /* [ĐIỆN THOẠI] chạm 4 lần liên tiếp vào góc trên-trái (80x80px) trong 2 giây -> hiện hộp báo cáo khựng để sao chép */
- (function(){var taps=[];addEventListener('touchstart',function(e){try{var t=e.touches&&e.touches[0];if(!t||t.clientX>80||t.clientY>80)return;var n=Date.now();taps.push(n);taps=taps.filter(function(x){return n-x<2000});if(taps.length<4)return;taps=[];
-  var s=window.__lagDump();var d=document.getElementById('lagBox')||document.createElement('div');d.id='lagBox';d.style.cssText='position:fixed;left:4%;top:8%;width:92%;height:80%;z-index:2147483647;background:#111;color:#fff;border:2px solid #fc0;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px';
-  d.innerHTML='<div style="font:bold 13px sans-serif">Báo cáo khựng - bấm vào ô, chọn tất cả, sao chép, rồi dán cho Claude <button id="lagX" style="float:right">Đóng</button></div><textarea readonly style="flex:1;font:11px monospace"></textarea>';
-  document.body.appendChild(d);d.querySelector('textarea').value=s;d.querySelector('#lagX').onclick=function(){d.remove()}}catch(er){}},true)})();
-}catch(e){}})();
-</script>
 <script id="auto-atlas">/* Thu ảnh về đúng cỡ hiển thị + gộp atlas, chỉ cho canvas chính #cv. Tắt: nút "Atlas" (localStorage.atlas='0') */
 (function(){
 var on=true;try{localStorage.removeItem('cpuCanvas');localStorage.removeItem('atlas')}catch(e){}
@@ -18139,7 +18108,7 @@ window.__VT_TOPDRAW=function(c,ph,kq,i){if(i!==2)return __dr2(c,ph,kq,i);var sr=
      GL.push({v:Math.floor(hs(j,sd,27)*3),x:tx,y:ty,k:(kind===0?(hs(j,sd,25)<.85?0:1):(hs(j,sd,25)<.8?1:0)),s:.72+hs(j,sd,26)*.5})}
     GL.sort(function(p,q){return p.y-q.y});out.groves.push({x:x,y:y,r:gr,L:GL,B:null});
     continue}
-   if(t>.40)continue;
+   continue;/* [XOÁ AO HỒ] các ô còn lại chỉ sinh ao + vách đá (vách đã xoá) nên bỏ hẳn, đỡ tốn ok() lúc tạo map */
    if(t<.22){/* vách đá dài + ao lớn */
     if(!ok(x,y,230))continue;
     var n=11+Math.floor(hs(cx,cy,6)*8),ang=(hs(cx,cy,7)<.5?.28:-.28),px=x,py=y,i,L=[];
@@ -35912,4 +35881,44 @@ window.__wbDrop=function(m,i){try{
   return r};
 }catch(err){try{console.error('hero-first',err)}catch(_){}}})();
 </script>
+<script id="dprof">/* [DO DRAWIMAGE THEO HAM] Hien goc tren-trai: so lenh drawImage/khung + top 6 ham goi nhieu nhat (lay mau 1/16). Tat: localStorage.dprof='0' hoac __dprof.off() */
+(function(){try{
+if(window.__dprof)return;
+var LS=null;try{LS=window.localStorage}catch(e){}
+if(LS&&LS.getItem('dprof')==='0')return;
+var P=CanvasRenderingContext2D.prototype,orig=P.drawImage,N=0,frames=0,tot=0,SAMP=16,agg={},SK=/drawImage|^w$|^Object\.|dprof/;
+function key(){
+  var l=Error.stackTraceLimit;Error.stackTraceLimit=14;
+  var st=String(new Error().stack).split('\n').slice(2);Error.stackTraceLimit=l;
+  var out=[];
+  for(var i=0;i<st.length&&out.length<2;i++){
+    var m=st[i].match(/at (?:(.*?) \()?.*?:(\d+):(\d+)\)?$/);if(!m)continue;
+    var nm=m[1]||'?';if(SK.test(nm))continue;
+    out.push(nm+' '+m[2]+':'+m[3]);
+  }
+  return out.join(' < ')||'?';
+}
+P.drawImage=function(){
+  N++;
+  if(N%SAMP===0){try{var k=key();agg[k]=(agg[k]||0)+1}catch(e){}}
+  return orig.apply(this,arguments);
+};
+var box=document.createElement('div');
+box.style.cssText='position:fixed;left:4px;top:60px;z-index:2147483647;max-width:96vw;background:rgba(0,0,0,.78);color:#7fff9f;font:10px/1.25 monospace;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre-wrap';
+box.textContent='dprof: dang do...';
+function mount(){(document.body||document.documentElement).appendChild(box)}
+if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
+(function tick(){frames++;requestAnimationFrame(tick)})();
+var last=0;
+setInterval(function(){
+  var dN=N-last;last=N;var fr=frames;frames=0;if(!fr)return;
+  var arr=[],t=0,k;for(k in agg){arr.push([k,agg[k]]);t+=agg[k]}
+  arr.sort(function(a,b){return b[1]-a[1]});
+  var s='drawImage/khung: '+Math.round(dN/fr)+'  ('+fr+' khung/2s)\n';
+  arr.slice(0,6).forEach(function(a){s+=Math.round(a[1]/t*100)+'% '+a[0]+'\n'});
+  box.textContent=s;agg={};
+},2000);
+window.__dprof={off:function(){try{LS.setItem('dprof','0')}catch(e){}box.remove();P.drawImage=orig}};
+}catch(e){try{console.error('dprof',e)}catch(_){}}})();
 
+</script>
