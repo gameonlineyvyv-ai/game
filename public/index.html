@@ -34929,7 +34929,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
 (function(){var c=document.getElementById('cv');if(!c)return;var t0=Date.now(),done=false;
  function show(){if(done)return;done=true;try{c.style.visibility=''}catch(e){(self.__E||Object)(e)}}
  var _s=window.__cvShow;window.__cvShow=function(){if(!done)return;try{_s&&_s()}catch(e){(self.__E||Object)(e)}};
- var iv=setInterval(function(){var ok=false;try{ok=!!(window.__ISO&&window.__ISO.on&&window.__ISO.on())&&typeof mons!=='undefined'&&mons.some(function(m){return m&&m.vnL})/* đã sinh quái map Việt Nam = đã vào map chính */}catch(e){(self.__E||Object)(e)}
+ var iv=setInterval(function(){var ok=false;try{ok=!!(window.__ISO&&window.__ISO.on&&window.__ISO.on())&&typeof mons!=='undefined'&&mons.some(function(m){return m&&m.vnL})/* đã sinh quái map Việt Nam = đã vào map chính */&&(!window.__bgBaked||!window.__bgBaked.ready||window.__bgBaked.ready())/* [SỬA NHÁY XANH] chờ nền dựng xong */}catch(e){(self.__E||Object)(e)}
   if(ok||Date.now()-t0>5000){clearInterval(iv);setTimeout(show,ok?350:0)}},80)})();
 </script>
 
@@ -34950,6 +34950,11 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
   if(!(window.__ISO&&window.__ISO.on&&window.__ISO.on()))return false;
   if(typeof mons==='undefined'||!mons.some(function(m){return m&&m.vnL}))return false;
   var h=doc.getElementById('hudp');if(!h||!h.offsetWidth)return false;
+  if(window.__bgBaked&&window.__bgBaked.ready&&!window.__bgBaked.ready())return false;/* [SỬA NHÁY XANH] chờ nền bản đồ dựng xong (hết mảnh cỏ xanh phẳng) mới gỡ màn chờ */
+  /* [SỬA NHÁY XANH 2] khung vẽ gần nhất không còn mảnh xanh nào + camera đã đứng yên (camera còn trượt thì vùng mới lộ ra vẫn xanh) */
+  var nw=performance.now(),cx=+window.CAM||0,cy=+window.CAMY||0,lc=window.__gateLC;window.__gateLC=[cx,cy];
+  if(lc&&(Math.abs(cx-lc[0])>1||Math.abs(cy-lc[1])>1))return false;
+  if(window.__bgGrnT&&nw-window.__bgGrnT<500&&window.__bgGrn>0)return false;
   return true}catch(e){return false}}
  function mount(){
   if(!snap)return;
@@ -34965,7 +34970,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
   if(!seen){if(Date.now()-t0>180000)end();return}
   if(!gate){mount();if(!gate){end();return}}
   ok=ready()?ok+1:0;
-  if((ok>=5&&Date.now()-tg>600)||Date.now()-tg>30000)end()/* [SỬA] tối đa giữ cổng 10s -> 30s (lag thì không lộ map xanh + HUD đơn giản) */
+  if((ok>=10&&Date.now()-tg>900)||Date.now()-tg>30000)end()/* [SỬA] tối đa giữ cổng 10s -> 30s (lag thì không lộ map xanh + HUD đơn giản) */
  }catch(e){}},100);
  var t0=Date.now();
 }catch(e){try{console.error('gate-mod',e)}catch(_){}}})();
