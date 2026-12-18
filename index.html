@@ -1370,7 +1370,7 @@ function showAuth(note){
     var cv=doc.getElementById('cv'),pl=window.__PL;
     {var _pi=(pl&&pl.total)?Math.min(1,pl.done/pl.total):(doc.readyState==='complete'?1:.5),_tg=Math.min(.97,.2*(doc.readyState==='complete'?1:0)+.45*_pi+.3*Math.min(1,calm/WAIT_CALM)+.05*Math.min(1,(now-t0)/WAIT_MIN));shownP+=(_tg-shownP)*.25;setP(shownP)}
     {var _rm=String(window.__REALMAP||window.MAPID);if(_rm!==lastMap){lastMap=_rm;mapT=now}}/* [SỬA] chờ map thật đứng yên ≥2,5s mới mở → không còn cảnh vào game rồi bị kéo về loading lần 2 */
-    var base=now-mapT>2500&&doc.readyState==='complete'&&!(window.__acctHold&&window.__acctHold())&&(!pl||pl.fin)&&(!cv||cv.style.visibility!=='hidden')&&!doc.getElementById('ldMapOv')&&!doc.getElementById('spGate')&&!doc.getElementById('acctCover');
+    var base=now-mapT>2500&&doc.readyState==='complete'&&!(window.__acctHold&&window.__acctHold())&&(!pl||pl.fin)&&(!cv||cv.style.visibility!=='hidden')&&(!window.__bgBaked||!window.__bgBaked.ready||window.__bgBaked.ready())/* [SỬA] chờ khối nền dưới màn hình tải xong → hết nháy xanh */&&!doc.getElementById('ldMapOv')&&!doc.getElementById('spGate')&&!doc.getElementById('acctCover');
     if((base&&calm>=WAIT_CALM&&now-t0>=WAIT_MIN)||now-t0>=WAIT_MAX){clearInterval(w);setP(1);finishEnter()}
    }catch(e){clearInterval(w);finishEnter()}},100)}
   /* chỉ nút "Vào game" mới vào game; chạm nền không làm gì và không lọt xuống game bên dưới */
@@ -18861,7 +18861,7 @@ lk()})();
    var pend=Math.max(0,(T.s-T.d)-p0),st=o.entry?T.s:T.s-s0,dn=o.entry?T.d:T.d-d0;
    var P=window.__PL,pi=(o.entry&&P&&P.total)?Math.min(1,P.done/P.total):(st>0?Math.min(1,dn/st):1),pf=o.entry?(doc.readyState==='complete'?1:.5):Math.min(1,(FR-f0)/5);
    var tgt=Math.min(pi,pf)*.97;shown+=(tgt-shown)*.3;if(shown<0)shown=0;
-   var ready=!o.entry&&(pend<=0||now-lastDt>6000)&&FR-f0>=5&&now-t0>=(o.min||800);
+   var ready=!o.entry&&(pend<=0||now-lastDt>6000)&&FR-f0>=5&&now-t0>=(o.min||800)&&(!window.__bgBaked||!window.__bgBaked.ready||window.__bgBaked.ready());/* [SỬA] đổi sang map chính: chờ nền sẵn */
    if(!o.entry&&now-t0>(o.cap||9000))ready=true;
    if(ready){fin=true;shown=1;h.bar.style.width='100%';put(100);host.style.opacity='0';setTimeout(function(){try{host.remove()}catch(e){}},450);return}
    var pc=Math.round(Math.min(.99,shown)*100);h.bar.style.width=pc+'%';put(pc)
@@ -20925,6 +20925,31 @@ setTimeout(function(){try{var R=window.__RT,o=R.drawE;if(o.__p3)return;R.drawE=f
   function chain(a){var p=new Path2D();p.moveTo(a[0][0],a[0][1]);if(a.length>2)smooth(p,a);else line(p,a.slice(1));return p}
   var RIVER=new Path2D();[RED,MEKT,MEKH].forEach(function(a){RIVER.addPath(chain(a))});
   var ROADP=chain(HWY);/* [DUONG DUY NHAT] chi con 1 con duong HWY noi lien 34 tinh theo thu tu ORDER (tinh 1 Ca Mau -> tinh 34 Cao Bang), khong re nhanh, khong bat cheo */var BRL=[],BRS=BRL.map(pts);BRS.forEach(function(a){ROADP.addPath(chain(a))});
+  /* [GIẢM KHỰNG – CHỈ VẼ ĐOẠN SÔNG/ĐƯỜNG/BỜ BIỂN NẰM GẦN MẢNH NỀN] Trước đây MỖI mảnh nền nhỏ (~90×46) đều vẽ lại TOÀN BỘ nét sông + quốc lộ + bờ biển của cả nước (đường dài hàng chục nghìn px) → ~3,7ms/mảnh trên PC, ~30ms trên điện thoại = đúng những cú khựng khi chạy.
+     Nay chia các đường đó thành đoạn nhỏ, xếp vào ô lưới 256px; mỗi mảnh chỉ vẽ các đoạn trong ô mà nó chạm tới (hình gần như y hệt – chỉ bỏ phần nằm ngoài mảnh; vạch đứt giữa đường giữ nguyên pha nhờ lineDashOffset). Tắt để so sánh: window.__NOCELL=true trước khi game chạy. */
+  var __CS=256,__CM=48,__qc=new Map(),__IDX=null;
+  function __mkIdx(list,keep){var cells=new Map(),pcs=new Map(),uid=0,cum=0;
+   var pc=null;function put(ax,ay,bx,by,fn){var x0=Math.floor((ax-__CM)/__CS),x1=Math.floor((bx+__CM)/__CS),y0=Math.floor((ay-__CM)/__CS),y1=Math.floor((by+__CM)/__CS);
+    for(var cy=y0;cy<=y1;cy++)for(var cx=x0;cx<=x1;cx++){var key=(cy+64)*4096+(cx+64),p=cells.get(key);if(!p){p=new Path2D();cells.set(key,p)}fn(p);if(keep&&pc){var l=pcs.get(key);if(!l){l=[];pcs.set(key,l)}l.push(pc)}}}
+   list.forEach(function(a){var n=a.length;if(n<2)return;cum=0;
+    if(n<=2){pc=keep?{p:new Path2D(),off:0,id:uid++}:null;if(pc){pc.p.moveTo(a[0][0],a[0][1]);pc.p.lineTo(a[1][0],a[1][1])}put(Math.min(a[0][0],a[1][0]),Math.min(a[0][1],a[1][1]),Math.max(a[0][0],a[1][0]),Math.max(a[0][1],a[1][1]),function(p){p.moveTo(a[0][0],a[0][1]);p.lineTo(a[1][0],a[1][1])});return}
+    var sx=a[0][0],sy=a[0][1];
+    for(var i=1;i<n-1;i++){var mx=(a[i][0]+a[i+1][0])/2,my=(a[i][1]+a[i+1][1])/2;
+     (function(sx,sy,qx,qy,ex,ey){pc=null;if(keep){pc={p:new Path2D(),off:cum,id:uid++};pc.p.moveTo(sx,sy);pc.p.quadraticCurveTo(qx,qy,ex,ey);var L=0,px=sx,py=sy;for(var u=1;u<=10;u++){var t=u/10,w=1-t,X=w*w*sx+2*w*t*qx+t*t*ex,Y=w*w*sy+2*w*t*qy+t*t*ey;L+=Math.hypot(X-px,Y-py);px=X;py=Y}cum+=L}put(Math.min(sx,qx,ex),Math.min(sy,qy,ey),Math.max(sx,qx,ex),Math.max(sy,qy,ey),function(p){p.moveTo(sx,sy);p.quadraticCurveTo(qx,qy,ex,ey)})})(sx,sy,a[i][0],a[i][1],mx,my);
+     sx=mx;sy=my}
+    var lx=a[n-1][0],ly=a[n-1][1];pc=null;if(keep){pc={p:new Path2D(),off:cum,id:uid++};pc.p.moveTo(sx,sy);pc.p.lineTo(lx,ly)}put(Math.min(sx,lx),Math.min(sy,ly),Math.max(sx,lx),Math.max(sy,ly),function(p){p.moveTo(sx,sy);p.lineTo(lx,ly)})});
+   return {c:cells,pc:pcs}}
+  function __comb(cells,cx0,cx1,cy0,cy1){var ps=[],cx,cy,p;for(cy=cy0;cy<=cy1;cy++)for(cx=cx0;cx<=cx1;cx++){p=cells.get((cy+64)*4096+(cx+64));if(p)ps.push(p)}
+   if(!ps.length)return null;if(ps.length===1)return ps[0];var o=new Path2D();for(var i=0;i<ps.length;i++)o.addPath(ps[i]);return o}
+  function __pieces(pcs,cx0,cx1,cy0,cy1){var out=[],seen={},cx,cy,l,i;for(cy=cy0;cy<=cy1;cy++)for(cx=cx0;cx<=cx1;cx++){l=pcs.get((cy+64)*4096+(cx+64));if(l)for(i=0;i<l.length;i++)if(!seen[l[i].id]){seen[l[i].id]=1;out.push(l[i])}}return out}
+  var __ALLP={rv:RIVER,rd:ROADP,sh:SHORE};
+  function __cellQ(x0,y0,W,H){if(window.__NOCELL||!(W*H<=3e6))return __ALLP;
+   if(!__IDX){try{__IDX={rv:__mkIdx([RED,MEKT,MEKH]).c,rdx:__mkIdx([HWY],true),sh:__mkIdx([[NBL].concat(CO)]).c};__IDX.rd=__IDX.rdx.c}catch(e){(self.__E||Object)(e);window.__NOCELL=true;return __ALLP}}
+   var cx0=Math.floor(x0/__CS),cx1=Math.floor((x0+W)/__CS),cy0=Math.floor(y0/__CS),cy1=Math.floor((y0+H)/__CS),key=cx0+','+cy0+','+cx1+','+cy1,q=__qc.get(key);
+   if(q)return q;q={rv:__comb(__IDX.rv,cx0,cx1,cy0,cy1),rd:__comb(__IDX.rd,cx0,cx1,cy0,cy1),rp:__pieces(__IDX.rdx.pc,cx0,cx1,cy0,cy1),sh:__comb(__IDX.sh,cx0,cx1,cy0,cy1)};
+   if(__qc.size>300)__qc.clear();__qc.set(key,q);return q}
+  setTimeout(function(){try{__cellQ(0,0,10,10)}catch(e){}},1500);/* dựng sẵn chỉ mục từ lúc tải game (không để lần vẽ nền đầu tiên phải dựng) */
+
   /* ───────── mặt nạ đi lại (1 ô = 8px) ───────── */
   var MS=12*MAPK/* ô mặt nạ to gấp đôi để bộ nhớ mặt nạ giữ nguyên */,MW=Math.ceil(VW/MS),MH=Math.ceil(VH/MS),MASK=new Uint8Array(MW*MH);
   /* v29: dựng mặt nạ theo TỪNG DẢI hàng (256 hàng/lần) thay vì 1 canvas khổng lồ MW×MH (~47MB ×2 trên bản đồ lớn → làm điện thoại đơ/hết bộ nhớ) */
@@ -21351,7 +21376,7 @@ function buildRock3D(o){
   function segHit(a,x0,y0,x1,y1){for(var i=0;i<a.length-1;i++){var p=a[i],q=a[i+1];if((p[0]<x0&&q[0]<x0)||(p[0]>x1&&q[0]>x1)||(p[1]<y0&&q[1]<y0)||(p[1]>y1&&q[1]>y1))continue;return true}return false}
   function bordNear(x0,y0,W,H){if(!BPL)BPL=[HT].concat(SB,NB);return segHit(BPL,x0-24,y0-24,x0+W+24,y0+H+24)}
   function roadNear(x0,y0,W,H){return segHit(HWY,x0-80,y0-80,x0+W+80,y0+H+80)}
-  ISO.bgTo=function(c,x0,y0,W,H,now,far){var r,k;
+  ISO.bgTo=function(c,x0,y0,W,H,now,far){var r,k,__q=far?__ALLP:__cellQ(x0,y0,W,H);
    c.fillStyle='#2778b0';c.fillRect(x0-2,y0-2,W+4,H+4);
    c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=2;c.beginPath();
    var a0=Math.floor(x0/150)-1,a1=Math.ceil((x0+W)/150)+1,b0=Math.floor(y0/70)-1,b1=Math.ceil((y0+H)/70)+1;
@@ -21381,14 +21406,14 @@ function buildRock3D(o){
      if(tn){c.fillStyle=tn;c.beginPath();c.moveTo(cx,cy-32);c.lineTo(cx+64,cy);c.lineTo(cx,cy+32);c.lineTo(cx-64,cy);c.closePath();c.fill()}}}
    }
    c.lineCap='round';c.lineJoin='round';
-   c.strokeStyle='#3f86c4';c.lineWidth=26;c.stroke(RIVER);c.strokeStyle='#7cbcec';c.lineWidth=16;c.stroke(RIVER);
-   c.strokeStyle='#8e7a52';c.lineWidth=40;c.stroke(ROADP);c.strokeStyle='#c4ae7e';c.lineWidth=33;c.stroke(ROADP);
-   if(roadNear(x0,y0,W,H)){c.setLineDash([18,16]);c.strokeStyle='rgba(255,246,214,.75)';c.lineWidth=3;c.stroke(ROADP);c.setLineDash([]);}
+   c.strokeStyle='#3f86c4';c.lineWidth=26;if(__q.rv)c.stroke(__q.rv);c.strokeStyle='#7cbcec';c.lineWidth=16;if(__q.rv)c.stroke(__q.rv);
+   c.strokeStyle='#8e7a52';c.lineWidth=40;if(__q.rd)c.stroke(__q.rd);c.strokeStyle='#c4ae7e';c.lineWidth=33;if(__q.rd)c.stroke(__q.rd);
+   if(roadNear(x0,y0,W,H)){c.setLineDash([18,16]);c.strokeStyle='rgba(255,246,214,.75)';c.lineWidth=3;if(__q.rp){for(var __i=0;__i<__q.rp.length;__i++){c.lineDashOffset=-__q.rp[__i].off;c.stroke(__q.rp[__i].p)}c.lineDashOffset=0}else if(__q.rd)c.stroke(__q.rd);c.setLineDash([]);}
    for(var i=0;i<CITIES.length;i++){var q=CITIES[i];if(q.x<x0-200||q.x>x0+W+200||q.y<y0-120||q.y>y0+H+120)continue;
     c.fillStyle='#cfc8b4';c.strokeStyle='#a39b82';c.lineWidth=3;c.beginPath();c.moveTo(q.x,q.y-70);c.lineTo(q.x+160,q.y+8);c.lineTo(q.x,q.y+86);c.lineTo(q.x-160,q.y+8);c.closePath();c.fill();c.stroke();
     c.fillStyle='#bdb6a1';c.beginPath();c.moveTo(q.x,q.y-48);c.lineTo(q.x+110,q.y+8);c.lineTo(q.x,q.y+64);c.lineTo(q.x-110,q.y+8);c.closePath();c.fill()}
    c.restore();
-   c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=8;c.stroke(SHORE);c.strokeStyle='rgba(222,200,140,.95)';c.lineWidth=3;c.stroke(SHORE);
+   c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=8;if(__q.sh)c.stroke(__q.sh);c.strokeStyle='rgba(222,200,140,.95)';c.lineWidth=3;if(__q.sh)c.stroke(__q.sh);
    c.save();c.font='bold 60px "Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,255,255,.2)';
    for(var j=0;j<LBL.length;j++){var lx=PX(LBL[j][1]),ly=PY(LBL[j][2]);if(lx>x0-400&&lx<x0+W+400&&ly>y0-100&&ly<y0+H+100)c.fillText(LBL[j][0],lx,ly)}c.restore();return DIRT.length>=3&&DIRT.every(function(q){return q.complete&&q.naturalWidth})};
   /* ═════ [v200 GỘP VÀO ẢNH NỀN – GIẢM LAG] ═════
@@ -24944,14 +24969,45 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
    Khối nào chưa tải xong / thiếu file / map khác → tự dùng cách dựng cũ (không hỏng). Tắt hẳn: window.__NOBAKED=1 trước đoạn này. */
 (function(){try{
 if(window.__NOBAKED)return;
-var B=4,SZ=448,MAXB=8,BL={},pend=0,nready=0;
+var B=4,SZ=448,MAXB=8,MAXP=3,BL={},pend=0,nready=0;/* [SỬA] tải cùng lúc 2 → 3 file (MAXP) */
 function onMain(){return String(window.__REALMAP||window.MAPID||'')==='main'&&typeof window.__bkSig==='function'&&window.__bkSig()===2}
 function evict(){while(nready>MAXB){var ok=null,ou=1e18;for(var k in BL){var e=BL[k];if(e.st===2&&e.u<ou){ou=e.u;ok=k}}if(!ok)return;if(performance.now()-ou<1500)return;try{BL[ok].bm.close()}catch(x){}delete BL[ok];nready--}}
-function load(bi,bj){var k=bi+'_'+bj,e=BL[k];if(e)return e;if(pend>=2)return null;
+function load(bi,bj){var k=bi+'_'+bj,e=BL[k];if(e)return e;if(pend>=MAXP)return null;
  e=BL[k]={bm:null,st:1,u:performance.now()};pend++;
  fetch('assets/bg/b_'+k+'.webp').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){pend--;e.bm=bm;e.st=2;e.u=performance.now();nready++;evict()},function(){pend--;e.st=3});
  return e}
+/* [TẢI TRƯỚC THEO HƯỚNG CHẠY] mỗi 200ms đo vận tốc camera, đoán điểm sẽ tới sau ~1,6s rồi tải trước khối chứa điểm đó (+ khối kế bên nếu sát mép). Chừa 1 chỗ tải trống cho khối đang cần thấy ngay. */
+var pcx=null,pcy=0,pvx=0,pvy=0;
+function ptick(){try{if(!onMain()){pcx=null;return}
+ var zz=(window.H||450)/450,TSb=zz<3?(window.BG_TILE||512):1536,BW=4*TSb;
+ var cx=(window.CAM||0)+(window.W||800)/2,cy=(window.CAMY||0)+(window.H||450)/2;
+ if(pcx!==null){var dx=cx-pcx,dy=cy-pcy;if(Math.abs(dx)<600&&Math.abs(dy)<600){pvx=pvx*.6+dx*.4;pvy=pvy*.6+dy*.4}else{pvx=pvy=0}}
+ pcx=cx;pcy=cy;
+ if(pend>=MAXP-1||nready>=MAXB-1)return;
+ var sp=Math.hypot(pvx,pvy),L=1.6*5;/* pv = px mỗi 200ms → 1,6s = 8 nhịp */
+ L=8;var fx=cx+pvx*L,fy=cy+pvy*L;
+ var list=[[fx,fy]];
+ if(sp>.5){var ux=pvx/sp,uy=pvy/sp;list.push([cx+ux*BW*.6,cy+uy*BW*.6])}
+ for(var q=0;q<list.length;q++){var bi=Math.floor(list[q][0]/BW),bj=Math.floor(list[q][1]/BW);if(bi<0||bj<0)continue;
+  var k=bi+'_'+bj;if(BL[k])continue;if(pend>=MAXP-1)return;load(bi,bj);BL[k]&&(BL[k].p=1)}
+}catch(x){}}
+setInterval(ptick,200);
+/* [GIỮ MÀN LOADING TỚI KHI NỀN SẴN] ready() = true khi các khối nền đang nằm dưới màn hình đã tải xong (hoặc thiếu file/lỗi/quá 4s coi như xong). Không phải map chính → true. Chờ tối đa 6s mỗi lượt để mạng chậm không bị kẹt màn loading. */
+var rdW0=0;
+function rdy(){try{if(!onMain()){rdW0=0;return true}
+ var zz=(window.H||450)/450,TSb=zz<3?(window.BG_TILE||512):1536,BW=4*TSb;
+ var x0=window.CAM||0,y0=window.CAMY||0,x1=x0+(window.W||800),y1=y0+(window.H||450);
+ var bi0=Math.max(0,Math.floor(x0/BW)),bi1=Math.max(0,Math.floor(x1/BW)),bj0=Math.max(0,Math.floor(y0/BW)),bj1=Math.max(0,Math.floor(y1/BW));
+ var ok=true,now=performance.now();
+ for(var bj=bj0;bj<=bj1;bj++)for(var bi=bi0;bi<=bi1;bi++){
+  var e=load(bi,bj);if(!e){ok=false;continue}
+  if(e.st===1&&now-e.u<4000)ok=false}
+ if(ok){rdW0=0;return true}
+ if(!rdW0)rdW0=now;
+ if(now-rdW0>6000){rdW0=0;return true}
+ return false}catch(x){return true}}
 window.__bgBaked={
+ ready:rdy,
  state:function(i,j){if(i<0||j<0||!onMain())return 0;var e=load(i>>2,j>>2);if(!e)return 1;return e.st===2?2:(e.st===3||performance.now()-e.u>4000)?0:1},/* 0=không có, 1=đang tải, 2=sẵn */
  draw:function(c,i,j,x,y,w){if(i<0||j<0||!onMain())return false;var e=load(i>>2,j>>2);if(!e||e.st!==2)return false;e.u=performance.now();c.drawImage(e.bm,(i&3)*SZ,(j&3)*SZ,SZ,SZ,x,y,w,w);return true},
  has:function(i,j){if(i<0||j<0||!onMain())return false;var k=(i>>2)+'_'+(j>>2),e=BL[k];if(!e){if(nready<MAXB)load(i>>2,j>>2);return true}return e.st!==3}};
@@ -24972,7 +25028,7 @@ window.__bgBaked={
  /* [CACHE NỀN 2D] thay cho WebGL: nền bản đồ Việt Nam (đường viền nét đứt, sông, đường, ô đất...) trước kia vẽ lại từ đầu MỖI KHUNG HÌNH → rất nặng.
     Giờ vẽ sẵn thành các mảnh ảnh 512×512 (đúng độ nét máy), mỗi khung chỉ dán vài mảnh lên. Mảnh nào chưa có thì dựng dần (tối đa ~10ms/khung). */
  try{var ISO0=window.__ISO;if(ISO0&&typeof ISO0.bg==='function'&&typeof ISO0.bgTo==='function'){
-  var TS=512,PD=2,SC=0,ZK=0,TC=new Map(),LIM=40,POOL=[],lx=null,ly=0,vx=0,vy=0,SG=-1;window.__bgTCClear=function(){try{TC.clear();POOL.length=0}catch(e){}};
+  var TS=512,PD=2,SC=0,ZK=0,TC=new Map(),LIM=40,POOL=[],lx=null,ly=0,vx=0,vy=0,SG=-1;window.__bgTCClear=function(){try{TC.clear();POOL.length=0;PRT=null}catch(e){}};
   /* [v10 SỬA GIẬT NỀN] 1) dựng sẵn mảnh nền Ở PHÍA TRƯỚC hướng đi (tối đa 1 mảnh/khung, chỉ khi khung còn rảnh) → lúc nhân vật tới là có sẵn, không dựng giữa chừng
      2) dùng lại canvas của mảnh đã đi xa thay vì tạo canvas mới (đỡ cấp phát/giải phóng bộ nhớ GPU liên tục) */
   function rec(t){if(t&&!t.bad&&t.cv&&POOL.length<24)POOL.push(t.cv)}
@@ -24983,27 +25039,51 @@ window.__bgBaked={
    if(!fresh){g.setTransform(1,0,0,1,0,0);g.lineCap='butt';g.lineJoin='miter';g.miterLimit=10;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
    g.setTransform(k,0,0,k,-bx*k,-by*k);try{ok=!!ISO0.bgTo(g,bx,by,w,w,0)}catch(e){bad=true}
    return {cv:cvs,ok:ok,t:now,n:rn,bad:bad}}
+  /* [DỰNG LÁT] tb = tạo mảnh rỗng (tô màu cỏ) · tstep = dựng thêm các lát ngang cho tới hạn giờ dl. Ranh giới lát nằm đúng điểm ảnh nguyên + cắt (clip) đúng lát nên không để lại đường nối. */
+  var PRT=null,PRK='',BUD=4.5,NBAND=12;
+  function tb(i,j,sz,w,k,now,rn){
+   if(window.__BG_SLICE===0){var o=bld(i,j,sz,w,k,now,rn);o.done=o.nb=1;return o}
+   var cvs=null;while(POOL.length){var pc=POOL.pop();if(pc.width===sz){cvs=pc;break}}
+   var fresh=!cvs;if(fresh){cvs=document.createElement('canvas');cvs.width=cvs.height=sz}
+   var g=cvs.getContext('2d',{alpha:false});
+   if(!fresh){g.setTransform(1,0,0,1,0,0);g.lineCap='butt';g.lineJoin='miter';g.miterLimit=10;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+   g.setTransform(1,0,0,1,0,0);g.fillStyle='#4f8f46';g.fillRect(0,0,sz,sz);
+   var bp=Math.ceil(sz/NBAND);
+   return {cv:cvs,g:g,ok:false,t:now,n:rn,bad:false,okA:true,done:0,nb:Math.ceil(sz/bp),bp:bp,sz:sz,k:k,w:w,bx:i*TS-PD,by:j*TS-PD}}
+  function tstep(t,dl){var g=t.g;
+   while(t.done<t.nb){if(performance.now()>=dl)break;var y1=t.done*t.bp,hp=Math.min(t.bp,t.sz-y1);
+    try{g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(0,y1,t.sz,hp);g.clip();g.setTransform(t.k,0,0,t.k,-t.bx*t.k,-t.by*t.k);
+     if(!ISO0.bgTo(g,t.bx,t.by+y1/t.k,t.w,hp/t.k+.5,0))t.okA=false;g.restore()}
+    catch(e){t.bad=true;t.okA=false;t.done=t.nb;break}
+    t.done++;
+    if(t.done>=t.nb)t.ok=t.okA&&!t.bad}}
   ISO0.bg=function(){
    var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
-   var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0;
+   var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;
+   {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */
    var RG=window.BG_RING!=null?+window.BG_RING:(window.__IOSLITE?3:2),need=(i1-i0+1+2*RG)*(j1-j0+1+2*RG);LIM=Math.max(40,need+8);
    if(lx!==null){var ddx=x0-lx,ddy=y0-ly;if(Math.abs(ddx)<400&&Math.abs(ddy)<400){vx=vx*.9+ddx*.1;vy=vy*.9+ddy*.1}else{vx=vy=0}}lx=x0;ly=y0;
    for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
     key=i+','+j;t=TC.get(key);
-    var rn=0;if(t&&!t.ok&&(t.n||0)<2&&now-t.t>2500&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;rec(t);t=null}/* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
+    var rn=0;if(t&&t.done>=t.nb&&!t.ok&&(t.n||0)<2&&now-t.t>2500&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;rec(t);t=null}/* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
     if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
     if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
     if(!t){
-     if(performance.now()-t0<10&&built<(window.__BG_PERFRAME||1)/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Trước: built<2 (dựng tới 2 mảnh nền/khung → khựng khi chạy). Nay mặc định 1 mảnh/khung. Muốn về như cũ: window.__BG_PERFRAME=2 */){
-      t=bld(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
+     /* [DỰNG MẢNH NỀN TỪNG LÁT – HẾT KHỰNG] Trước: 1 mảnh 512×512 (~108 ảnh đất + cỏ + sỏi...) dựng TRỌN trong 1 khung = 30-50ms trên điện thoại → khựng mỗi lần đi tới mảnh mới / zoom / đổi map.
+        Nay: tạo mảnh (tô sẵn màu cỏ) rồi dựng dần từng lát ngang, mỗi khung tối đa ~BUD ms; lát nào chưa dựng thì tạm là màu cỏ phẳng. Hình cuối cùng y hệt. Về cách cũ: window.__BG_SLICE=0 */
+     if(built<2&&performance.now()-t0<12){
+      t=tb(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
      else{c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}}
+    if(t.done<t.nb){tstep(t,t0+bud);if(t.done<t.nb)incV=true}
     TC.delete(key);TC.set(key,t);
     c.drawImage(t.cv,i*TS-PD,j*TS-PD,w,w)}
-   /* dựng trước 1 mảnh ở phía trước hướng đi (chỉ khi khung này chưa phải dựng gì và còn rảnh) */
-   if(built===0&&performance.now()-t0<8){
+   /* dựng trước 1 mảnh ở phía trước hướng đi (từng lát, chỉ khi các mảnh đang thấy đã xong và khung còn rảnh) */
+   if(PRT&&(PRT.done>=PRT.nb||TC.get(PRK)!==PRT))PRT=null;
+   if(!PRT&&!incV&&built===0&&performance.now()-t0<bud-1){
     var pxx=x0+W/2+vx*45,pyy=y0+H/2+vy*45,best=null,bd=1e18,dxx,dyy,dd,kk;
     for(j=j0-RG;j<=j1+RG;j++)for(i=i0-RG;i<=i1+RG;i++){kk=i+','+j;if(TC.has(kk)||(window.__bgBaked&&window.__bgBaked.has(i,j)))continue;/* [NHẮC CLAUDE: chỉ thêm vế sau – bỏ qua mảnh đã có bản dựng sẵn] */dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
-    if(best){t=bld(best[0],best[1],sz,w,k,now,0);TC.set(best[2],t);window.__tbp=(window.__tbp|0)+1}}
+    if(best){PRT=tb(best[0],best[1],sz,w,k,now,0);PRK=best[2];TC.set(PRK,PRT);window.__tbp=(window.__tbp|0)+1}}
+   if(PRT&&!incV&&performance.now()-t0<bud)tstep(PRT,t0+bud);
    while(TC.size>LIM){var ek=TC.keys().next().value;rec(TC.get(ek));TC.delete(ek)}}}}catch(e){try{console.error('bg-cache',e)}catch(_){(self.__E||Object)(_)}}
  /* [ĐÃ BẬT LẠI WEBGL] đã bỏ dòng 'return' vô hiệu hoá module này. Muốn tắt hẳn: thêm lại 'return;' ở đây, hoặc bỏ tick WebGL trong bảng 🧊 */
  var R=window.__RT,ISO=window.__ISO,cv=document.getElementById('cv'),wrap=document.getElementById('wrap');
