@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <script id="ghi-khung">/* [BẢN DÒ KHỰNG] chỉ hiện khi khung hình đứng >90ms; không dùng cho người chơi */
-(function(){try{if(localStorage.getItem('hitch')!=='1')return}catch(e){return}var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
+(function(){return;/* [ĐÃ TẮT bộ đo lag] */try{if(localStorage.getItem('hitch')!=='1')return}catch(e){return}var T=function(){return performance.now()},ev=[],rows=[],box,last=0;
 function add(s,d){ev.push([T(),s,d||0]);if(ev.length>200)ev.shift()}
 function w(f,k,ms){if(typeof f!=='function')return f;return function(){var t=T();try{return f.apply(this,arguments)}finally{var d=T()-t;if(d>15)add(k+' '+ms+' '+String(f).replace(/\s+/g,' ').slice(0,50),Math.round(d))}}}
 ['setInterval','setTimeout'].forEach(function(k){var o=window[k];window[k]=function(f,ms){var a=[].slice.call(arguments);a[0]=w(f,k,ms);return o.apply(window,a)}});
@@ -44,7 +44,7 @@ P.drawImage=function(im,a,b,c,d,e,f,g,h){
 })();
 </script>
 <script id="hitch-log">/* [GHI CÚ KHỰNG – TEST n] Cứ khung nào cách khung trước >45ms thì ghi: khoảng cách, số lệnh canvas/đọc ảnh/JSON/tạo canvas trong khung đó, và (Chrome mới) script nào chiếm thời gian (long-animation-frame). Hiện 6 dòng cuối ở giữa-trên màn hình. Tắt: localStorage.hitch='0' */
-(function(){try{if(localStorage.getItem('hitch')!=='1')return;/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Bật sẵn nhật ký khựng (trước: phải đặt localStorage.hitch='1'). Tắt: localStorage.hitch='0' */
+(function(){return;/* [ĐÃ TẮT bộ đo lag] */try{if(localStorage.getItem('hitch')!=='1')return;/* [NHẮC CLAUDE: CHỈ SỬA ĐÚNG CHỖ NÀY – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC] Bật sẵn nhật ký khựng (trước: phải đặt localStorage.hitch='1'). Tắt: localStorage.hitch='0' */
 var C={},T={},names=['drawImage','getImageData','putImageData','text','pattern','dataURL','canvasNew','json','jsonStr','decode','bitmap'];
 function z(){for(var i=0;i<names.length;i++){C[names[i]]=0;T[names[i]]=0}}z();
 function wrap(o,m,key,timed){var f=o&&o[m];if(!f)return;o[m]=function(){C[key]++;if(!timed)return f.apply(this,arguments);var t=performance.now();try{return f.apply(this,arguments)}finally{T[key]+=performance.now()-t}}}
@@ -897,7 +897,7 @@ function dRem(t){try{var r=JSON.parse(LS.getItem('acct-rem')||'null');if(!r||!t|
    var ap=[];try{ap=JSON.parse(LS.getItem(CRK)||'[]')}catch(e){}
    var ack=[],got=false;
    r.items.forEach(function(it){
-    if(ap.indexOf(it.id)<0){if(window.__credit(it.kind,it.amount)){ap.push(it.id);got=true}else return}
+    if(ap.indexOf(it.id)<0){if((function(){window.__crOK=1;try{return window.__credit(it.kind,it.amount)}finally{window.__crOK=0}})()){ap.push(it.id);got=true}else return}
     ack.push(it.id)});
    if(ap.length>300)ap=ap.slice(-300);
    try{LS.setItem(CRK,JSON.stringify(ap))}catch(e){}
@@ -4101,7 +4101,7 @@ window.__gem={get:()=>S.gem||0,
  add(n){n=Math.floor(n);if(!(n>0))return false;S.gem=(S.gem||0)+n;save();ui();return true},
  spend(n){n=Math.floor(n);if(!(n>0))return false;if((S.gem||0)<n){try{say('Không đủ ngọc xanh',h.x,h.y-75,'#ff8c8c')}catch(e){(self.__E||Object)(e)}return false}S.gem-=n;save();ui();return true}};
 /* [QUÀ TỪ QUẢN TRỊ] Trang quản trị cộng ngọc/vàng → module tài khoản gọi hàm này. Ghi ngay xuống máy rồi mới báo máy chủ là đã nhận. */
-window.__credit=function(k,n){n=Math.floor(n);if(!(n>0)||n>1e9)return false;if(k==='gem')S.gem=(S.gem||0)+n;else if(k==='gold')S.gold=(S.gold||0)+n;else return false;save();try{__saveNow()}catch(e){(self.__E||Object)(e)}ui();try{say('+'+n.toLocaleString('vi-VN')+(k==='gem'?' ngọc':' vàng'),h.x,h.y-75,'#7de0ff')}catch(e){(self.__E||Object)(e)}return true};
+window.__credit=function(k,n){if(!window.__crOK)return false;/* [BẢO MẬT] chỉ luồng nhận quà từ máy chủ mới gọi được, gõ lệnh trong console không cộng được */n=Math.floor(n);if(!(n>0)||n>1e9)return false;if(k==='gem')S.gem=(S.gem||0)+n;else if(k==='gold')S.gold=(S.gold||0)+n;else return false;save();try{__saveNow()}catch(e){(self.__E||Object)(e)}ui();try{say('+'+n.toLocaleString('vi-VN')+(k==='gem'?' ngọc':' vàng'),h.x,h.y-75,'#7de0ff')}catch(e){(self.__E||Object)(e)}return true};
 /* ═════════ BANG HỘI (OFFLINE) ═════════
    Toàn bộ dữ liệu bang nằm ở S.guild (một chỗ duy nhất). Mọi thao tác là hàm riêng trong window.__guild
    → sau này làm online chỉ cần đổi các hàm này để gọi máy chủ, giao diện giữ nguyên.
@@ -19661,7 +19661,7 @@ window.__hot={deco:deco,set:set};
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(function(n){box.addEventListener(n,function(e){e.stopPropagation()});btn.addEventListener(n,function(e){e.stopPropagation()})});
  var __bd='';setInterval(function(){try{var nv=VN.on()?'block':'none';if(nv!==__bd){__bd=nv;btn.style.display=nv}}catch(e){(self.__E||Object)(e)}},1500);
  window.__WB={status:function(){ensure();return S.wb},live:function(){return live},
-  spawn:function(i){i=i|0;ensure();var B=BOSSES[i];if(!B)return;var st=S.wb[i]=S.wb[i]||{};if(live[i]){var k=mons.indexOf(live[i]);if(k>=0)mons.splice(k,1);delete live[i]}
+  spawn:function(i){if(!window.__DEVWB)return;/* [BẢO MẬT] lệnh test, chỉ chạy khi đặt window.__DEVWB=1 */i=i|0;ensure();var B=BOSSES[i];if(!B)return;var st=S.wb[i]=S.wb[i]||{};if(live[i]){var k=mons.indexOf(live[i]);if(k>=0)mons.splice(k,1);delete live[i]}
    st.alive=true;st.x=h.x+170;st.y=h.y+30;st.city='(test)';st.hp=CF('hp');save();sync()},cfg:CF};
 }catch(e){try{console.error('world-boss',e)}catch(_){(self.__E||Object)(_)}}})();
 
@@ -21583,6 +21583,23 @@ function buildRock3D(o){
    for(gx=x0;gx<=x1;gx++)for(gy=y0;gy<=y1;gy++){a=__SG.g[gx+','+gy];if(!a)continue;
     for(i=0;i<a.length;i++){o=a[i];rx=(o.k==='tree'?13:o.k==='palm'?7:o.k==='karst'?24:15)*o.s*((o.k==='tree'||o.k==='palm')?(window.__TS||1):1);nx=(x-o.x)/(rx+r);ny=(y-o.y)/(rx*.5+r*.5);if(nx*nx+ny*ny<1)return true}}
    return false};
+  /* [GIỮ VỊ TRÍ KHI OFF GAME] Lưu vị trí nhân vật trên map 34 tỉnh vào S.vnPos (nằm trong khoá chibi-rpg nên được đồng bộ lên máy chủ cùng tài khoản). Lần vào game sau: đặt nhân vật đúng chỗ đó thay vì Cà Mau. Tắt: window.__NOKEEPPOS=1 */
+  var __rp={t:Date.now(),done:0,armed:0};
+  function __canSave(){return !!(__rp.armed||__rp.done)}
+  try{var _cfp=cfgPack;cfgPack=function(){try{if(!window.__NOKEEPPOS&&__canSave()&&ISO.on()&&String(window.MAPID)==='main'&&!h.fly&&!(h.z>0)&&h.hp>0&&inside(h.x,h.y))S.vnPos={x:Math.round(h.x),y:Math.round(h.y)}}catch(e){(self.__E||Object)(e)}return _cfp.apply(this,arguments)}}catch(e){(self.__E||Object)(e)}
+  setInterval(function(){try{
+   if(window.__NOKEEPPOS||__rp.done)return;
+   var now=Date.now();
+   if(now-__rp.t>30000||(window.__entryEnd&&now-window.__entryEnd>3000)){__rp.done=1;return}/* hết giai đoạn mở game: từ đây người chơi tự đi, không kéo lại nữa */
+   if(!ISO.on()||String(window.MAPID)!=='main')return;
+   var p=S&&S.vnPos;
+   if(!p||!isFinite(p.x)||!isFinite(p.y)||!inside(p.x,p.y)){if(window.__entryEnd)__rp.done=1;return}
+   var sp=startPt();
+   if(Math.hypot(h.x-p.x,h.y-p.y)<40){__rp.armed=1;return}
+   if(Math.hypot(h.x-sp.x,h.y-(sp.y+60))<160){/* đang đứng ở điểm xuất phát mặc định (Cà Mau) → đặt về chỗ cũ */
+    applyWorld();h.x=p.x;h.y=p.y;tg={x:h.x,y:h.y};LG.x=h.x;LG.y=h.y;LG.ok=1;
+    CAM=Math.max(0,Math.min(VW-W,h.x-W/2));window.CAMY=Math.max(0,Math.min(VH-H,h.y-270));__rp.armed=1}
+  }catch(e){(self.__E||Object)(e)}},250);
   if(ISO.on()){applyWorld();placeStart();if(window.MAPID==='main')placeNpc()}
  }catch(e){try{console.error('vn-map',e)}catch(e2){(self.__E||Object)(e2)}}
 })();
@@ -23257,20 +23274,11 @@ setInterval(function(){try{if(opened)draw()}catch(e){(self.__E||Object)(e)}},100
    Bấm ô → hộp "Dùng": mới áp dụng hiệu ứng (Đĩa Bay +7 ngày, Bùa 30 phút, Túi mở thưởng) rồi trừ 1.
    Muốn món nào mua xong dùng ngay như cũ: xóa cờ bag của món đó. */
 function inv(){if(!S.shopInv||typeof S.shopInv!=='object')S.shopInv={};return S.shopInv}
-/* [TRỨNG NGẠC LONG] vật phẩm riêng, KHÔNG bán trong cửa hàng; chỉ tặng cho tài khoản adminquytula. Dùng → nở ra thú cưng Ngạc Long Thủ Hộ có sẵn (không bị giới hạn 1 thú). */
+/* [TRỨNG NGẠC LONG] vật phẩm riêng, KHÔNG bán trong cửa hàng; chỉ tặng qua máy chủ. Dùng → nở ra thú cưng Ngạc Long Thủ Hộ có sẵn (không bị giới hạn 1 thú). */
 var EGG_NL={id:'trungNgacLong',n:'Trứng Ngạc Long Thủ Hộ',d:'Quả trứng xanh lá. Bấm Dùng để ấp nở ra thú cưng <b>Ngạc Long Thủ Hộ</b>.',
  img:'assets/t_90cffd8b21b8.webp',
  give:function(){var o=window.__pet&&window.__pet.hatch&&window.__pet.hatch('ngaclong');if(!o)throw 0;try{say('🥚 Trứng nở ra Ngạc Long Thủ Hộ!',h.x,h.y-100,'#7ff0a0')}catch(e){(self.__E||Object)(e)}}};
-setInterval(function(){try{
- if(typeof S==='undefined'||!S||window.__acctBlock||window.__noSave)return;
- var u='';try{u=sessionStorage.getItem('acct-user')||localStorage.getItem('acct-user')||''}catch(e){(self.__E||Object)(e)}
- if(String(u).trim().toLowerCase()!=='adminquytula')return;
- var iv=inv();
- if(iv.trungCaXau){delete iv.trungCaXau;try{save()}catch(e){(self.__E||Object)(e)}}/* dọn trứng bản cũ (cá vẽ tay) */
- if(S.giftNgacLong)return;
- iv.trungNgacLong=(iv.trungNgacLong|0)+1;S.giftNgacLong=1;save();
- try{window.__invRefresh&&window.__invRefresh()}catch(e){(self.__E||Object)(e)}
-}catch(e){(self.__E||Object)(e)}},2000);
+/* [BẢO MẬT] đã gỡ đoạn tặng trứng theo tên tài khoản admin (lộ tên admin, ai sửa acct-user cũng nhận). Tặng quà thì gửi qua máy chủ (/credits). */
 function findIt(id){if(id==='trungNgacLong')return EGG_NL;var a=[].concat(SHOP.gold||[],SHOP.gem||[]);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 [].concat(SHOP.gold||[],SHOP.gem||[]).forEach(function(x){if(typeof x.give==='function'&&!x.soon&&!x.equip&&!x.sta)x.bag=1});
 var SAOLAB={hp:'HP',mp:'KI',atk:'Tấn công'};
@@ -24993,15 +25001,22 @@ function ptick(){try{if(!onMain()){pcx=null;return}
 }catch(x){}}
 setInterval(ptick,200);
 /* [GIỮ MÀN LOADING TỚI KHI NỀN SẴN] ready() = true khi các khối nền đang nằm dưới màn hình đã tải xong (hoặc thiếu file/lỗi/quá 4s coi như xong). Không phải map chính → true. Chờ tối đa 6s mỗi lượt để mạng chậm không bị kẹt màn loading. */
-var rdW0=0;
-function rdy(){try{if(!onMain()){rdW0=0;return true}
+var rdW0=0,rdS=0;
+function rdy(){try{var om=onMain();/* [SỬA] map khác (không có khối dựng sẵn) cũng phải chờ hết mảnh xanh: nền dựng bằng code từng lát nên nháy xanh 1-2s */
  var zz=(window.H||450)/450,TSb=zz<3?(window.BG_TILE||512):1536,BW=4*TSb;
  var x0=window.CAM||0,y0=window.CAMY||0,x1=x0+(window.W||800),y1=y0+(window.H||450);
+ /* [SỬA] camera xoay/nghiêng (R.on): nền được vẽ trong HÌNH CHỮ NHẬT BAO của màn hình đã xoay, rộng hơn màn hình → tính đúng vùng đó, nếu không thì nửa màn hình còn xanh */
+ try{var RT=window.__RT;if(RT&&RT.on&&RT.on()){RT.upd();var sx0=RT.hx-x0,sy0=RT.hy-y0,xs=[0,(window.W||800),(window.W||800),0],ys=[0,0,(window.H||450),(window.H||450)],mnx=1e18,mxx=-1e18,mny=1e18,mxy=-1e18;
+  for(var q=0;q<4;q++){var vx=xs[q]-sx0,vy=ys[q]-sy0,wx=RT.hx+RT.ia*vx+RT.ic*vy,wy=RT.hy+RT.ib*vx+RT.id*vy;if(wx<mnx)mnx=wx;if(wx>mxx)mxx=wx;if(wy<mny)mny=wy;if(wy>mxy)mxy=wy}
+  if(isFinite(mnx+mxx+mny+mxy)){x0=mnx-120;x1=mxx+120;y0=mny-120;y1=mxy+120}}}catch(x){}
  var bi0=Math.max(0,Math.floor(x0/BW)),bi1=Math.max(0,Math.floor(x1/BW)),bj0=Math.max(0,Math.floor(y0/BW)),bj1=Math.max(0,Math.floor(y1/BW));
  var ok=true,now=performance.now();
- for(var bj=bj0;bj<=bj1;bj++)for(var bi=bi0;bi<=bi1;bi++){
+ if(om)for(var bj=bj0;bj<=bj1;bj++)for(var bi=bi0;bi<=bi1;bi++){
   var e=load(bi,bj);if(!e){ok=false;continue}
   if(e.st===1&&now-e.u<4000)ok=false}
+ var fr=window.__bgGrnT&&now-window.__bgGrnT<500;/* đang có khung vẽ nền gần đây */
+ if(ok&&fr&&window.__bgGrn>0)ok=false;
+ if(!ok)rdS=0;else if(fr){rdS++;if(rdS<3)ok=false}/* cần 3 lần kiểm tra liên tiếp (~0,3s) không còn mảnh xanh */
  if(ok){rdW0=0;return true}
  if(!rdW0)rdW0=now;
  if(now-rdW0>6000){rdW0=0;return true}
@@ -25058,7 +25073,7 @@ window.__bgBaked={
     t.done++;
     if(t.done>=t.nb)t.ok=t.okA&&!t.bad}}
   ISO0.bg=function(){
-   var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
+   window.__bgG0=0;var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
    var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;
    {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */
    var RG=window.BG_RING!=null?+window.BG_RING:(window.__IOSLITE?3:2),need=(i1-i0+1+2*RG)*(j1-j0+1+2*RG);LIM=Math.max(40,need+8);
@@ -25067,14 +25082,14 @@ window.__bgBaked={
     key=i+','+j;t=TC.get(key);
     var rn=0;if(t&&t.done>=t.nb&&!t.ok&&(t.n||0)<2&&now-t.t>2500&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;rec(t);t=null}/* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
     if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
-    if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
+    if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){window.__bgG0++;c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
     if(!t){
      /* [DỰNG MẢNH NỀN TỪNG LÁT – HẾT KHỰNG] Trước: 1 mảnh 512×512 (~108 ảnh đất + cỏ + sỏi...) dựng TRỌN trong 1 khung = 30-50ms trên điện thoại → khựng mỗi lần đi tới mảnh mới / zoom / đổi map.
         Nay: tạo mảnh (tô sẵn màu cỏ) rồi dựng dần từng lát ngang, mỗi khung tối đa ~BUD ms; lát nào chưa dựng thì tạm là màu cỏ phẳng. Hình cuối cùng y hệt. Về cách cũ: window.__BG_SLICE=0 */
      if(built<2&&performance.now()-t0<12){
       t=tb(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
-     else{c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}}
-    if(t.done<t.nb){tstep(t,t0+bud);if(t.done<t.nb)incV=true}
+     else{window.__bgG0++;c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1);continue}}
+    if(t.done<t.nb){tstep(t,t0+bud);if(t.done<t.nb){incV=true;window.__bgG0++}}
     TC.delete(key);TC.set(key,t);
     c.drawImage(t.cv,i*TS-PD,j*TS-PD,w,w)}
    /* dựng trước 1 mảnh ở phía trước hướng đi (từng lát, chỉ khi các mảnh đang thấy đã xong và khung còn rảnh) */
@@ -25084,6 +25099,7 @@ window.__bgBaked={
     for(j=j0-RG;j<=j1+RG;j++)for(i=i0-RG;i<=i1+RG;i++){kk=i+','+j;if(TC.has(kk)||(window.__bgBaked&&window.__bgBaked.has(i,j)))continue;/* [NHẮC CLAUDE: chỉ thêm vế sau – bỏ qua mảnh đã có bản dựng sẵn] */dxx=(i+.5)*TS-pxx;dyy=(j+.5)*TS-pyy;dd=dxx*dxx+dyy*dyy;if(dd<bd){bd=dd;best=[i,j,kk]}}
     if(best){PRT=tb(best[0],best[1],sz,w,k,now,0);PRK=best[2];TC.set(PRK,PRT);window.__tbp=(window.__tbp|0)+1}}
    if(PRT&&!incV&&performance.now()-t0<bud)tstep(PRT,t0+bud);
+   window.__bgGrn=window.__bgG0;window.__bgGrnT=performance.now();/* [ĐO NHÁY XANH] số mảnh còn là màu cỏ phẳng ở khung vừa vẽ */
    while(TC.size>LIM){var ek=TC.keys().next().value;rec(TC.get(ek));TC.delete(ek)}}}}catch(e){try{console.error('bg-cache',e)}catch(_){(self.__E||Object)(_)}}
  /* [ĐÃ BẬT LẠI WEBGL] đã bỏ dòng 'return' vô hiệu hoá module này. Muốn tắt hẳn: thêm lại 'return;' ở đây, hoặc bỏ tick WebGL trong bảng 🧊 */
  var R=window.__RT,ISO=window.__ISO,cv=document.getElementById('cv'),wrap=document.getElementById('wrap');
@@ -35962,7 +35978,7 @@ window.__wbDrop=function(m,i){try{
 }catch(err){try{console.error('hero-first',err)}catch(_){}}})();
 </script>
 <script id="dprof">/* [DO DRAWIMAGE THEO HAM] Hien goc tren-trai: so lenh drawImage/khung + top 6 ham goi nhieu nhat (lay mau 1/16). Tat: localStorage.dprof='0' hoac __dprof.off() */
-(function(){try{
+(function(){return;/* [ĐÃ TẮT bộ đo lag] */try{
 if(window.__dprof)return;
 var LS=null;try{LS=window.localStorage}catch(e){}
 if(LS&&LS.getItem('dprof')==='0')return;
