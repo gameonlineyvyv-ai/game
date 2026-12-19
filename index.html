@@ -32561,13 +32561,16 @@ var n=0,iv=setInterval(function(){var row=document.getElementById('ftRow');if(!r
 </style>
 <script id="ann-bar">
 (function(){try{
- var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run',SHOW=120000,ANN=[],off=0,bar=null,cur='';
+ var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run',SHOW=120000,ANN=[],ENT=Date.now(),off=0,bar=null,cur='';
  function mk(){if(bar)return bar;bar=document.createElement('div');bar.id='annBar';
   var h='<span class="ic">📢</span><div class="tx"><span></span></div><div class="sp"></div>',i;
   for(i=0;i<7;i++)h+='<i class="st" style="left:'+(6+i*14)+'%;top:'+(i%2?'55%':'6%')+';animation-delay:'+(i*.17).toFixed(2)+'s">'+(i%2?'✦':'✨')+'</i>';
   bar.innerHTML=h;document.body.appendChild(bar);return bar}
  function pick(){var now=Date.now()+off,best=null;
-  ANN.forEach(function(a){(a.marks||[]).forEach(function(m){var d=a.t0+m*60000;if(now>=d&&now<d+SHOW&&(!best||d>best.d))best={d:d,t:a.text}})});return best}
+  ANN.forEach(function(a){(a.marks||[]).forEach(function(m){var d=a.t0+m*60000;if(now>=d&&now<d+SHOW&&(!best||d>best.d))best={d:d,t:a.text}})});
+  /* [VÀO GAME LÀ HIỆN] người chơi mới vào game: hiện NGAY thông báo đang chạy mới nhất, trong 2 phút kể từ lúc vào (admin xoá thông báo cũ thì không hiện nữa) */
+  if(!best&&ANN.length&&Date.now()-ENT<SHOW){var nw=null;ANN.forEach(function(a){if(!nw||a.t0>nw.t0)nw=a});if(nw)best={d:ENT,t:nw.text}}
+  return best}
  function tick(){try{var p=pick(),b=mk();
   if(!p){if(cur){cur='';b.classList.remove('on','mq')}return}
   var key=p.d+'|'+p.t;
