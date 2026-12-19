@@ -22475,7 +22475,7 @@ window.__bgBaked={
 
  try{var ISO0=window.__ISO;if(ISO0&&typeof ISO0.bg==='function'&&typeof ISO0.bgTo==='function'){
   var TS=512,PD=2,SC=0,ZK=0,TC=new Map(),LIM=40,POOL=[],lx=null,ly=0,vx=0,vy=0,SG=-1,STALE=null,STT=0;/* [HẾT NHÁY XANH SAU KHI VÀO GAME] xoá cỏ làng xong game xoá bộ nhớ nền → dựng lại từng mảnh, mảnh chưa xong từng bị tô xanh phẳng. Giờ giữ ảnh mảnh cũ làm nền tạm cho tới khi mảnh mới dựng xong. Tắt: xoá các chỗ có STALE */window.__bgTCClear=function(){try{if(TC.size){STALE=new Map(TC);STT=performance.now()}TC.clear();POOL.length=0;PRT=null}catch(e){}};
-   var VIS=null,VIST=0,TOK0=0;function __ldUp(){var d=document;return !!(d.getElementById('spGate')||d.getElementById('acctCover')||d.getElementById('ldMapOv'))}
+   var VIS=null,VIST=0,TOK0=0,LDT=0;function __ldUp(){var d=document;return !!(d.getElementById('spGate')||d.getElementById('acctCover')||d.getElementById('ldMapOv'))}
    /* [LOÁT ẢNH MAP TRONG MÀN CHỜ] true khi mọi mảnh nền quanh nhân vật đã dựng xong VÀ có đủ ảnh đất/cỏ (không còn mảnh phải dựng lại sau khi vào game). Màn chờ đợi hàm này. Tối đa chờ 12s. */
    window.__bgTilesOK=function(){try{var now=performance.now();if(!TOK0)TOK0=now;if(now-TOK0>12000)return true;if(!VIS||now-VIST>600)return true;var i,j,t,key;for(j=VIS[2];j<=VIS[3];j++)for(i=VIS[0];i<=VIS[1];i++){if(window.__bgBaked&&window.__bgBaked.state&&window.__bgBaked.state(i,j)===2)continue;t=TC.get(i+','+j);if(!t||t.done<t.nb)return false;if(!t.ok&&(t.n||0)<2)return false}return true}catch(e){return true}};
    function __bgStale(c,key,i,j,w){var o=STALE&&STALE.get(key);if(o&&o.cv&&o.cv.width>0){c.drawImage(o.cv,i*TS-PD,j*TS-PD,w,w);return true}return false}
@@ -22507,7 +22507,7 @@ window.__bgBaked={
   ISO0.bg=function(){
    window.__bgG0=0;var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s;STALE=null}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0;STALE=null}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0;STALE=null}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
    var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;VIS=[i0,i1,j0,j1];VIST=t0;
-   {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */
+   {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */var __bo=false;{var __np=performance.now();if(__ldUp())LDT=__np;__bo=LDT>0&&__np-LDT<5000}if(__bo)bud=45;/* [HẾT NHÁY XANH] 5s đầu sau khi màn chờ tắt: dựng nền nhanh, không để mảnh nào kịp hiện xanh (đổi lại khựng nhẹ lúc mới vào) */
    var RG=window.BG_RING!=null?+window.BG_RING:(window.__IOSLITE?3:2),need=(i1-i0+1+2*RG)*(j1-j0+1+2*RG);LIM=Math.max(40,need+8);
    if(lx!==null){var ddx=x0-lx,ddy=y0-ly;if(Math.abs(ddx)<400&&Math.abs(ddy)<400){vx=vx*.9+ddx*.1;vy=vy*.9+ddy*.1}else{vx=vy=0}}lx=x0;ly=y0;
    for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
@@ -22516,7 +22516,7 @@ window.__bgBaked={
     if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
     if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
     if(!t){
-     if(built<2&&performance.now()-t0<12){
+     if(built<(__bo?99:2)&&performance.now()-t0<(__bo?bud+25:12)){
       t=tb(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
      else{window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}}
     if(t.done<t.nb){tstep(t,t0+bud);if(t.done<t.nb){incV=true;window.__bgG0++}}
