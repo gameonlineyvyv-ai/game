@@ -11301,9 +11301,19 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   return {thv:yu>=0?1.7:-1.45,sa:Math.max(.22,Math.min(1,Math.abs(yu)))}}
  function handV(cv,a,p){var O=cv.O,F=cv.F,cs=Math.cos(a),sn=Math.sin(a),dx=F[0]-O[0],dy=F[1]-O[1];
   return [(O[0]+dx*cs-dy*sn)*cv.fs*p.sx,(O[1]+dx*sn+dy*cs)*cv.fs*p.sy]}
+ /* [NHẮC] CHỈ sửa đúng skill 3 phái 9 khung TRƯỚC/SAU (wpV, swordPtV, drawJV). KHÔNG xoá/dọn code khác. */
+ function wpV(t,v){/* [SỬA PHÁ ĐỊA TRƯỚC/SAU] góc xoay ĐAO (độ) quanh nắm tay – cùng số với đánh thường khung trước/sau (trước: -140→55 · sau: -42→55) */
+  var up=v>0?-140:-42,dn=55;
+  if(t<.16)return 0;if(t<.5)return up*ease((t-.16)/.34);if(t<.92)return up;
+  if(t<1.06){var u=(t-.92)/.14;return up+(dn-up)*u*u}
+  if(t<1.5)return dn;return dn*(1-ease((t-1.5)/.25))}
  function swordPtV(rx,ry,p){var cv=cutV(J.v),K=KK(),PS=PSc();if(!cv)return {x:h.x,y:h.y-p.z-60*PS};
-  var H=handV(cv,armV(J.t,J.v),p),st=swState(J.t,J.v),c0=Math.cos(st.thv),s0=Math.sin(st.thv),lx=rx*st.sa,X=(lx*c0-ry*s0)*K*p.s,Y=(lx*s0+ry*c0)*K*p.s;
-  return {x:h.x+(H[0]+X)*PS,y:h.y-p.z+(2.5+H[1]+Y)*PS}}
+  /* [SỬA PHÁ ĐỊA TRƯỚC/SAU] tâm đao = giữa nắm tay và mũi đao của ẢNH ĐAO khung trước/sau, xoay + phóng theo p.s */
+  var C=cv.C,D=Math.PI/180,a=armV(J.t,J.v),w=wpV(J.t,J.v)*D,F=cv.F,O=cv.O,T=[cv.ox+C.td[0]*K,cv.oy+C.td[1]*K],
+   cs=Math.cos(a),sn=Math.sin(a),Fn=[O[0]+(F[0]-O[0])*cs-(F[1]-O[1])*sn,O[1]+(F[0]-O[0])*sn+(F[1]-O[1])*cs],
+   mx=(T[0]-F[0])*.5*p.s,my=(T[1]-F[1])*.5*p.s,c1=Math.cos(w),s1=Math.sin(w),
+   X=(Fn[0]+mx*c1-my*s1)*cv.fs*p.sx,Y=(Fn[1]+mx*s1+my*c1)*cv.fs*p.sy;
+  return {x:h.x+X*PS,y:h.y-p.z+(2.5+Y)*PS}}
  function drawSwordLayersV(thv,sa,s,alpha,glowAdd,part){
   var K=KK(),PS=PSc(),eff=K*s*PS*(typeof DPR==='number'?DPR:1),l=lvl(eff),pl=getImg('pole',l),bl=getImg('blade',l);
   c.save();c.rotate(thv);c.scale(sa,1);c.scale(K*s,K*s);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.globalAlpha=alpha;
@@ -11312,21 +11322,28 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   c.restore()}
  function drawJV(now,mv){
   var v=J.v,cv=cutV(v);if(!cv)return false;
-  var p=J.ph||pose(J.t),t=J.t,PS=PSc(),z=p.z,k=1-.45*clamp(z/Z),a=armV(t,v),H=handV(cv,a,p),st=swState(t,v),fs=cv.fs,C=cv.C;
+  var p=J.ph||pose(J.t),t=J.t,PS=PSc(),z=p.z,k=1-.45*clamp(z/Z),a=armV(t,v),fs=cv.fs,C=cv.C,D=Math.PI/180,cw=cv.f.cv.width,ch=cv.f.cv.height;
   c.fillStyle='rgba(0,0,0,'+(.2*k+.05)+')';c.beginPath();c.ellipse(h.x+4,h.y+2,28*HSC*k*p.sx,9*HSC*k,-.12,0,7);c.fill();
-  var behind=v>0?'pole':'blade',front=v>0?'blade':'pole';
   c.save();c.translate(h.x,h.y-z);c.scale(PS,PS);c.translate(0,2.5);
-  function sw(part){
+  /* [SỬA PHÁ ĐỊA TRƯỚC/SAU] TRƯỚC: dùng đao bên khung TRÁI/PHẢI (bị dẹp xuống đất). NAY: dùng đúng ẢNH ĐAO của khung đánh thường TRƯỚC/SAU (C.wpn), xoay quanh nắm tay như đánh thường, phóng to theo p.s (tối đa GROW=5 lần), nhảy lên rồi bổ xuống */
+  function rotF(ang){var cs=Math.cos(ang),sn=Math.sin(ang),dx=cv.F[0]-cv.O[0],dy=cv.F[1]-cv.O[1];return [cv.O[0]+dx*cs-dy*sn,cv.O[1]+dx*sn+dy*cs]}
+  function wpn(tt,alpha,glowAdd){
+   var Fn=rotF(armV(tt,v)),w2=wpV(tt,v)*D,mS=(v<0&&C.wps)?ease((tt-.1)/.3)*(1-ease((tt-1.1)/.3)):0;/* khung SAU: lưỡi thẳng như đánh thường */
+   c.save();c.scale(p.sx*fs,p.sy*fs);c.translate(Fn[0],Fn[1]);c.rotate(w2);c.scale(p.s,p.s);c.translate(-cv.F[0],-cv.F[1]);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+   function pic(al){if(mS<.999){c.globalAlpha=al*(1-mS);c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh)}if(mS>0){c.globalAlpha=al*mS;c.drawImage(C.wps,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh)}}
+   pic(alpha);if(glowAdd>0){c.globalCompositeOperation='lighter';pic(glowAdd*alpha)}
+   c.restore()}
+  function sw(){
    if(p.slash||(t>1.06&&t<1.2)){var tl=p.slash?(t-.92)/.14:1;
-    for(var g=3;g>=1;g--){if(tl<=0)continue;var s2=swState(t-g*.02,v);c.save();c.translate(H[0],H[1]);c.globalCompositeOperation='lighter';drawSwordLayersV(s2.thv,s2.sa,p.s,.22*(1-(g-1)*.28)*(p.slash?1:clamp(1-(t-1.06)/.14)),.4,part);c.restore()}}
-   c.save();c.translate(H[0],H[1]);drawSwordLayersV(st.thv,st.sa,p.s,1,p.glow,part);c.restore()}
-  sw(behind);
-  c.save();c.scale(p.sx*fs,p.sy*fs);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.drawImage(C.na,0,0,C.na.width,C.na.height,cv.ox,cv.oy,cv.w,cv.hh);c.restore();
-  sw(front);
-  c.save();c.scale(p.sx*fs,p.sy*fs);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.translate(cv.O[0],cv.O[1]);c.rotate(a);c.translate(-cv.O[0],-cv.O[1]);
-  c.drawImage(C.arm,0,0,C.arm.width,C.arm.height,cv.ox,cv.oy,cv.w,cv.hh);c.restore();
+    for(var g=3;g>=1;g--){if(tl<=0)continue;c.save();c.globalCompositeOperation='lighter';wpn(t-g*.02,.22*(1-(g-1)*.28)*(p.slash?1:clamp(1-(t-1.06)/.14)),.4);c.restore()}}
+   wpn(t,1,p.glow)}
+  function body(){c.save();c.scale(p.sx*fs,p.sy*fs);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+   c.drawImage(C.na,0,0,C.na.width,C.na.height,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
+  function arm(){c.save();c.scale(p.sx*fs,p.sy*fs);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+   c.translate(cv.O[0],cv.O[1]);c.rotate(a);c.translate(-cv.O[0],-cv.O[1]);
+   c.drawImage(C.arm,0,0,C.arm.width,C.arm.height,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
+  body();
+  if(v>0){arm();sw()}else{sw();arm()}/* giống đánh thường: khung trước = tay rồi đao · khung sau = đao rồi tay */
   c.restore();c.globalAlpha=1;
   try{lbl(S.name&&S.name!=='Bạn'?S.name:'',h.x,h.y-z-122*PS-4)}catch(e){(self.__E||Object)(e)}
   return true}
