@@ -724,7 +724,9 @@ setTimeout(function(){try{finish()}catch(e){}},62000);
  function g(k){try{return SS(k).getItem(k)}catch(e){return null}}
  function s(k,v){try{SS(k).setItem(k,v)}catch(e){}}
  function d(k){try{SS(k).removeItem(k)}catch(e){}}
-function dRem(t){try{var r=JSON.parse(LS.getItem('acct-rem')||'null');if(!r||!t||r.t===t)LS.removeItem('acct-rem')}catch(e){try{LS.removeItem('acct-rem')}catch(e2){}}}
+function dRem(t){try{var r=JSON.parse(LS.getItem('acct-rem')||'null');if(r&&r.u&&(!t||r.t===t))LS.setItem('acct-rem',JSON.stringify({u:r.u,t:'',p:r.p||''}))/* [LƯU VĨNH VIỄN] mã phiên hỏng chỉ bỏ mã, giữ tên + mật khẩu; chỉ đổi khi đăng nhập tài khoản khác */}catch(e){}}
+function pEnc(p){try{return btoa(unescape(encodeURIComponent(p)))}catch(e){return ''}}
+function pDec(x){try{return decodeURIComponent(escape(atob(x||'')))}catch(e){return ''}}
  try{LS.removeItem(TK);LS.removeItem(UK)}catch(e){}/* xoá phiên 60 ngày của bản cũ */
  function $(i){return doc.getElementById(i)}
  function isGK(k){return k==='chibi-rpg'||k==='mp-chars'||k==='mp-classes'||k.indexOf('chibi-rpg:')===0}
@@ -804,6 +806,8 @@ function dRem(t){try{var r=JSON.parse(LS.getItem('acct-rem')||'null');if(!r||!t|
    if(!ack.length)return fin();
    (got?push(true):Promise.resolve()).then(function(){return api('/credits/ack',{ids:ack})}).then(fin,fin)
   },function(){crBusy=false})}
+ /* [THƯ QUÀ] sau khi nhận quà từ hộp thư: máy chủ đã sửa bản lưu → tải bản mới về rồi mở lại game (cùng cách với nhận quà admin ở trên) */
+ window.__acctPull=function(){if(window.__acctBlock)return;window.__acctBlock=1;window.__noSave=1;api('/credits/ack',{rl:1}).then(function(){return api('/load')}).then(async function(x){if(x&&x.ok&&x.data){applyData(JSON.parse(await unpack(x.data)));s(TS,String(x.updated))}reloadNow()},function(){reloadNow()})};
  function auto(){
   var LT0=Date.now();function late(){if(window.__NOLATE)return true;if(doc.getElementById('acLbGo')||doc.getElementById('acLbLoad'))return false;if(window.__entryEnd)return Date.now()-window.__entryEnd>1500;return doc.readyState==='complete'&&Date.now()-LT0>6000}
   setTimeout(function(){if(late())cr()},5000);setInterval(function(){if(late())cr()},30000);
@@ -1043,7 +1047,7 @@ function showAuth(note){
    P.autocomplete=m==='l'?'current-password':'new-password';
    B.disabled=false}
   try{rem=JSON.parse(LS.getItem('acct-rem')||'null')}catch(e){}
-  if(rem&&rem.u&&rem.t){useRem=true;U.value=rem.u;P.value='••••••••';R.checked=true}else rem=null;
+  R.checked=true;if(rem&&rem.u){U.value=rem.u;if(rem.t||rem.p){useRem=true;var __pl=pDec(rem.p).length;P.value=new Array((__pl>=6&&__pl<=64?__pl:8)+1).join('•')}}else rem=null;
   U.addEventListener('input',function(){if(useRem)P.value='';useRem=false});P.addEventListener('input',function(){useRem=false});
   P.addEventListener('focus',function(){if(useRem)try{P.select()}catch(e){}});
   [].forEach.call(tabs,function(t){t.onclick=function(){setMode(t.getAttribute('data-m'))}});
@@ -1059,8 +1063,15 @@ function showAuth(note){
    if(!EM.test(e))return msg('acM2','Gmail không hợp lệ');
    var b=$('acKl');b.disabled=true;msg('acM2','Đang liên kết...',1);
    api('/link',{u:u,p:p,e:e}).then(function(r){b.disabled=false;msg('acM2',r.ok?'Liên kết thành công ✓':(r.err||'Có lỗi, thử lại'),!!r.ok)}).catch(function(){b.disabled=false;msg('acM2','Không kết nối được máy chủ, kiểm tra mạng')})};
+  function relog(){var pw=pDec(rem&&rem.p);if(!rem||!pw)return false;/* mã phiên đã lưu bị huỷ → đăng nhập lại bằng mật khẩu đã lưu */d(TK);d(UK);msg('acM','Đang đăng nhập...',1);
+   api('/login',{u:rem.u,p:pw}).then(function(r){
+    if(!r.ok){window.__acctBlock=true;B.disabled=false;useRem=false;P.value='';return msg('acM',r.err||'Mật khẩu đã lưu không còn đúng, hãy nhập lại')}
+    rem={u:r.user,t:r.token,p:rem.p};try{LS.setItem('acct-rem',JSON.stringify(rem))}catch(x){}
+    done(r.token,r.user)
+   }).catch(function(){window.__acctBlock=true;B.disabled=false;msg('acM','Không kết nối được máy chủ, kiểm tra mạng')});
+   return true}
   function submit(){
-   if(mode==='l'&&useRem&&rem){B.disabled=true;msg('acM','Đang đăng nhập...',1);return done(rem.t,rem.u)}
+   if(mode==='l'&&useRem&&rem){B.disabled=true;msg('acM','Đang đăng nhập...',1);if(!rem.t&&rem.p&&relog())return;return done(rem.t,rem.u,rem.p?relog:null)}
    var u=U.value.trim().toLowerCase(),p=P.value,c=C.value.trim();msg('acM','');
    if(mode!=='fc'&&!/^[a-z0-9_]{3,20}$/.test(u))return msg('acM','Tên tài khoản 3-20 ký tự: chữ thường không dấu, số, dấu _');
    if(mode==='fc'&&!/^\d{6}$/.test(c))return msg('acM','Mã gồm 6 chữ số');
@@ -1081,19 +1092,19 @@ function showAuth(note){
     if(mode==='r'&&r.need){regPend=true;B.disabled=false;C.style.display='';C.focus();B.textContent='Xác nhận mã';return msg('acM','Đã gửi mã 6 số về '+em2+' — nhập mã vào ô trên rồi bấm Xác nhận (xem cả thư rác)',1)}
     if(mode==='f'){pe=u;setMode('fc');return msg('acM','Đã gửi mã về Gmail đã liên kết',1)}
     if(mode==='r'){regPend=false;try{LS.setItem('acRegT',String(Date.now()))}catch(x){}}
-    try{if(R.checked)LS.setItem('acct-rem',JSON.stringify({u:r.user,t:r.token}));else LS.removeItem('acct-rem')}catch(x){}
+    try{if(R.checked)LS.setItem('acct-rem',JSON.stringify({u:r.user,t:r.token,p:(p.length>=6&&p.length<=64)?pEnc(p):''}));else LS.removeItem('acct-rem')}catch(x){}
     done(r.token,r.user)
    }).catch(function(er){B.disabled=false;/* [CHẨN ĐOÁN] kèm lý do thật (iOS: "Load failed" = mạng/CORS bị chặn; "JSON/pattern" = máy chủ trả trang lỗi) + địa chỉ máy chủ đang gọi */var why='';try{why=' ['+String(er&&er.message||er).slice(0,60)+' · '+String(API).replace(/^https?:\/\//,'').slice(0,40)+' · '+(window.__BUILD||'?')+']'}catch(e0){}msg('acM','Không kết nối được máy chủ, kiểm tra mạng'+why)})}
   B.onclick=submit;
   [U,P,Q,C,E,E2].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){if(i===E)$('acKl').click();else submit()}})});
   if(note)msg('acM',note);}
 
- async function done(tok,user){
-  s(TK,tok);s(UK,user);window.__acctBlock=false;window.__authWait=0;
+ async function done(tok,user,retry){
+  s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
    msg('acM','Đang tải nhân vật...',1);
-   var r=await api('/load');if(r.relogin){dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;
+   var r=await api('/load');if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
     if(same&&r.updated<=(+g(TS)||0)){await push(true)}
@@ -1119,7 +1130,7 @@ function showAuth(note){
   var ok=await push(true);
   if(!ok&&!confirm('Chưa lưu được lên máy chủ (mất mạng?). Đăng xuất bây giờ sẽ mất tiến trình chưa đồng bộ trên máy này. Vẫn đăng xuất?'))return false;
   try{await api('/logout')}catch(e){}
-  gameKeys().forEach(d);[TK,UK,TS,LK,'acct-rem'].forEach(d);
+  gameKeys().forEach(d);[TK,UK,TS,LK].forEach(d);
   reloadNow();return true}
 
  function menu(){
@@ -17654,6 +17665,85 @@ window.__hot={deco:deco,set:set};
 <script id="p3-do">/* [ĐO CHI TIẾT ĐOẠN VẬT THỂ – chỉ để đo, không đổi cách vẽ] ms/khung từng việc trong đoạn 'vật thể'; quai/hero/khac = tổng thời gian vẽ từng loại */
 (function(){window.__P3={};window.__P3m=function(k){var n=performance.now(),o=window.__P3;o[k]=(o[k]||0)+(n-window.__P3t);window.__P3t=n};
 setTimeout(function(){try{var R=window.__RT,o=R.drawE;if(o.__p3)return;R.drawE=function(e){var t=performance.now();try{return o.apply(this,arguments)}finally{var k=e&&e.hero?'[hero]':(e&&e.mn?'[quai]':'[khac]');window.__P3[k]=(window.__P3[k]||0)+(performance.now()-t)}};R.drawE.__p3=1}catch(e){}},4000)})();
+</script>
+<script id="mail-mod">/* [HỘP THƯ] icon ✉️ cạnh cửa hàng · thư admin gửi kèm quà · máy chủ tự cộng quà khi bấm Nhận. Tắt: xoá nguyên thẻ script này. */
+(function(){try{
+var CAT=[{"id":"cur","n":"Vàng & Ngọc","ic":"💰","items":[{"t":"gold","k":"","n":"Vàng","ic":"🪙"},{"t":"gem","k":"","n":"Ngọc xanh","ic":"💎"}]},{"id":"bua","n":"Bùa","ic":"📜","items":[{"t":"shop","k":"b_x2","n":"Bùa EXP x2","img":"assets/emb_a36421a13d.jpg"},{"t":"shop","k":"b_x3","n":"Bùa EXP x3","img":"assets/emb_7287420e1f.jpg"},{"t":"shop","k":"b_x4","n":"Bùa EXP x4","img":"assets/emb_8bbbaf506b.jpg"},{"t":"shop","k":"b_tough","n":"Bùa Cứng Cáp","img":"assets/emb_4be916bf75.jpg"},{"t":"shop","k":"b_dmg","n":"Bùa Sát Thương","img":"assets/emb_16c6ab8f1f.jpg"},{"t":"shop","k":"b_gold","n":"Bùa Vàng","img":"assets/emb_bd151daf5e.jpg"},{"t":"shop","k":"b_stun","n":"Bùa Choáng","img":"assets/emb_4240321be8.jpg"},{"t":"shop","k":"b_revive","n":"Bùa Hồi Sinh Nhanh","img":"assets/emb_0d6b9af876.jpg"},{"t":"shop","k":"b_speed","n":"Bùa Tốc Chạy","img":"assets/emb_9324ff8591.jpg"},{"t":"shop","k":"b_goldrate","n":"Bùa Rơi Vàng","img":"assets/emb_49bb5c97c1.jpg"}]},{"id":"tui","n":"Túi thú","ic":"👜","items":[{"t":"shop","k":"tui_1","n":"Túi Hổ Đỏ","img":"assets/b64_206523c9fd.webp"},{"t":"shop","k":"tui_2","n":"Túi Mèo Vàng","img":"assets/b64_a23a6e6baa.webp"},{"t":"shop","k":"tui_3","n":"Túi Rồng Xanh Biển","img":"assets/b64_a96f7c2259.webp"},{"t":"shop","k":"tui_4","n":"Túi Thỏ Tím","img":"assets/b64_9c91bc7bc1.webp"},{"t":"shop","k":"tui_5","n":"Túi Cáo Hồng","img":"assets/b64_492256222c.webp"},{"t":"shop","k":"tui_6","n":"Túi Gấu Trúc Xanh Lá","img":"assets/b64_3c1b92a574.webp"},{"t":"shop","k":"tui_7","n":"Túi Cánh Cụt Xanh Lam","img":"assets/b64_31aed9565e.webp"},{"t":"shop","k":"tui_8","n":"Túi Hươu Trắng","img":"assets/b64_8604583b3e.webp"},{"t":"shop","k":"tui_9","n":"Túi Rồng Đen","img":"assets/b64_700e57cd4f.webp"},{"t":"shop","k":"tui_10","n":"Túi Gà Con Cam","img":"assets/b64_1216439fe7.webp"},{"t":"shop","k":"tui_11","n":"Túi Bạch Tuộc Tím","img":"assets/b64_7eb4138d27.webp"},{"t":"shop","k":"tui_12","n":"Túi Ếch Xanh Lá","img":"assets/b64_d0703b825d.webp"}]},{"id":"stone","n":"Đá nâng cấp","ic":"🪨","items":[{"t":"stone","k":"ao","n":"Đá Giáp","img":"assets/b64_132e940529.webp"},{"t":"stone","k":"vuKhi","n":"Đá Vũ Khí","img":"assets/b64_ebfd80b251.webp"},{"t":"stone","k":"nhan","n":"Đá Nhẫn","img":"assets/b64_0ad2a81d42.webp"},{"t":"stone","k":"quan","n":"Đá Quần","img":"assets/b64_8c8f12c19b.webp"},{"t":"stone","k":"lenhBai","n":"Đá Áo Choàng","img":"assets/b64_c2a09667af.webp"},{"t":"stone","k":"giay","n":"Đá Giày","img":"assets/b64_a0cb6b0156.webp"},{"t":"stone","k":"ngocBoi","n":"Đá Ngọc Bội","img":"assets/b64_cde772a722.webp"},{"t":"stone","k":"gangTay","n":"Đá Găng Tay","img":"assets/b64_baa1e72a56.webp"},{"t":"stone","k":"dayChuyen","n":"Đá Dây Chuyền","img":"assets/b64_821df1a89b.webp"},{"t":"stone","k":"hoPhu","n":"Đá Hộ Phù","img":"assets/b64_986c835d01.webp"}]},{"id":"sao","n":"Sao pha lê","ic":"⭐","items":[{"t":"sao","k":"1","n":"Sao pha lê Xanh Lá","img":"assets/b64_5d3272b728.webp"},{"t":"sao","k":"2","n":"Sao pha lê Xanh Da Trời","img":"assets/b64_742afa484b.webp"},{"t":"sao","k":"3","n":"Sao pha lê Đỏ","img":"assets/b64_fb05277d5f.webp"},{"t":"sao","k":"4","n":"Sao pha lê Vàng","img":"assets/b64_b0aced649a.webp"},{"t":"sao","k":"5","n":"Sao pha lê Trắng","img":"assets/b64_6841cff701.webp"},{"t":"sao","k":"6","n":"Sao pha lê Tím","img":"assets/b64_cf548a70e0.webp"},{"t":"sao","k":"7","n":"Sao pha lê Nâu","img":"assets/b64_3f450c1040.webp"},{"t":"sao","k":"8","n":"Sao pha lê Hồng","img":"assets/b64_80cb101f94.webp"},{"t":"sao","k":"9","n":"Sao pha lê Đen","img":"assets/b64_1043a46913.webp"},{"t":"sao","k":"10","n":"Sao pha lê Xanh Nước Biển","img":"assets/b64_239bd7ee28.webp"}]},{"id":"box","n":"Rương","ic":"🎁","items":[{"t":"box","k":"chestBox","n":"Rương Boss","img":"assets/b64_3b272bc749.webp"},{"t":"box","k":"whiteBox","n":"Rương Trắng","img":"assets/b64_a4b26d92e2.webp"},{"t":"box","k":"wheelBox","n":"Rương Vòng Quay","img":"assets/b64_02799270d2.webp"}]},{"id":"mount","n":"Thú cưỡi","ic":"🐎","items":[{"t":"mount","k":"hacma","n":"Hắc Mã","ic":"🐎","r":"Thường","img":null},{"t":"mount","k":"lacda","n":"Lạc Đà Sa Mạc","ic":"🐫","r":"Thường","img":"assets/b64_2a6e568e38.webp"},{"t":"mount","k":"heo","n":"Heo Rừng Chiến","ic":"🐗","r":"Thường","img":"assets/b64_dfc9f28bb8.webp"},{"t":"mount","k":"huou","n":"Hươu Thần","ic":"🦌","r":"Hiếm","img":"assets/b64_69d30a697b.webp"},{"t":"mount","k":"soi","n":"Sói Tuyết","ic":"🐺","r":"Hiếm","img":"assets/b64_e11d031c44.webp"},{"t":"mount","k":"holy","n":"Cửu Vĩ Hồ","ic":"🦊","r":"Cực phẩm","img":"assets/b64_2fbffc76f2.webp"},{"t":"mount","k":"bachho","n":"Bạch Hổ","ic":"🐅","r":"Cực phẩm","img":"assets/b64_8da0a8a747.webp"},{"t":"mount","k":"kylan","n":"Kỳ Lân","ic":"🦄","r":"Thần thoại","img":"assets/b64_c944b49ec0.webp"},{"t":"mount","k":"thanhlong","n":"Thanh Long","ic":"🐉","r":"Thần thoại","img":"assets/b64_b2d6c578e1.webp"},{"t":"mount","k":"sutu","n":"Sư Tử Bạch Kim","ic":"🦁","r":"Thần thoại","img":null},{"t":"mount","k":"gau","n":"Gấu Trúc Tiêu Dao","ic":"🐼","r":"Cực phẩm","img":"assets/b64_99f9360e77.webp"},{"t":"mount","k":"hacbao","n":"Hắc Ám Báo","ic":"🐆","r":"Cực phẩm","img":"assets/b64_e10ff74913.webp"},{"t":"mount","k":"ungsu","n":"Ưng Sư Thánh","ic":"🦅","r":"Thần thoại","img":"assets/b64_85dd1b096c.webp"},{"t":"mount","k":"phuonghoang","n":"Phượng Hoàng Lửa","ic":"🔥","r":"Thần thoại","img":"assets/b64_2a9ec83d01.webp"},{"t":"mount","k":"langhac","n":"Ma Lang Tử Diễm","ic":"🐺","r":"Thần thoại","img":"assets/b64_1f2493dabf.webp"},{"t":"mount","k":"mama","n":"Ma Mã Tử Diễm","ic":"🐴","r":"Thần thoại","img":"assets/b64_386e660e09.webp"},{"t":"mount","k":"voi","n":"Voi Chiến Xích Kim","ic":"🐘","r":"Thần thoại","img":"assets/b64_50089eca6d.webp"},{"t":"mount","k":"linhduong","n":"Linh Dương Đăng Quang","ic":"🦌","r":"Thần thoại","img":"assets/b64_5aa1798cf5.webp"},{"t":"mount","k":"tuhon","n":"Tử Hồn Chiến Mã","ic":"🐴","r":"Thần thoại","img":"assets/b64_59207144cd.webp"},{"t":"mount","k":"xichlong","n":"Xích Viêm Ma Long","ic":"🐲","r":"Thần thoại","img":"assets/b64_73deb229bd.webp"},{"t":"mount","k":"hoxich","n":"Hỏa Diễm Thần Hổ","ic":"🐯","r":"Thần thoại","img":"assets/b64_ca7565e9bd.webp"},{"t":"mount","k":"langbang","n":"Hắc Lang Băng Diễm","ic":"🐺","r":"Thần thoại","img":"assets/b64_cffb4c359a.webp"},{"t":"mount","k":"machu","n":"Ma Chu Tử Tinh","ic":"🕷️","r":"Thần thoại","img":"assets/b64_8b452457d7.webp"},{"t":"mount","k":"nhamthach","n":"Nham Thạch Cự Thú","ic":"🪨","r":"Thần thoại","img":"assets/b64_8099d1c723.webp"},{"t":"mount","k":"ngulam","n":"Ngư Vương Lam Hải","ic":"🐟","r":"Thần thoại","img":"assets/b64_7a15bb7da2.webp"},{"t":"mount","k":"ngutim","n":"Ngư Vương Tử Uyên","ic":"🐠","r":"Thần thoại","img":"assets/b64_640c0b8779.webp"},{"t":"mount","k":"csauhoa","n":"Hỏa Diễm Sấu Vương","ic":"🐊","r":"Thần thoại","img":"assets/b64_c33542a445.webp"},{"t":"mount","k":"csaubang","n":"Băng Tinh Sấu Vương","ic":"🐊","r":"Thần thoại","img":"assets/b64_f4bd17617b.webp"},{"t":"mount","k":"csaudoc","n":"Độc Cốt Sấu Vương","ic":"🐊","r":"Thần thoại","img":"assets/t_5caddee8d882.webp"},{"t":"mount","k":"csaukim","n":"Kim Quang Sấu Vương","ic":"🐊","r":"Thần thoại","img":"assets/b64_8b1dea3c87.webp"}]},{"id":"pet","n":"Thú cưng","ic":"🐾","items":[{"t":"pet","k":"quylong","n":"Tiểu Quỷ Long","st":4,"sheet":null,"img":"assets/emb_4800f88960.webp"},{"t":"pet","k":"cuuvi","n":"Cửu Vĩ Tuyết Hồ","st":5,"sheet":{"src":"assets/b64_40798f143b.webp","cw":174,"ch":128,"x":0,"y":0,"cols":7,"rows":5},"img":null},{"t":"pet","k":"ngaclong","n":"Ngạc Long Thủ Hộ","st":4,"sheet":{"src":"assets/b64_9cf68029d3.webp","cw":216,"ch":148,"x":0,"y":0,"cols":7,"rows":6},"img":null},{"t":"pet","k":"hoadiem","n":"Hỏa Diệm Thần Thú","st":5,"sheet":{"src":"assets/b64_4c2758adf4.webp","cw":180,"ch":152,"x":0,"y":0,"cols":6,"rows":6},"img":null},{"t":"pet","k":"hungmieu","n":"Hùng Miêu Âm Dương","st":5,"sheet":{"src":"assets/b64_d0db4867a1.webp","cw":232,"ch":160,"x":0,"y":0,"cols":7,"rows":6},"img":null},{"t":"pet","k":"kylan","n":"Thiên Quang Kỳ Lân","st":5,"sheet":{"src":"assets/b64_fa86b7d6c8.webp","cw":248,"ch":184,"x":0,"y":0,"cols":7,"rows":6},"img":null},{"t":"pet","k":"tudiem","n":"Tử Diễm Cửu Vĩ Hồ","st":5,"sheet":{"src":"assets/b64_e7b023b7e1.webp","cw":264,"ch":200,"x":0,"y":0,"cols":7,"rows":6},"img":null},{"t":"pet","k":"tulan","n":"Tử Lân Kim Giác","st":5,"sheet":{"src":"assets/b64_de0fdab46c.webp","cw":264,"ch":200,"x":0,"y":0,"cols":7,"rows":7},"img":null},{"t":"pet","k":"lamdiem","n":"Lam Diễm Dực Miêu","st":5,"sheet":{"src":"assets/b64_1d4edb61c6.webp","cw":264,"ch":200,"x":0,"y":0,"cols":7,"rows":7},"img":null},{"t":"pet","k":"kimlinh","n":"Kim Linh Hỏa Miêu","st":5,"sheet":{"src":"assets/b64_34e77e67bf.webp","cw":300,"ch":236,"x":0,"y":0,"cols":7,"rows":6},"img":null},{"t":"pet","k":"hacngau","n":"Hắc Kim Thần Ngưu","st":5,"sheet":{"src":"assets/b64_101a607cc9.webp","cw":296,"ch":236,"x":0,"y":0,"cols":7,"rows":5},"img":null},{"t":"pet","k":"tegiac","n":"Kim Giáp Tê Giác","st":5,"sheet":{"src":"assets/b64_12245c3ad4.webp","cw":276,"ch":220,"x":0,"y":0,"cols":7,"rows":6},"img":null},{"t":"pet","k":"hacsoi","n":"Hắc Kim Lang Vương","st":5,"sheet":{"src":"assets/b64_36b4012b76.webp","cw":320,"ch":232,"x":0,"y":0,"cols":7,"rows":6},"img":null}]},{"id":"other","n":"Vật phẩm khác","ic":"🧰","items":[{"t":"shop","k":"g_ufo","n":"Đĩa Bay","img":"assets/emb_13250271ea.webp"},{"t":"mtstone","k":"","n":"Đá nâng cấp thú cưỡi","img":"assets/b64_9b0f9bd05e.webp"},{"t":"meat","k":"","n":"Thịt nhỏ thú cưng","ic":"🍖"},{"t":"leg","k":"","n":"Đùi thú cưng","ic":"🍗"}]}],MAP={};CAT.forEach(function(g){g.items.forEach(function(it){MAP[it.t+':'+(it.k||'')]=it})});
+var L=[],cur=0,ov=null,btn=null,busy=false,note='',T0=0;
+var E=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var tok=function(){try{return sessionStorage.getItem('acct-token')}catch(e){return null}};
+var api=function(p,b){return window.__acctApi?window.__acctApi(p,b||{}):Promise.reject(new Error('noapi'))};
+var fmt=function(n){return Number(n||0).toLocaleString('vi-VN')};
+function icon(it,box){var h='<span>'+(it&&it.ic||'🎁')+'</span>';if(!it)return h;
+ if(it.sheet&&it.sheet.cols){var sh=it.sheet,s=Math.min(box/sh.cw,box/sh.ch);h+='<i style="width:'+Math.round(sh.cw*s)+'px;height:'+Math.round(sh.ch*s)+'px;background:url('+E(sh.src)+') no-repeat;background-size:'+Math.round(sh.cols*sh.cw*s)+'px '+Math.round(sh.rows*sh.ch*s)+'px;background-position:-'+Math.round(sh.x*s)+'px -'+Math.round(sh.y*s)+'px"></i>'}
+ else if(it.img)h+='<img src="'+E(it.img)+'" alt="" draggable="false" onerror="this.style.display=\'none\'">';
+ return h}
+function giftHTML(it){var c=MAP[it.t+':'+(it.k||'')];return '<div class="mlG"><div class="mlI">'+icon(c,54)+'</div><b>'+E(c?c.n:it.t)+'</b><small>x'+fmt(it.n)+'</small></div>'}
+function unread(){var n=0;L.forEach(function(m){if(!m.read||(m.items.length&&!m.claimed))n++});return n}
+function dot(){if(!btn)return;var i=btn.querySelector('i'),n=unread();if(i){i.style.display=n?'block':'none';i.textContent=n>9?'9+':(n||'')}}
+function poll(){if(!tok()||window.__acctBlock||document.hidden)return;api('/mail/list',{}).then(function(r){if(r&&r.ok){L=r.mails||[];if(cur>=L.length)cur=0;dot();if(ov&&ov.style.display!=='none'&&!busy)draw()}},function(){})}
+var st=document.createElement('style');
+st.textContent='#mailBtn{position:relative}#mailBtn i{position:absolute;right:-3px;top:-3px;min-width:15px;height:15px;border-radius:8px;background:#e5322d;color:#fff;font:700 10px/15px system-ui;font-style:normal;text-align:center;display:none;padding:0 2px}'
++'#mailOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483300;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);font:14px/1.4 system-ui,-apple-system,sans-serif;color:#f3ead2}'
++'#mailOv .mlB{width:min(720px,calc(100% - 16px));height:min(480px,calc(100% - 16px));background:linear-gradient(#2a2036,#15101f);border:2px solid #e8c872;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px #000b}'
++'#mailOv .mlH{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#3a2a52;border-bottom:1px solid #e8c87255}#mailOv .mlH b{flex:1;font-size:16px;color:#ffd98a}'
++'#mailOv button{border:0;border-radius:999px;padding:7px 12px;background:linear-gradient(#f6e29a,#c59a3c);color:#2a1b02;font:700 13px system-ui;cursor:pointer}#mailOv button.g{background:#2a2244;color:#ffd98a;border:1px solid #6b5a2e}#mailOv button:disabled{opacity:.5}'
++'#mailOv .mlM{flex:1;display:flex;min-height:0}#mailOv .mlL{width:38%;min-width:150px;overflow:auto;border-right:1px solid #e8c87233}#mailOv .mlD{flex:1;overflow:auto;padding:12px;min-width:0}'
++'#mailOv .mlR{padding:9px 10px;border-bottom:1px solid #ffffff14;cursor:pointer;position:relative}#mailOv .mlR.on{background:#ffffff1c}#mailOv .mlR b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}#mailOv .mlR small{color:#b9ad92}'
++'#mailOv .mlR em{position:absolute;right:8px;top:10px;font-style:normal;width:9px;height:9px;border-radius:50%;background:#e5322d}#mailOv .mlR.rd b{font-weight:500;color:#cfc6ad}'
++'#mailOv .mlGs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#mailOv .mlG{width:86px;text-align:center;border:1px solid #e8c87255;border-radius:8px;padding:6px 4px;background:#0000003a;font-size:12px}#mailOv .mlG b{display:block;color:#ffd98a;font-weight:600}'
++'#mailOv .mlI{position:relative;height:54px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:3px}#mailOv .mlI img{position:absolute;max-width:54px;max-height:54px;object-fit:contain}#mailOv .mlI i{position:absolute}'
++'#mailOv .mlN{min-height:18px;color:#9be59b;font-size:13px;margin:6px 0}#mailOv .mlN.er{color:#ff9a8f}#mailOv .mlE{color:#b9ad92;text-align:center;padding:30px 10px}'
++'@media(max-width:560px){#mailOv .mlM{flex-direction:column}#mailOv .mlL{width:100%;max-height:34%;border-right:0;border-bottom:1px solid #e8c87233}}';
+document.head.appendChild(st);
+function build(){ov=document.createElement('div');ov.id='mailOv';
+ ov.innerHTML='<div class="mlB"><div class="mlH"><b>✉️ Hộp thư</b><button class="g" data-a="all">Nhận tất cả</button><button class="g" data-a="clean">Xóa thư đã nhận</button><button data-a="close">✕</button></div><div class="mlM"><div class="mlL" id="mlL"></div><div class="mlD" id="mlD"></div></div></div>';
+ document.body.appendChild(ov);
+ ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','contextmenu','wheel'].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ ['keydown','keyup','keypress'].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()})});
+ ov.addEventListener('click',function(e){e.stopPropagation();if(e.target===ov){close();return}
+  var r=e.target.closest('[data-i]');if(r&&ov.contains(r)&&!busy){cur=+r.dataset.i;read(L[cur]);note='';draw();return}
+  var b=e.target.closest('[data-a]');if(!b||busy)return;var a=b.dataset.a;
+  if(a==='close')close();else if(a==='get'){var m=L[cur];if(m)claim([m.id])}else if(a==='all'){var ids=L.filter(function(m){return m.items.length&&!m.claimed}).map(function(m){return m.id});if(ids.length)claim(ids);else{note='Không có quà nào chưa nhận.';draw()}}
+  else if(a==='del'){var m2=L[cur];if(m2)del([m2.id])}else if(a==='clean'){var ids2=L.filter(function(m){return !m.items.length||m.claimed}).map(function(m){return m.id});if(ids2.length)del(ids2);else{note='Không có thư nào để xóa.';draw()}}})}
+function draw(){if(!ov)return;var l=document.getElementById('mlL'),d=document.getElementById('mlD');
+ if(!tok()){l.innerHTML='';d.innerHTML='<div class="mlE">Hãy đăng nhập để xem hộp thư.</div>';return}
+ l.innerHTML=L.length?L.map(function(m,i){var nw=!m.read||(m.items.length&&!m.claimed);return '<div class="mlR'+(i===cur?' on':'')+(nw?'':' rd')+'" data-i="'+i+'"><b>'+(m.items.length&&!m.claimed?'🎁 ':'')+E(m.title)+'</b><small>'+new Date(m.created).toLocaleDateString('vi-VN')+(m.items.length?(m.claimed?' · đã nhận':' · có quà'):'')+'</small>'+(nw?'<em></em>':'')+'</div>'}).join(''):'<div class="mlE">Hộp thư trống</div>';
+ var m=L[cur];
+ if(!m){d.innerHTML='<div class="mlE">'+(L.length?'Chọn một thư để đọc':'Chưa có thư nào.')+'</div>';return}
+ var h='<h3 style="margin:0 0 4px;color:#ffd98a">'+E(m.title)+'</h3><small style="color:#b9ad92">Ban quản trị · '+new Date(m.created).toLocaleString('vi-VN')+(m.expire?' · hết hạn '+new Date(m.expire).toLocaleDateString('vi-VN'):'')+'</small>';
+ h+='<div style="margin:10px 0;white-space:pre-wrap;word-break:break-word">'+E(m.body)+'</div>';
+ if(m.items.length){h+='<div class="mlGs">'+m.items.map(giftHTML).join('')+'</div>';
+  h+=m.claimed?'<div class="mlN">✔ Đã nhận quà</div>':'<button data-a="get"'+(busy?' disabled':'')+'>🎁 Nhận quà</button><div style="font-size:12px;color:#b9ad92;margin-top:4px">Nhận xong game sẽ tải lại vài giây để cập nhật quà.</div>'}
+ h+='<div class="mlN'+(/^(Lỗi|Không|Mất|Thư )/.test(note)?' er':'')+'" id="mlNote">'+E(note)+'</div>';
+ if(!m.items.length||m.claimed)h+='<button class="g" data-a="del">Xóa thư</button>';
+ d.innerHTML=h}
+function read(m){if(!m||m.read)return;m.read=1;dot();api('/mail/read',{id:m.id}).catch(function(){})}
+function claim(ids){busy=true;note='Đang nhận quà…';draw();var ok=0,sk=[],err='';
+ Promise.resolve(window.__acctPush&&window.__acctPush(true)).catch(function(){}).then(function(){
+  var i=0;function next(){if(i>=ids.length)return;var id=ids[i++];return api('/mail/claim',{id:id}).then(function(r){
+   if(r&&r.ok){ok++;(r.skip||[]).forEach(function(x){sk.push(x)});var m=L.filter(function(q){return q.id===id})[0];if(m){m.claimed=1;m.read=1}}else{err=(r&&r.err)||'Lỗi máy chủ'}
+   if(!err)return next()},function(){err='Mất kết nối máy chủ, hãy thử lại'})}
+  return next()}).then(function(){
+  busy=false;
+  if(ok){window.__noSave=1;note='Đã nhận quà ✔'+(sk.length?' (đã có thú cưỡi nên không tặng lại: '+sk.map(function(x){var c=MAP[x.t+':'+(x.k||'')];return c?c.n:x.k}).join(', ')+')':'')+(err?' · '+err:'')+' — đang cập nhật…';draw();dot();
+   setTimeout(function(){if(window.__acctPull)window.__acctPull();else location.reload()},1400)}
+  else{note=err||'Không nhận được quà';draw()}})}
+function del(ids){busy=true;var n=0;(function next(i){if(i>=ids.length){busy=false;L=L.filter(function(m){return ids.indexOf(m.id)<0||false});if(cur>=L.length)cur=0;note='';draw();dot();return}
+ api('/mail/del',{id:ids[i]}).then(function(r){if(r&&r.ok)n++;next(i+1)},function(){next(i+1)})})(0)}
+function open(){if(!ov)build();ov.style.display='flex';document.body.classList.add('mail-open');note='';draw();poll();if(L[cur])read(L[cur])}
+function close(){if(ov)ov.style.display='none';document.body.classList.remove('mail-open')}
+window.__mailOpen=open;
+function mk(){if(btn)return true;var row=document.getElementById('ftRow'),b=document.createElement('button');b.id='mailBtn';b.dataset.k='mail';b.title='Hộp thư';b.innerHTML='✉️<i></i>';
+ b.addEventListener('click',function(e){e.stopPropagation();open()});
+ if(row){row.appendChild(b);btn=b;return true}
+ if(Date.now()-T0<20000)return false;
+ var s2=document.createElement('style');s2.textContent='#mailBtn{position:absolute;right:390px;top:8px;z-index:5;width:36px;height:36px;border-radius:50%;border:2px solid #ffd98a;background:rgba(0,0,0,.4);font-size:17px;padding:0;cursor:pointer}';document.head.appendChild(s2);
+ var W=document.getElementById('wrap')||document.body;W.appendChild(b);btn=b;return true}
+T0=Date.now();var iv=setInterval(function(){try{if(mk()){clearInterval(iv);dot();poll()}}catch(e){(self.__E||Object)(e)}},500);
+setInterval(function(){try{poll()}catch(e){(self.__E||Object)(e)}},30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
+}catch(err){try{console.error('mail-mod',err)}catch(_){}}})();
 </script>
 </body></html>
 
