@@ -451,7 +451,7 @@ window.__diag={show:show,text:text};
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-17-h';window.__BUILD=BUILD;
+ var BUILD='2026-12-20-a';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -19344,15 +19344,16 @@ function buildRock3D(o){
   var __DC={},__DCN=0,DCH=220;
   function flG(g,x,y,s,cols){var P=[[-7,2],[0,-3],[7,3],[-2,6]],i,p,hx,hy,k,a;g.lineCap='round';for(i=0;i<P.length;i++){p=P[i];hx=x+p[0]*s;hy=y+(p[1]-7)*s;g.strokeStyle='#2f7a35';g.lineWidth=1.1*s;g.beginPath();g.moveTo(hx,y+p[1]*s);g.lineTo(hx,hy);g.stroke();g.fillStyle='#3f9a45';g.beginPath();g.ellipse(hx+2.2*s,y+(p[1]-2.5)*s,2.3*s,1*s,-.5,0,7);g.fill();g.fillStyle=cols[i%cols.length];for(k=0;k<5;k++){a=k*1.2566;g.beginPath();g.arc(hx+Math.cos(a)*2.2*s,hy+Math.sin(a)*2.2*s,1.9*s,0,7);g.fill()}g.fillStyle='#ffd23a';g.beginPath();g.arc(hx,hy,1.3*s,0,7);g.fill()}}
   function msG(g,x,y,s){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y+1*s,9*s,3*s,0,0,7);g.fill();[[-3,0,1],[4,2,.7]].forEach(function(q){var mx=x+q[0]*s,my=y+q[1]*s,k=q[2]*s;g.fillStyle='#f3e8d0';g.fillRect(mx-1.6*k,my-6*k,3.2*k,6*k);g.fillStyle='#d83a2e';g.beginPath();g.ellipse(mx,my-6*k,5.5*k,4*k,0,Math.PI,0);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(mx-2*k,my-8*k,1*k,0,7);g.arc(mx+1.5*k,my-9*k,.9*k,0,7);g.fill()})}
+  function msG2(g,x,y,s){s*=2;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+1*s,9*s,3*s,0,0,7);g.fill();[[-3,0,1],[4,2,.7]].forEach(function(q){var mx=x+q[0]*s,my=y+q[1]*s,k=q[2]*s;g.lineWidth=.7*k;g.strokeStyle='#5a1208';g.fillStyle='#fffbe6';g.fillRect(mx-1.6*k,my-6*k,3.2*k,6*k);g.strokeRect(mx-1.6*k,my-6*k,3.2*k,6*k);g.fillStyle='#ff1a0e';g.beginPath();g.ellipse(mx,my-6*k,5.5*k,4*k,0,Math.PI,0);g.closePath();g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(mx-2*k,my-8*k,1.1*k,0,7);g.arc(mx+1.5*k,my-9*k,1*k,0,7);g.arc(mx+3*k,my-7*k,.8*k,0,7);g.fill()})}
   function pbG(g,x,y,s){[[-6,1,5,3],[1,3,4,2.6],[7,0,3,2]].forEach(function(q,i){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x+q[0]*s,y+(q[1]+1)*s,q[2]*s,q[3]*.7*s,0,0,7);g.fill();g.fillStyle=i%2?'#8d949c':'#9aa1a8';g.beginPath();g.ellipse(x+q[0]*s,y+q[1]*s,q[2]*s,q[3]*s,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x+(q[0]-1)*s,y+(q[1]-1)*s,q[2]*.45*s,q[3]*.4*s,0,0,7);g.fill()})}
   function fnG(g,x,y,s){g.lineCap='round';var i,a,l;for(i=-3;i<=3;i++){a=i*.32;l=(11-Math.abs(i)*1.2)*s;g.strokeStyle=i%2?'#2f8a3c':'#4aa850';g.lineWidth=1.8*s;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.sin(a)*l*.5+i*1.5*s,y-l*.7,x+Math.sin(a)*l*1.3,y-l*Math.cos(a));g.stroke()}}
   var __DCC=[['#ffffff','#ffe27a'],['#ff8fb6','#ffc2d9'],['#8aa8ff','#c9a0ff'],['#ffd23a','#ffb347']];
-  function DSP(v){if(v<4)return spr('dcf'+v,-12,-18,24,28,1.2,2,function(g,x,y,s){flG(g,x,y,s,__DCC[v])});if(v===4)return spr('dcm',-12,-18,24,24,1.2,2,msG);if(v===5)return spr('dcp',-14,-8,28,16,1.2,2,pbG);return spr('dcn',-16,-18,32,22,1.2,2,fnG)}
+  function DSP(v){if(v<4)return spr('dcf'+v,-12,-18,24,28,1.2,2,function(g,x,y,s){flG(g,x,y,s,__DCC[v])});if(v===4)return spr('dcm2',-26,-38,52,46,1.2,2,msG2);if(v===5)return spr('dcp',-14,-8,28,16,1.2,2,pbG);return spr('dcn',-16,-18,32,22,1.2,2,fnG)}
   function dDeco(o){if(BK.spr)sdraw(DSP(o.v),o.x,o.y,o.s)}
   function __dcGet(cx,cy){var k=cx+','+cy,a=__DC[k];if(a)return a;if(__DCN>500){__DC={};__DCN=0}
    var R=seed((((cx*73856093)^(cy*19349663))>>>0)%2147483646+1),n=Math.round((5+R()*4)*(+window.__dcDen||1)),i,j,x,y,t,v,cnt,bx,by,q,bad,bg=ISO.big;a=[];
    for(i=0;i<n;i++){x=cx*DCH+R()*DCH;y=cy*DCH+R()*DCH;t=R();v=t<.5?((R()*4)|0):t<.62?4:t<.78?5:6;cnt=v<4?1+((R()*2)|0):1;
-    for(j=0;j<cnt;j++){if(v<4&&R()<.5)continue;/* [GIẢM HOA 50%] bỏ ngẫu nhiên một nửa số bông hoa, nấm/sỏi/dương xỉ giữ nguyên */bx=x+(R()-.5)*34;by=y+(R()-.5)*16;
+    for(j=0;j<cnt;j++){if(v<4&&R()<.75)continue;/* [GIẢM HOA 50% LẦN 2] bỏ thêm một nửa số bông hoa còn lại (còn 25% so với gốc), nấm/sỏi/dương xỉ giữ nguyên */bx=x+(R()-.5)*34;by=y+(R()-.5)*16;
      if(!inside(bx,by)||nearSea(bx,by,26)||roadD(bx,by)<46)continue;
      bad=false;for(q=0;q<CITIES.length;q++)if(Math.hypot(CITIES[q].x-bx,CITIES[q].y-by)<190){bad=true;break}if(bad)continue;
      if(Math.hypot(bx-HN.x,by-(HN.y+130))<320)continue;
