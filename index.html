@@ -32573,7 +32573,12 @@ var n=0,iv=setInterval(function(){var row=document.getElementById('ftRow');if(!r
   var key=p.d+'|'+p.t;
   if(key!==cur){cur=key;var sp=b.querySelector('.tx span');sp.textContent=p.t;b.classList.add('on');b.classList.toggle('mq',p.t.length>46)}
  }catch(e){(self.__E||Object)(e)}}
- function load(){fetch(API+'/config?t='+Date.now()).then(function(r){var d=r.headers.get('Date');if(d){var sv=Date.parse(d);if(sv)off=sv-Date.now()}return r.json()}).then(function(j){ANN=Array.isArray(j.ann)?j.ann:[];tick()}).catch(function(){})}
+ /* [RESET ALPHA] epoch đổi (máy chủ vừa reset) → xoá bản lưu nhân vật trong điện thoại rồi tải lại để không tự đẩy nhân vật cũ lên lại. Lần đầu chưa có epoch thì chỉ ghi nhớ. */
+ function chkEpoch(e){try{e=String(e||'');var K='game-epoch',cur=localStorage.getItem(K);if(cur===null){localStorage.setItem(K,e);return}if(cur===e)return;
+  window.__noSave=1;
+  [localStorage,sessionStorage].forEach(function(St){var ks=[],i,k;for(i=0;i<St.length;i++){k=St.key(i);if(k==='chibi-rpg'||k==='mp-chars'||k==='mp-classes'||k.indexOf('chibi-rpg:')===0)ks.push(k)}ks.forEach(function(x){St.removeItem(x)})});
+  localStorage.setItem(K,e);(window.__rl||function(){location.reload()})()}catch(er){(self.__E||Object)(er)}}
+ function load(){fetch(API+'/config?t='+Date.now()).then(function(r){var d=r.headers.get('Date');if(d){var sv=Date.parse(d);if(sv)off=sv-Date.now()}return r.json()}).then(function(j){ANN=Array.isArray(j.ann)?j.ann:[];tick();chkEpoch(j.epoch)}).catch(function(){})}
  load();setInterval(load,30000);setInterval(tick,1000);
 }catch(e){try{console.warn('ann-bar',e)}catch(_){}}})();
 </script>
