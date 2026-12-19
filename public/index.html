@@ -32540,3 +32540,40 @@ var n=0,iv=setInterval(function(){var row=document.getElementById('ftRow');if(!r
  clearInterval(iv);tagAll(row);try{new MutationObserver(function(){tagAll(row)}).observe(row,{childList:true})}catch(e){setInterval(function(){tagAll(row)},1500)}},150);
 }catch(err){try{console.error('ft-label',err)}catch(_){}}})();
 </script>
+
+<!-- [THÔNG BÁO CHẠY] CHỈ THÊM MỚI ở cuối file, KHÔNG sửa/xoá/dọn code khác. Lấy "ann" từ /config, đến mốc phút thì hiện thanh loa nhấp nháy 2 phút. -->
+<style id="ann-css">
+#annBar{position:fixed;left:50%;top:8px;transform:translateX(-50%) scale(.9);z-index:2147483000;width:min(94vw,720px);display:none;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;color:#fff;font:700 15px/1.3 system-ui,sans-serif;text-shadow:0 1px 3px #000,0 0 8px rgba(255,255,255,.7);pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s,transform .35s;
+ background:linear-gradient(110deg,#ff2d95,#ff9a00,#ffe600,#27e36a,#18c8ff,#8a4dff,#ff2d95);background-size:300% 100%;animation:annBg 3s linear infinite,annGlow 1s ease-in-out infinite alternate;border:2px solid #fff}
+#annBar.on{display:flex;opacity:1;transform:translateX(-50%) scale(1)}
+#annBar .ic{font-size:26px;flex:none;display:inline-block;animation:annShake .5s ease-in-out infinite;filter:drop-shadow(0 0 6px #fff)}
+#annBar .tx{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+#annBar .tx span{display:inline-block;padding-left:0;animation:none}
+#annBar.mq .tx span{padding-left:100%;animation:annMq 14s linear infinite}
+#annBar .sp{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);background-size:250% 100%;animation:annShine 1.6s linear infinite;mix-blend-mode:overlay}
+#annBar .st{position:absolute;font-size:13px;pointer-events:none;animation:annTw 1.1s ease-in-out infinite}
+@keyframes annBg{to{background-position:300% 0}}
+@keyframes annGlow{from{box-shadow:0 0 8px 2px #ff2d95,0 0 18px 4px rgba(255,230,0,.6)}to{box-shadow:0 0 16px 5px #18c8ff,0 0 32px 10px rgba(138,77,255,.8)}}
+@keyframes annShake{0%,100%{transform:rotate(-14deg) scale(1)}50%{transform:rotate(14deg) scale(1.2)}}
+@keyframes annShine{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes annMq{to{transform:translateX(-100%)}}
+@keyframes annTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+</style>
+<script id="ann-bar">
+(function(){try{
+ var API=window.__apiBase||'https://p01--game-server--627xq2k9qb47.code.run',SHOW=120000,ANN=[],off=0,bar=null,cur='';
+ function mk(){if(bar)return bar;bar=document.createElement('div');bar.id='annBar';
+  var h='<span class="ic">📢</span><div class="tx"><span></span></div><div class="sp"></div>',i;
+  for(i=0;i<7;i++)h+='<i class="st" style="left:'+(6+i*14)+'%;top:'+(i%2?'55%':'6%')+';animation-delay:'+(i*.17).toFixed(2)+'s">'+(i%2?'✦':'✨')+'</i>';
+  bar.innerHTML=h;document.body.appendChild(bar);return bar}
+ function pick(){var now=Date.now()+off,best=null;
+  ANN.forEach(function(a){(a.marks||[]).forEach(function(m){var d=a.t0+m*60000;if(now>=d&&now<d+SHOW&&(!best||d>best.d))best={d:d,t:a.text}})});return best}
+ function tick(){try{var p=pick(),b=mk();
+  if(!p){if(cur){cur='';b.classList.remove('on','mq')}return}
+  var key=p.d+'|'+p.t;
+  if(key!==cur){cur=key;var sp=b.querySelector('.tx span');sp.textContent=p.t;b.classList.add('on');b.classList.toggle('mq',p.t.length>46)}
+ }catch(e){(self.__E||Object)(e)}}
+ function load(){fetch(API+'/config?t='+Date.now()).then(function(r){var d=r.headers.get('Date');if(d){var sv=Date.parse(d);if(sv)off=sv-Date.now()}return r.json()}).then(function(j){ANN=Array.isArray(j.ann)?j.ann:[];tick()}).catch(function(){})}
+ load();setInterval(load,30000);setInterval(tick,1000);
+}catch(e){try{console.warn('ann-bar',e)}catch(_){}}})();
+</script>
