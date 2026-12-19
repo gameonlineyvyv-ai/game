@@ -22475,6 +22475,9 @@ window.__bgBaked={
 
  try{var ISO0=window.__ISO;if(ISO0&&typeof ISO0.bg==='function'&&typeof ISO0.bgTo==='function'){
   var TS=512,PD=2,SC=0,ZK=0,TC=new Map(),LIM=40,POOL=[],lx=null,ly=0,vx=0,vy=0,SG=-1,STALE=null,STT=0;/* [HẾT NHÁY XANH SAU KHI VÀO GAME] xoá cỏ làng xong game xoá bộ nhớ nền → dựng lại từng mảnh, mảnh chưa xong từng bị tô xanh phẳng. Giờ giữ ảnh mảnh cũ làm nền tạm cho tới khi mảnh mới dựng xong. Tắt: xoá các chỗ có STALE */window.__bgTCClear=function(){try{if(TC.size){STALE=new Map(TC);STT=performance.now()}TC.clear();POOL.length=0;PRT=null}catch(e){}};
+   var VIS=null,VIST=0,TOK0=0;function __ldUp(){var d=document;return !!(d.getElementById('spGate')||d.getElementById('acctCover')||d.getElementById('ldMapOv'))}
+   /* [LOÁT ẢNH MAP TRONG MÀN CHỜ] true khi mọi mảnh nền quanh nhân vật đã dựng xong VÀ có đủ ảnh đất/cỏ (không còn mảnh phải dựng lại sau khi vào game). Màn chờ đợi hàm này. Tối đa chờ 12s. */
+   window.__bgTilesOK=function(){try{var now=performance.now();if(!TOK0)TOK0=now;if(now-TOK0>12000)return true;if(!VIS||now-VIST>600)return true;var i,j,t,key;for(j=VIS[2];j<=VIS[3];j++)for(i=VIS[0];i<=VIS[1];i++){if(window.__bgBaked&&window.__bgBaked.state&&window.__bgBaked.state(i,j)===2)continue;t=TC.get(i+','+j);if(!t||t.done<t.nb)return false;if(!t.ok&&(t.n||0)<2)return false}return true}catch(e){return true}};
    function __bgStale(c,key,i,j,w){var o=STALE&&STALE.get(key);if(o&&o.cv&&o.cv.width>0){c.drawImage(o.cv,i*TS-PD,j*TS-PD,w,w);return true}return false}
   function rec(t){if(t&&!t.bad&&t.cv&&POOL.length<24)POOL.push(t.cv)}
   function bld(i,j,sz,w,k,now,rn){
@@ -22503,13 +22506,13 @@ window.__bgBaked={
     if(t.done>=t.nb)t.ok=t.okA&&!t.bad}}
   ISO0.bg=function(){
    window.__bgG0=0;var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(s!==SC){TC.clear();POOL.length=0;SC=s;STALE=null}/* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0;STALE=null}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0;STALE=null}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
-   var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;
+   var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;VIS=[i0,i1,j0,j1];VIST=t0;
    {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */
    var RG=window.BG_RING!=null?+window.BG_RING:(window.__IOSLITE?3:2),need=(i1-i0+1+2*RG)*(j1-j0+1+2*RG);LIM=Math.max(40,need+8);
    if(lx!==null){var ddx=x0-lx,ddy=y0-ly;if(Math.abs(ddx)<400&&Math.abs(ddy)<400){vx=vx*.9+ddx*.1;vy=vy*.9+ddy*.1}else{vx=vy=0}}lx=x0;ly=y0;
    for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
     key=i+','+j;t=TC.get(key);
-    var rn=0;if(t&&t.done>=t.nb&&!t.ok&&(t.n||0)<2&&now-t.t>2500&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;rec(t);t=null}/* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
+    var rn=0;if(t&&t.done>=t.nb&&!t.ok&&(t.n||0)<2&&now-t.t>(__ldUp()?350:2500)&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;(STALE||(STALE=new Map())).set(key,t);STT=performance.now();t=null}/* [HẾT NHÁY XANH] giữ mảnh cũ làm nền tạm lúc dựng lại, không tái chế khung vẽ rồi tô xanh *//* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
     if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
     if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
     if(!t){
@@ -31424,7 +31427,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
 (function(){var c=document.getElementById('cv');if(!c)return;var t0=Date.now(),done=false;
  function show(){if(done)return;done=true;try{c.style.visibility=''}catch(e){(self.__E||Object)(e)}}
  var _s=window.__cvShow;window.__cvShow=function(){if(!done)return;try{_s&&_s()}catch(e){(self.__E||Object)(e)}};
- var iv=setInterval(function(){var ok=false;try{ok=!!(window.__ISO&&window.__ISO.on&&window.__ISO.on())&&typeof mons!=='undefined'&&mons.some(function(m){return m&&m.vnL})/* đã sinh quái map Việt Nam = đã vào map chính */&&(!window.__bgBaked||!window.__bgBaked.ready||window.__bgBaked.ready())/* [SỬA NHÁY XANH] chờ nền dựng xong */}catch(e){(self.__E||Object)(e)}
+ var iv=setInterval(function(){var ok=false;try{ok=!!(window.__ISO&&window.__ISO.on&&window.__ISO.on())&&typeof mons!=='undefined'&&mons.some(function(m){return m&&m.vnL})/* đã sinh quái map Việt Nam = đã vào map chính */&&(!window.__bgBaked||!window.__bgBaked.ready||window.__bgBaked.ready())/* [SỬA NHÁY XANH] chờ nền dựng xong */&&(!window.__bgTilesOK||window.__bgTilesOK())}catch(e){(self.__E||Object)(e)}
   if(ok||Date.now()-t0>5000){clearInterval(iv);setTimeout(show,ok?350:0)}},80)})();
 </script>
 
@@ -31443,6 +31446,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
   if(typeof mons==='undefined'||!mons.some(function(m){return m&&m.vnL}))return false;
   var h=doc.getElementById('hudp');if(!h||!h.offsetWidth)return false;
   if(window.__bgBaked&&window.__bgBaked.ready&&!window.__bgBaked.ready())return false;/* [SỬA NHÁY XANH] chờ nền bản đồ dựng xong (hết mảnh cỏ xanh phẳng) mới gỡ màn chờ */
+   if(window.__bgTilesOK&&!window.__bgTilesOK())return false;/* [LOÁT ẢNH MAP] chờ đủ ảnh đất/cỏ + mảnh nền dựng lại xong ngay trong màn chờ */
   var nw=performance.now(),cx=+window.CAM||0,cy=+window.CAMY||0,lc=window.__gateLC;window.__gateLC=[cx,cy];
   if(lc&&(Math.abs(cx-lc[0])>1||Math.abs(cy-lc[1])>1))return false;
   if(window.__bgGrnT&&nw-window.__bgGrnT<500&&window.__bgGrn>0)return false;
@@ -32352,7 +32356,7 @@ window.__wbDrop=function(m,i){try{
 (function(){try{
 var LB={rkBtn:'Xếp hạng',mtBtn:'Thú cưỡi',hdBtn:'Hoạt động',hudGuild:'Bang hội',hudTopup:'Nạp',cho:'Chợ',shop:'Cửa hàng',news:'Tin mới',pet:'Thú cưng',mail:'Hộp thư',gear:'Cài đặt'};
 var st=document.createElement('style');st.id='ft-label-style';
-st.textContent='#ftRow,#ghRow{row-gap:17px!important;column-gap:9px!important}#ftRow{padding-bottom:12px}'
+st.textContent='#ftRow,#ghRow{row-gap:14px!important;column-gap:9px!important;margin-right:9px}#ftRow{padding-bottom:12px}'
 +'#ftRow>button{overflow:visible!important}'
 +'#ftRow>button[data-lb]::after{content:attr(data-lb);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font:700 9px/1.1 system-ui,sans-serif;color:#ffe9b8;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}'
 +'#ftRow>button svg.ftic{display:block;margin:auto}';
