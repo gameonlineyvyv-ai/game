@@ -19659,7 +19659,7 @@ g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(mx-2.5*k,my-9.7*k,1.
   setInterval(function(){try{
    if(window.__NOKEEPPOS||__rp.done)return;
    var now=Date.now();
-   if(now-__rp.t>30000||(window.__entryEnd&&now-window.__entryEnd>3000)){__rp.done=1;return}/* hết giai đoạn mở game: từ đây người chơi tự đi, không kéo lại nữa */
+   var __lb=!!(document.getElementById('acLobby')||document.getElementById('acctCover'));/* [SỬA VỊ TRÍ] đang ở màn đăng nhập/sảnh thì chưa tính giờ 30s; chỉ hết hạn sau khi đã vào game */if((!__lb&&!window.__entryEnd&&now-__rp.t>300000)||(window.__entryEnd&&now-window.__entryEnd>5000)){__rp.done=1;return}/* hết giai đoạn mở game: từ đây người chơi tự đi, không kéo lại nữa */
    if(!ISO.on()||String(window.MAPID)!=='main')return;
    var p=S&&S.vnPos;
    if(!p||!isFinite(p.x)||!isFinite(p.y)||!inside(p.x,p.y)){if(window.__entryEnd)__rp.done=1;return}
