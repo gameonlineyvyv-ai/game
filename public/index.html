@@ -15559,7 +15559,7 @@ function drawMem(g,L,ap){var o='',W=MW,H=MH;
  o+=BOX(W,H,285,1012,515,265,'nbx',String(g.notice).replace(/</g,'&lt;'),'font-size:'+P(38));
  o+=BOX(W,H,860,256,1730,58,'gh','<span>Phái</span><span>Tên</span><span>Cấp</span><span>Chức vụ</span><span>Cống hiến</span><span>Năng động</span><span>Online</span>');
  o+=BOX(W,H,860,356,1730,950,'sbx',L.map(function(m,i){return row(m,i,g)}).join(''));
- o+='<div class="ab" style="left:'+pc(870,W)+';top:'+pc(1328,H)+';width:'+pc(1710,W)+';height:'+pc(92,H)+'"><button data-a="list">Danh sách bang</button><button data-a="log">Động thái</button><button data-a="leave" class="b">'+(g.role==='chu'&&!g.srv?'Giải tán bang':'Rời bang')+'</button>'+(isSrvChu(g)?'<button data-a="xfer">Nhượng chức</button>':'')+'<span class="sp"></span>'+(canMng(g)?'<button data-a="re" class="'+(roleEdit?'on':'')+'">Chỉnh chức vụ'+(roleEdit?' ✔':'')+'</button><button data-a="app">Xin phép'+(ap?' ('+ap+')':'')+'</button>':'')+'</div>';
+ o+='<div class="ab" style="left:'+pc(870,W)+';top:'+pc(1328,H)+';width:'+pc(1710,W)+';height:'+pc(92,H)+'"><button data-a="list">Danh sách bang</button><button data-a="log">Động thái</button><button data-a="leave" class="b">'+(g.role==='chu'&&!g.srv?'Giải tán bang':'Rời bang')+'</button>'+''/* [SỬA] đã bỏ nút "Nhượng chức" khỏi thanh nút sảnh bang theo yêu cầu (code xử lý data-a="xfer" vẫn giữ nguyên) */+'<span class="sp"></span>'+(canMng(g)?'<button data-a="re" class="'+(roleEdit?'on':'')+'">Chỉnh chức vụ'+(roleEdit?' ✔':'')+'</button><button data-a="app">Xin phép'+(ap?' ('+ap+')':'')+'</button>':'')+'</div>';
  return o}
 function drawSub(g){var W=MW,H=MH,h='',t='',back='mem';
  if(view==='log'){t='Động thái';h=g.log.length?g.log.map(function(x){return '<div class="cdx">'+x+'</div>'}).join(''):'<div class="cdx">Chưa có động thái nào.</div>'}
@@ -15649,7 +15649,7 @@ function onClick(ev){var t=ev.target.closest('[data-a]');if(!t)return;ev.stopPro
    else{g.gw.items.splice(ix,1);var me=(nmv==='Bạn'),meN=null;try{(window.__gRoster||[]).forEach(function(m){if(m.me)meN=m.n})}catch(e){(self.__E||Object)(e)}if(me&&g.srv&&meN&&window.__gGift)window.__gGift(meN,it);else if(me)gwGrant(it);else if(g.srv&&window.__gGift)window.__gGift(nmv,it);
     g.gw.hist.unshift({t:Date.now(),x:(S.name||'Giáo chủ')+' đã phát '+itemText(it)+' cho '+(me?'chính mình':nmv)});g.gw.hist.length=Math.min(g.gw.hist.length,200);
     lg(g,'Phát quà: '+itemText(it)+' → '+nmv);save();try{ui()}catch(e){(self.__E||Object)(e)}key='';toast('Đã phát '+itemText(it)+' cho '+nmv)}}
-  else if(a==='re'){if(view==='hall'&&canMng(g))key='$roles';else roleEdit=!roleEdit}/* [SỬA BẢNG CHỨC VỤ] ở sảnh: mở bảng (1 ô Giáo Chủ + 3 ô Giáo Phó) thay vì chỉ bật/tắt chế độ không hiện gì; ở danh sách thành viên giữ nguyên chế độ cũ */
+  else if(a==='re'){if(canMng(g))key='$roles';else roleEdit=!roleEdit}/* [SỬA v2] nút nằm ở màn hình danh sách thành viên (view mem) chứ không phải sảnh nên trước đó điều kiện view==='hall' không bao giờ đúng *//* [SỬA BẢNG CHỨC VỤ] ở sảnh: mở bảng (1 ô Giáo Chủ + 3 ô Giáo Phó) thay vì chỉ bật/tắt chế độ không hiện gì; ở danh sách thành viên giữ nguyên chế độ cũ */
  else if(a==='rpick'){key='$rsel'}
  else if(a==='rback'){key='$roles'}
  else if(a==='rdel'){var rn=decodeURIComponent(k||'');if(canMng(g)&&rn){g.roles[rn]='Thành viên';lg(g,rn+' → Thành viên');save();key='$roles'}}
