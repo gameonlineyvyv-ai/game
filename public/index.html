@@ -457,7 +457,7 @@ window.__diag={show:show,text:text};
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-20-g';window.__BUILD=BUILD;
+ var BUILD='2026-12-20-h';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -16585,7 +16585,7 @@ try{window.__live&&window.__live.on('pos',function(m){window.__posRx=Date.now();
 }catch(e){try{console.error('map-players',e)}catch(_){(self.__E||Object)(_)}}})();
 </script>
 <script id="ten-nguoi-khac-noi">
-(function(){var T={};
+(function(){if(!window.__SHOW_EDGE_TAGS)return;/* [TẮT BÁO TÊN NGƯỜI CHƠI Ở MÉP MÀN HÌNH] trước đây mỗi người chơi ngoài màn hình hiện 1 thanh xanh "➤ tên · cách N" (đông người sẽ che kín màn hình). Muốn bật lại: đặt window.__SHOW_EDGE_TAGS=1 trước đoạn này */var T={};
 setInterval(function(){try{
  var cv=document.getElementById('cv'),P=window.__opP||{},k,on=String(window.__REALMAP||window.MAPID)==='main';
  for(k in T)if(!on||!P[k]){T[k].remove();delete T[k]}
