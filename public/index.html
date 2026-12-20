@@ -457,7 +457,7 @@ window.__diag={show:show,text:text};
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-20-h';window.__BUILD=BUILD;
+ var BUILD='2026-12-20-i';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -16590,11 +16590,43 @@ var hi=setInterval(function(){var L=window.__plLOD;if(!L||!L.draw)return;clearIn
 setInterval(lodSync,250);
 /* [MÁY CHỦ ĐẨY VỊ TRÍ] có WebSocket thì không gọi /map/sync nữa (chỉ còn khi mất WebSocket) *//* [MỚI] đồng hồ nền (Worker) không bị trình duyệt hãm khi app ở nền */
 var lastPos='',_pm='';
-setInterval(function(){var L=window.__live,cm=mapNow();if(!L||!L.ok)return;if(!SHARED.test(cm)){if(_pm){_pm='';lastPos='';L.send({k:'pos',m:'',x:0,y:0});for(var q in P)delete P[q];window.__opP=P}return}var k=cm+','+Math.round(h.x)+','+Math.round(h.y);if(k!==lastPos){if(_pm!==cm){window.__rosAt=Date.now();window.__rosN=0}lastPos=k;_pm=cm;var s0=(typeof S!=='undefined'&&S)||{};L.send({k:'pos',m:cm,x:Math.round(h.x),y:Math.round(h.y),lv:s0.lv||1,c:s0.cls||'',a:Math.round(h.atk||s0.atk||0)})}if(window.__rosAt&&(window.__rosN||0)<2&&Date.now()-window.__rosAt>((window.__rosN||0)?5000:1500)){window.__rosN=(window.__rosN||0)+1;L.send({k:'ros'})}},150);/* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
-try{window.__live&&(window.__live.on('open',function(){lastPos='';_pm='';window.__msT=0;try{sync()}catch(e){}}),window.__live.on('roster',function(m){if(m.m!==mapNow())return;var np={};(m.list||[]).forEach(function(o){var p=P[o.n]||{x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};p.tx=o.x;p.ty=o.y;p.n=o.n;p.g=o.g||'';p.lv=o.lv||1;if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}np[o.n]=p});for(var k in P)if(!np[k])delete P[k];for(var k2 in np)P[k2]=np[k2];window.__opP=P}),window.__live.on('gone',function(m){if(m&&m.n&&m.m===mapNow()){delete P[m.n];window.__opP=P}}),window.__live.on('top',function(m){if(mapNow()==='main')window.__wbTopAtk=+m.v||0}))}catch(e){}/* [MÁY CHỦ ĐẨY VỊ TRÍ] roster = danh sách lúc vào map · gone = ai rời · top = tấn công cao nhất map */
+setInterval(function(){var L=window.__live,cm=mapNow();if(!L||!L.ok)return;if(!SHARED.test(cm)){if(_pm){_pm='';lastPos='';L.send({k:'pos',m:'',x:0,y:0});for(var q in P)delete P[q];window.__opP=P}return}var k=cm+','+Math.round(h.x)+','+Math.round(h.y);if(k!==lastPos){if(_pm!==cm){window.__rosAt=Date.now();window.__rosN=0}lastPos=k;_pm=cm;var s0=(typeof S!=='undefined'&&S)||{};L.send({k:'pos',m:cm,x:Math.round(h.x),y:Math.round(h.y),lv:s0.lv||1,c:s0.cls||'',a:Math.round(h.atk||s0.atk||0)})}if(window.__rosAt&&(window.__rosN||0)<2&&Date.now()-window.__rosAt>((window.__rosN||0)?5000:1500)){window.__rosN=(window.__rosN||0)+1;L.send({k:'ros'})}if(Date.now()-(window.__rosLast||0)>(Date.now()-(window.__rosAt||0)<12000?1200:5000)){/* 12 giây đầu sau khi vào map: hỏi dồn 1,2 giây/lần cho thấy nhau ngay */window.__rosLast=Date.now();L.send({k:'ros'})}/* [SỬA GẶP NHAU] như game lớn: định kỳ 5 giây xin lại ảnh chụp danh sách người trong map để tự sửa mọi tin bị lỡ */},150);/* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
+setInterval(function(){try{var pr=window.__rosPend;if(pr&&pr.m===mapNow()){window.__rosPend=null;window.__live.fire('roster',pr)}}catch(e){}},300);/* roster tới lúc máy còn đang chuyển map → giữ lại, map khớp thì áp dụng ngay */
+setInterval(function(){try{var L=window.__live;if(!L||!L.ok)window.__msT=window.__msT&&Date.now()-window.__msT<2000?window.__msT:0;sync()}catch(e){}},1500);/* [SỬA GẶP NHAU] đường dự phòng: WebSocket chết thì hỏi /map/sync mỗi ~2 giây; còn nối thì 15 giây/lần làm lưới an toàn *//* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
+try{window.__live&&(window.__live.on('open',function(){lastPos='';_pm='';window.__msT=0;try{sync()}catch(e){}}),window.__live.on('roster',function(m){if(m.m!==mapNow()){window.__rosPend=m;return}window.__rosPend=null;var np={};(m.list||[]).forEach(function(o){var p=P[o.n]||{x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};p.tx=o.x;p.ty=o.y;p.n=o.n;p.g=o.g||'';p.lv=o.lv||1;if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}np[o.n]=p});for(var k in P)if(!np[k])delete P[k];for(var k2 in np)P[k2]=np[k2];window.__opP=P}),window.__live.on('gone',function(m){if(m&&m.n&&m.m===mapNow()){delete P[m.n];window.__opP=P}}),window.__live.on('top',function(m){if(mapNow()==='main')window.__wbTopAtk=+m.v||0}))}catch(e){}/* [MÁY CHỦ ĐẨY VỊ TRÍ] roster = danh sách lúc vào map · gone = ai rời · top = tấn công cao nhất map */
 try{window.__live&&window.__live.on('pos',function(m){window.__posRx=Date.now();var p=P[m.n];if(!p&&m.m===mapNow()&&SHARED.test(m.m)&&m.n&&m.n!==(typeof S!=='undefined'&&S&&S.name)&&isFinite(m.x)&&isFinite(m.y)){p=P[m.n]={x:m.x,y:m.y,tx:m.x,ty:m.y,dir:1,mv:0,ph:Math.random()*6,n:m.n,g:'',lv:1};window.__opP=P;window.__msT=0}if(p&&m.m===mapNow()){p.tx=m.x;p.ty=m.y;p.lt=Date.now();if(m.lv)p.lv=m.lv;if(m.g!=null)p.g=m.g;if(m.c){p.c=m.c;try{window.__nameCls&&window.__nameCls(m.n,m.c)}catch(e){}}}})}catch(e){}
 /* [SỬA] bỏ báo 'rời map' khi pagehide: bấm Home chưa phải thoát game; máy chủ tự gỡ nhân vật khi hết thời gian chờ */
 }catch(e){try{console.error('map-players',e)}catch(_){(self.__E||Object)(_)}}})();
+</script>
+<script id="bao-online">
+(function(){try{
+ /* [BÁO ONLINE] bạn bè / thành viên bang vừa online → chữ giữa màn hình 5 giây (máy chủ đẩy { k:'on', n, f, g } qua /live) */
+ var doc=document,box=null,Q=[],busy=0;
+ var st=doc.createElement('style');
+ st.textContent='#onBox{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}'
+  +'@media (orientation:portrait){#onBox{left:100vw!important;top:0!important;right:auto!important;bottom:auto!important;width:100vh!important;height:100vw!important;transform:rotate(90deg);transform-origin:top left}}'
+  +'.onTip{font:700 20px sans-serif;background:none;padding:2px 6px;text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,0 0 6px #fff;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}'
+  +'.onTip.on{opacity:1;transform:none}';
+ (doc.head||doc.documentElement).appendChild(st);
+ function show(m){
+  if(!box){box=doc.createElement('div');box.id='onBox';doc.body.appendChild(box)}
+  var d=doc.createElement('div');d.className='onTip';
+  d.style.color=(m.g?'#000':'#0a58d6');/* bang (kể cả vừa bang vừa bạn) = đen · chỉ bạn bè = xanh nước biển */
+  d.textContent=String(m.n||'').slice(0,30)+' đã online';
+  box.appendChild(d);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('on')})});
+  setTimeout(function(){d.classList.remove('on');setTimeout(function(){try{d.remove()}catch(e){}},400)},5000);
+  while(box.children.length>4)try{box.firstChild.remove()}catch(e){break}
+ }
+ function hook(){
+  if(!window.__live){setTimeout(hook,500);return}
+  window.__live.on('on',function(m){
+   if(!m||!m.n)return;
+   /* chưa vào game xong (màn chờ còn che) → đợi xong rồi mới hiện */
+   var wait=function(){if(doc.getElementById('spGate')||doc.getElementById('acctCover')){setTimeout(wait,700);return}show(m)};wait()})
+ }
+ hook();
+}catch(e){try{console.error('bao-online',e)}catch(_){}}})();
 </script>
 <script id="ten-nguoi-khac-noi">
 (function(){if(!window.__SHOW_EDGE_TAGS)return;/* [TẮT BÁO TÊN NGƯỜI CHƠI Ở MÉP MÀN HÌNH] trước đây mỗi người chơi ngoài màn hình hiện 1 thanh xanh "➤ tên · cách N" (đông người sẽ che kín màn hình). Muốn bật lại: đặt window.__SHOW_EDGE_TAGS=1 trước đoạn này */var T={};
@@ -31675,7 +31707,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
  function show(){if(done)return;done=true;try{c.style.visibility=''}catch(e){(self.__E||Object)(e)}}
  var _s=window.__cvShow;window.__cvShow=function(){if(!done)return;try{_s&&_s()}catch(e){(self.__E||Object)(e)}};
  var iv=setInterval(function(){var ok=false;try{ok=!!(window.__ISO&&window.__ISO.on&&window.__ISO.on())&&typeof mons!=='undefined'&&mons.some(function(m){return m&&m.vnL})/* đã sinh quái map Việt Nam = đã vào map chính */&&(!window.__bgBaked||!window.__bgBaked.ready||window.__bgBaked.ready())/* [SỬA NHÁY XANH] chờ nền dựng xong */&&(!window.__bgTilesOK||window.__bgTilesOK())}catch(e){(self.__E||Object)(e)}
-  if(ok||Date.now()-t0>5000){clearInterval(iv);setTimeout(show,ok?350:0)}},80)})();
+  if(ok||Date.now()-t0>300000){clearInterval(iv);setTimeout(show,ok?350:0)}},80)})();
 </script>
 
 <script id="gate-mod">
@@ -31712,7 +31744,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
   if(!seen){if(Date.now()-t0>180000)end();return}
   if(!gate){mount();if(!gate){end();return}}
   ok=ready()?ok+1:0;
-  if((ok>=10&&Date.now()-tg>900)||Date.now()-tg>30000)end()/* [SỬA] tối đa giữ cổng 10s -> 30s (lag thì không lộ map xanh + HUD đơn giản) */
+  if((ok>=10&&Date.now()-tg>900)||Date.now()-tg>300000)end()/* [SỬA] tối đa giữ cổng 10s -> 30s (lag thì không lộ map xanh + HUD đơn giản) */
  }catch(e){}},100);
  var t0=Date.now();
 }catch(e){try{console.error('gate-mod',e)}catch(_){}}})();
