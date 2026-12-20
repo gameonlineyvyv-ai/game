@@ -11352,8 +11352,38 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
    c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
   function bigSw(tt,alpha,glowAdd){if(alpha<=.002)return;c.save();c.translate(cv.F[0]*p.sx*fs,cv.F[1]*p.sy*fs);if(v<0)c.scale(-1,1);c.scale(fs,fs);
    drawSwordLayers(thetaV(tt,v),p.s*mulV(tt),alpha,glowAdd);c.restore()}
-  function heldSw(tt,alpha,glowAdd){var q=pose(tt);if(alpha<=.002)return;
+ 
+ var HANG=40,HL1=34,HL2=44,HW=6.4;/* [SỬA v15] CÁN ĐAO VẼ BẰNG CODE (khung trước): HANG = góc cán so với phương ngang (độ, + là chúc xuống phải) · HL1 = đoạn cán sau nắm tay · HL2 = đoạn cán tới chắn đao · HW = nửa bề ngang cán (đơn vị ảnh gốc) */
+ function drawHandleV(cv){
+  var k=cv.w/cv.f.w,a=HL1*k,b=HL2*k,hw=HW*k,ow=hw+2.4*k,i,x;
+  c.save();c.translate(cv.F[0],cv.F[1]);c.rotate(HANG*Math.PI/180);c.lineCap='round';c.lineJoin='round';
+  /* tua lá sau chuôi */
+  function leaf(len,wd,rot){c.save();c.translate(-a-6*k,0);c.rotate(rot);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-len*.25,-wd,-len*.7,-wd*.8,-len,0);c.bezierCurveTo(-len*.7,wd*.8,-len*.25,wd,0,0);c.closePath();
+   var lg=c.createLinearGradient(-len,0,0,0);lg.addColorStop(0,'#e6ffa4');lg.addColorStop(1,'#6fd043');c.fillStyle=lg;c.fill();c.strokeStyle='#1d4d1c';c.lineWidth=2.2*k;c.stroke();
+   c.strokeStyle='rgba(235,255,190,.8)';c.lineWidth=1.1*k;c.beginPath();c.moveTo(-3*k,0);c.lineTo(-len*.85,0);c.stroke();c.restore()}
+  leaf(30*k,9*k,-.28);leaf(38*k,11*k,.02);leaf(30*k,9*k,.3);
+  /* thân cán: viền đậm + ruột xanh có chuyển sáng tối */
+  c.strokeStyle='#1d4d1c';c.lineWidth=2*ow;c.beginPath();c.moveTo(-a,0);c.lineTo(b,0);c.stroke();
+  var g=c.createLinearGradient(0,-hw,0,hw);g.addColorStop(0,'#b6f26a');g.addColorStop(.45,'#55b93c');g.addColorStop(1,'#2a7426');
+  c.strokeStyle=g;c.lineWidth=2*hw;c.beginPath();c.moveTo(-a,0);c.lineTo(b,0);c.stroke();
+  /* dây quấn chéo */
+  for(x=-a+4*k;x<b-6*k;x+=10.5*k){
+   c.strokeStyle='rgba(22,80,24,.85)';c.lineWidth=2.2*k;c.beginPath();c.moveTo(x,-hw);c.lineTo(x-5.5*k,hw);c.stroke();
+   c.strokeStyle='rgba(210,255,150,.55)';c.lineWidth=1*k;c.beginPath();c.moveTo(x+2.5*k,-hw+.4*k);c.lineTo(x-3*k,hw-.4*k);c.stroke()}
+  /* chắn đao (đĩa răng cưa) ở chỗ cán gặp lưỡi */
+  var R=15*k,gx=b-3*k;c.beginPath();
+  for(i=0;i<20;i++){var an=i/20*6.2832,rr=i%2?R*.78:R;c.lineTo(gx+Math.cos(an)*rr*.42,Math.sin(an)*rr)}
+  c.closePath();c.fillStyle='#1d4d1c';c.fill();c.save();c.translate(gx,0);c.scale(.36,1);
+  var dg=c.createRadialGradient(-2*k,-4*k,1*k,0,0,R*.9);dg.addColorStop(0,'#f2fbe9');dg.addColorStop(.6,'#a8c1a2');dg.addColorStop(1,'#5f7f5c');
+  c.beginPath();c.arc(0,0,R*.82,0,6.2832);c.fillStyle=dg;c.fill();c.restore();
+  /* đầu chuôi tròn */
+  c.beginPath();c.arc(-a-1*k,0,ow+1.6*k,0,6.2832);c.fillStyle='#1d4d1c';c.fill();
+  var pg=c.createRadialGradient(-a-3*k,-3*k,1*k,-a-1*k,0,ow+1*k);pg.addColorStop(0,'#f2fbe9');pg.addColorStop(.6,'#a8c1a2');pg.addColorStop(1,'#5f7f5c');
+  c.beginPath();c.arc(-a-1*k,0,ow-.6*k,0,6.2832);c.fillStyle=pg;c.fill();
+  c.restore()}
+ function heldSw(tt,alpha,glowAdd){var q=pose(tt);if(alpha<=.002)return;
     function pass(){c.save();c.scale(p.sx*fs,p.sy*fs);c.translate(0,dyA(tt)*cv.hh);c.translate(cv.F[0],cv.F[1]);c.scale(q.s,q.s);c.translate(-cv.F[0],-cv.F[1]);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+     if(v>0)drawHandleV(cv);
      c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
     c.save();c.globalAlpha=alpha;pass();if(glowAdd>0){c.globalCompositeOperation='lighter';c.globalAlpha=glowAdd*alpha;pass()}c.restore()}
   function sw(){/* [SỬA] dùng CHÍNH cây đao cầm trên tay của khung trước/sau, phóng to gấp GROW lần quanh nắm tay rồi bổ xuống; không dùng ảnh đao khung trái/phải */
@@ -26144,15 +26174,15 @@ hb.addEventListener('pointermove',function(e){if(!held)return;var c=upDist(e)>60
 function hEnd(){if(!held)return;held=0;var c=cz;cz=0;hb.classList.remove('on');hb.textContent='Nhấn giữ để nói';if(rec)recStop(!c)}
 hb.addEventListener('pointerup',hEnd);hb.addEventListener('pointercancel',hEnd);hb.addEventListener('lostpointercapture',hEnd);
 setVM(vm);
- pop.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var nm=pop.dataset.n,a=b.dataset.a;pop.style.display='none';
+ pop.addEventListener('click',function(e){if(performance.now()-(pop.__t0||0)<600)return;/* [SỬA] bảng vừa hiện ra ngay dưới ngón tay → cú chạm nhả tay bị tính thành bấm trúng nút (hay trúng Kết bạn) rồi bảng tắt luôn = nháy. Bỏ qua mọi cú bấm trong 0,6s đầu */var b=e.target.closest('[data-a]');if(!b)return;var nm=pop.dataset.n,a=b.dataset.a;pop.style.display='none';
   if(a==='w'){D.to=nm;if(!open)openCh('rieng');setCh('rieng');g('chIn').focus()}
   else if(a==='t'){var _S=window.__SOC;if(!_S)note('Chưa kết nối máy chủ');else _S.invite(nm).then(function(r){if(r&&r.ok){note('Đã gửi lời mời vào đội cho '+nm);sys('Bạn đã mời '+nm+' vào đội')}else note((r&&r.err)||'Không mời được')})}
-  else if(a==='trade'){close();if(window.__trade)window.__trade.open(nm)}else if(a==='info'){showInfo(nm)}else if(a==='back'){showPop(nm,pop.dataset.m)}else if(a==='duel'){close();if(window.__duel)window.__duel.open(nm,npc(nm));else sys('Bạn đã gửi lời thách đấu tới '+nm)}else if(a==='cs'){close();if(window.__duel&&window.__duel.vendetta)window.__duel.vendetta(nm,npc(nm));else sys('Không thể cừu sát lúc này')}else if(a==='f'){var _K=window.__SOC;if(!_K)note('Chưa kết nối máy chủ');else _K.friendReq(nm).then(function(r){if(r&&r.ok){sys(r.done?'Bạn và '+nm+' đã là bạn bè':'Đã gửi lời kết bạn tới '+nm);try{if(open&&D.cur==='ban')renderList(false)}catch(x){(self.__E||Object)(x)}}else note((r&&r.err)||'Không gửi được')})}else if(a==='gi'){if(npc(nm).bang)sys(nm+' đã có lãnh địa');else if(!guildOf()){note('Bạn chưa vào lãnh địa nên không thể mời');sys('Bạn chưa vào lãnh địa nên không thể mời '+nm)}else{var _G=window.__SOC;if(!_G||!_G.gInvite)note('Chưa kết nối máy chủ');else _G.gInvite(nm).then(function(r){if(r&&r.ok){note('Đã gửi lời mời vào lãnh địa cho '+nm);sys('Bạn đã mời '+nm+' vào lãnh địa')}else note((r&&r.err)||'Không mời được')})}}else if(a==='rec'){pickAudio()}else if(a==='retry'){warmMic()}});
+  else if(a==='trade'){close();if(window.__trade)window.__trade.open(nm)}else if(a==='info'){showInfo(nm)}else if(a==='back'){showPop(nm,pop.dataset.m)}else if(a==='duel'){close();if(window.__duel)window.__duel.open(nm,npc(nm));else sys('Bạn đã gửi lời thách đấu tới '+nm)}else if(a==='cs'){close();if(window.__duel&&window.__duel.vendetta)window.__duel.vendetta(nm,npc(nm));else sys('Không thể cừu sát lúc này')}else if(a==='f'){var _K=window.__SOC;window.__frPend=window.__frPend||{};if(!_K)note('Chưa kết nối máy chủ');else if(window.__frPend[nm]&&Date.now()-window.__frPend[nm]<60000)note('Đã gửi lời kết bạn cho '+nm+' rồi, đang chờ họ đồng ý');else _K.friendReq(nm).then(function(r){if(r&&r.ok){if(!r.done)window.__frPend[nm]=Date.now();note(r.done?'Bạn và '+nm+' đã là bạn bè':'Đã gửi lời kết bạn tới '+nm+' — chờ họ đồng ý');sys(r.done?'Bạn và '+nm+' đã là bạn bè':'Đã gửi lời kết bạn tới '+nm);/* [SỬA] hiện thông báo to giữa màn hình (trước chỉ ghi 1 dòng chat nhỏ nên bấm xong chỉ thấy hộp thoại nháy tắt), chặn bấm lặp trong 60s */try{if(open&&D.cur==='ban')renderList(false)}catch(x){(self.__E||Object)(x)}}else note((r&&r.err)||'Không gửi được')})}else if(a==='gi'){if(npc(nm).bang)sys(nm+' đã có lãnh địa');else if(!guildOf()){note('Bạn chưa vào lãnh địa nên không thể mời');sys('Bạn chưa vào lãnh địa nên không thể mời '+nm)}else{var _G=window.__SOC;if(!_G||!_G.gInvite)note('Chưa kết nối máy chủ');else _G.gInvite(nm).then(function(r){if(r&&r.ok){note('Đã gửi lời mời vào lãnh địa cho '+nm);sys('Bạn đã mời '+nm+' vào lãnh địa')}else note((r&&r.err)||'Không mời được')})}}else if(a==='rec'){pickAudio()}else if(a==='retry'){warmMic()}});
 }
 function showPop(nm,mode){if(nm===me())return;var p=npc(nm);mode=mode||'full';pop.dataset.n=nm;pop.dataset.m=mode;/* [SỬA] mode 'chat' = bấm tên ở kênh chat: chỉ Xem thông tin / Kết bạn / Mời vào lãnh địa · mode 'full' = bấm người ngoài map: đủ mục */
- pop.innerHTML='<b>'+esc(nm)+'</b><small>Sức mạnh '+p.sm.toLocaleString('vi-VN')+(p.bang?' · Bang '+esc(p.bang):'')+'</small><div class="pg"><button type="button" class="tr" data-a="trade">Giao dịch</button><button type="button" data-a="info">Xem thông tin</button><button type="button" data-a="duel">Thách đấu</button><button type="button" data-a="cs" style="background:linear-gradient(#e5525a,#9c1f2a);color:#fff;border-color:#ffb3b8">Cừu sát</button><button type="button" data-a="f">Kết bạn</button><button type="button" data-a="w">Chat riêng</button><button type="button" data-a="t">Mời vào đội</button>'+(p.bang&&mode!=='chat'?'':'<button type="button" class="gi" data-a="gi">Mời vào lãnh địa</button>')+'</div><button type="button" class="x" onclick="this.parentNode.style.display=\'none\'">Đóng</button>';
+ pop.innerHTML='<b>'+esc(nm)+'</b><small>Sức mạnh '+p.sm.toLocaleString('vi-VN')+(p.bang?' · Bang '+esc(p.bang):'')+'</small><div class="pg"><button type="button" class="tr" data-a="trade">Giao dịch</button><button type="button" data-a="info">Xem thông tin</button><button type="button" data-a="duel">Thách đấu</button><button type="button" data-a="cs" style="background:linear-gradient(#e5525a,#9c1f2a);color:#fff;border-color:#ffb3b8">Cừu sát</button><button type="button" data-a="f">Kết bạn</button><button type="button" data-a="w">Chat riêng</button><button type="button" data-a="t">Mời vào đội</button>'+(p.bang&&mode!=='chat'?'':'<button type="button" class="gi" data-a="gi">Mời vào lãnh địa</button>')+'</div><button type="button" class="x" onclick="if(performance.now()-(this.parentNode.__t0||0)<600)return;this.parentNode.style.display=\'none\'">Đóng</button>';
  if(mode==='chat'){['trade','duel','cs','w','t'].forEach(function(a){var b=pop.querySelector('[data-a="'+a+'"]');if(b)b.remove()})}
- pop.style.display='block'}
+ pop.style.display='block';pop.__t0=performance.now()}
 var EQS=[['ao','Áo','🥋'],['quan','Quần','👖'],['giay','Giày','🥾'],['vuKhi','Vũ khí','⚔️'],['lenhBai','Áo choàng','🧥'],['nhan','Nhẫn','💍'],['ngocBoi','Ngọc bội','🔮'],['gangTay','Găng tay','🧤'],['dayChuyen','Dây chuyền','📿'],['hoPhu','Hộ phù','🧿']];
 function hs(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function npcEquip(nm,p){var base=Math.max(1,Math.min(15,Math.ceil(p.sm/6700)));return EQS.map(function(q){var v=hs(nm+'|'+q[0])%3-1,t=Math.max(1,Math.min(15,base+v)),gd=hs(nm)%2?'nu':'nam',n;try{n=window.__forgeName?window.__forgeName(q[0],t,gd):q[1]+' bậc '+t}catch(e){n=q[1]+' bậc '+t}return{ic:q[2],slot:q[1],n:n,t:t}})}
