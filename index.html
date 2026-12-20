@@ -22322,6 +22322,7 @@ function place(){if(POS)return POS;var V=window.__VN;if(!V||!V.cities||!V.cities
  var ct=V.cities[CITY],shops=null,F=null;try{shops=window.__shopPos&&window.__shopPos()}catch(e){(self.__E||Object)(e)}try{F=window.__rokFeat&&window.__rokFeat()}catch(e){(self.__E||Object)(e)}
  function good(x,y,strict){
   if(!V.inside(x,y)||!V.inside(x-140,y)||!V.inside(x+140,y)||!V.inside(x,y+30)||!V.inside(x,y-120))return false;
+  try{var BB=V.bai;if(BB)for(var bj=0;bj<BB.length;bj++){var bb=BB[bj],rr=Math.max(bb.rx||0,bb.ry||0)*1.3+(strict?320:120);if(Math.hypot(x-bb.x,(y-bb.y)*1.15)<rr)return false}}catch(e){(self.__E||Object)(e)}/* [SỬA] Lò Rèn + bác thợ rèn phải xa mọi bãi quái */
   if(!strict)return true;
   try{SC.lineWidth=220;if(V.paths&&V.paths.road&&SC.isPointInStroke(V.paths.road,x,y))return false;if(V.paths&&V.paths.river&&SC.isPointInStroke(V.paths.river,x,y))return false}catch(e){(self.__E||Object)(e)}
   var i;if(shops)for(i=0;i<shops.length;i++)if(shops[i]&&Math.hypot(x-shops[i][0],y-shops[i][1])<360)return false;
@@ -22330,7 +22331,8 @@ function place(){if(POS)return POS;var V=window.__VN;if(!V||!V.cities||!V.cities
   for(i=0;i<V.cities.length;i++)if(i!==CITY&&Math.hypot(x-V.cities[i].x,y-V.cities[i].y)<400)return false;
   return true}
  var pass,k,a,x,y;
- for(pass=1;pass>=0;pass--)for(k=0;k<24;k++){a=(Math.PI+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12);x=ct.x+Math.cos(a)*DIST;y=ct.y+Math.sin(a)*DIST;if(good(x,y,pass)){POS=[x,y];return POS}}
+ var DS=[DIST,DIST+250,DIST-200,DIST+500],di;
+ for(pass=1;pass>=0;pass--)for(di=0;di<DS.length;di++)for(k=0;k<24;k++){a=(Math.PI+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12);x=ct.x+Math.cos(a)*DS[di];y=ct.y+Math.sin(a)*DS[di];if(good(x,y,pass)){POS=[x,y];return POS}}
  POS=[ct.x-DIST,ct.y];return POS}
 function hsr(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)}
 function draw(){var p=POS;if(!p||!IMG.complete||!IMG.naturalWidth)return;
