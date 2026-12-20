@@ -11228,6 +11228,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   var face=Math.abs(a.x)>.15?a.x<0:(near?near.x<h.x:!!h.face);
   var vv=0;/* [PHÁ ĐỊA ĐAO 4 HƯỚNG] vv: 1 = chém xuống (khung TRƯỚC), -1 = chém lên (khung SAU), 0 = trái/phải. Cùng luật chọn hướng với đánh thường */
   try{var _fw=__RT.fwd(a.x,a.y);if(!(Math.abs(_fw[0])>Math.abs(_fw[1])*.8))vv=_fw[1]>0?1:-1}catch(e){(self.__E||Object)(e)}
+  if(!vv&&!window.__aimV&&(h.dir===0||h.dir===1))vv=h.dir===0?1:-1;/* [SỬA PHÁ ĐỊA] nhân vật đang quay mặt thẳng / quay lưng thì LUÔN dùng khung trước / sau (đao cầm trên tay phóng to), không rơi sang khung trái/phải dù quái nằm lệch bên */
   if(vv&&!cutV(vv))vv=0;
   var sg=face?-1:1,dx=0;
   if(!vv&&near&&((near.x-h.x)*sg>0))dx=sg*Math.max(0,Math.min(70,nd-150));/* lao tới gần quái một chút trong lúc nhảy */
@@ -11318,10 +11319,17 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   return THE+(t0-THE)*ease((t-1.5)/.25)}
  function mulV(t){if(t<.2)return M0;if(t<.5)return M0+(1-M0)*ease((t-.2)/.3);if(t<1.5)return 1;if(t<1.75)return 1+(M0-1)*ease((t-1.5)/.25);return M0}
  function hiA(t){if(t<.2)return 0;if(t<.34)return ease((t-.2)/.14);if(t<1.62)return 1;if(t<1.75)return 1-ease((t-1.62)/.13);return 0}/* chuyển mượt từ đao nhỏ trên tay sang đại đao nét */
+ /* [SỬA PHÁ ĐỊA TRƯỚC/SAU – ĐAO CẦM TRÊN TAY] điểm giữa lưỡi đao: chính cây đao trong khung trước/sau, xoay quanh nắm tay và phóng to theo p.s */
+ function wpA(t,v){/* góc xoay (độ) của đao quanh nắm tay, tính từ lúc cầm yên. TRƯỚC: giơ thẳng lên trời rồi bổ thẳng xuống đất (hướng về người chơi). SAU: gạt ra sau rồi bổ lên phía trước mặt (lên màn hình, nơi đất nứt) */
+  var up=v>0?-140:-130,dn=v>0?55:-40;
+  if(t<.16)return 0;if(t<.5)return up*ease((t-.16)/.34);if(t<.92)return up;
+  if(t<1.06){var u=(t-.92)/.14;return up+(dn-up)*u*u}
+  if(t<1.5)return dn+(v>0?1:-1)*2*Math.sin((t-1.06)*26)*Math.exp(-(t-1.06)*9);return dn*(1-ease((t-1.5)/.25))}
  function swordPtV(rx,ry,p){var cv=cutV(J.v),K=KK(),PS=PSc();if(!cv)return {x:h.x,y:h.y-p.z-60*PS};
-  var th=thetaV(J.t,J.v),s=p.s*mulV(J.t),fs=cv.fs,cs=Math.cos(th),sn=Math.sin(th),m=J.v<0?-1:1,
-   lx=(rx*cs-ry*sn)*K*s*fs*m,ly=(rx*sn+ry*cs)*K*s*fs,gx=cv.F[0]*p.sx*fs,gy=cv.F[1]*p.sy*fs;
-  return {x:h.x+(gx+lx)*PS,y:h.y-p.z+(2.5+gy+ly)*PS}}
+  var fs=cv.fs,C=cv.C,Fx=cv.F[0],Fy=cv.F[1],Tx=cv.ox+C.td[0]*K,Ty=cv.oy+C.td[1]*K,
+   a=wpA(J.t,J.v)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),mx=(Tx-Fx)*.6,my=(Ty-Fy)*.6,sc=p.s,
+   lx=(mx*cs-my*sn)*sc,ly=(mx*sn+my*cs)*sc;
+  return {x:h.x+(Fx+lx)*p.sx*fs*PS,y:h.y-p.z+(2.5+(Fy+ly)*p.sy*fs)*PS}}
  function drawSwordLayersV(thv,sa,s,alpha,glowAdd,part){
   var K=KK(),PS=PSc(),eff=K*s*PS*(typeof DPR==='number'?DPR:1),l=lvl(eff),pl=getImg('pole',l),bl=getImg('blade',l);
   c.save();c.rotate(thv);c.scale(sa,1);c.scale(K*s,K*s);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.globalAlpha=alpha;
@@ -11342,9 +11350,13 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
    c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
   function bigSw(tt,alpha,glowAdd){if(alpha<=.002)return;c.save();c.translate(cv.F[0]*p.sx*fs,cv.F[1]*p.sy*fs);if(v<0)c.scale(-1,1);c.scale(fs,fs);
    drawSwordLayers(thetaV(tt,v),p.s*mulV(tt),alpha,glowAdd);c.restore()}
-  function sw(){var ha=hiA(t);oldSw(1-ha);if(ha<=0)return;
-   if(p.slash||(t>1.06&&t<1.2)){for(var g=3;g>=1;g--){c.save();c.globalCompositeOperation='lighter';bigSw(t-g*.02,.22*(1-(g-1)*.28)*(p.slash?1:clamp(1-(t-1.06)/.14)),.4);c.restore()}}
-   bigSw(t,ha,p.glow)}
+  function heldSw(tt,alpha,glowAdd){var q=pose(tt);if(alpha<=.002)return;
+    function pass(){c.save();c.scale(p.sx*fs,p.sy*fs);c.translate(cv.F[0],cv.F[1]);c.rotate(wpA(tt,v)*Math.PI/180);c.scale(q.s,q.s);c.translate(-cv.F[0],-cv.F[1]);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+     c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
+    c.save();c.globalAlpha=alpha;pass();if(glowAdd>0){c.globalCompositeOperation='lighter';c.globalAlpha=glowAdd*alpha;pass()}c.restore()}
+  function sw(){/* [SỬA] dùng CHÍNH cây đao cầm trên tay của khung trước/sau, phóng to gấp GROW lần quanh nắm tay rồi bổ xuống; không dùng ảnh đao khung trái/phải */
+   if(p.slash||(t>1.06&&t<1.2)){for(var g=3;g>=1;g--){heldSw(t-g*.02,.22*(1-(g-1)*.28)*(p.slash?1:clamp(1-(t-1.06)/.14)),.4)}}
+   heldSw(t,1,p.glow)}
   body();
   if(v>0){arm();sw()}else{sw();arm()}/* khung trước = tay rồi đao · khung sau = đao rồi tay */
   c.restore();c.globalAlpha=1;
@@ -16536,7 +16548,7 @@ function sync(){
  var _lv=!!(window.__live&&window.__live.ok),_pa=_lv&&Date.now()-(window.__posRx||0)<2500,_gap=_lv?15000:5000;if(document.hidden)_gap=_lv?30000:5000;/* [GIẢM GỌI] có WebSocket: máy chủ đẩy vị trí + biết ai còn nối, nên chỉ làm tươi danh sách 3 giây/lần (ở nền 20 giây/lần) *//* ở nền: chỉ cần báo còn sống, 5 giây/lần */if(sent===cur&&Date.now()-(window.__msT||0)<_gap)return;/* [SỬA] có vị trí về trực tiếp → giãn 3 giây; không có → hỏi mỗi 0,6 giây (1,5 giây nếu đang một mình) */window.__msT=Date.now();
   busy=1;
  api('/map/sync',{m:cur,x:Math.round(h.x),y:Math.round(h.y),lv:(S&&S.lv)||1,c:(S&&S.cls)||'',a:Math.round(h.atk||(S&&S.atk)||0)/* [BOSS THẾ GIỚI] gửi tấn công để máy chủ tìm người mạnh nhất map */}).then(function(r){
-  busy=0;if(mapNow()!==cur)return;sent=cur;if(!r||!r.ok)return;try{if(cur==='main')window.__wbTopAtk=+r.top||0}catch(e){(self.__E||Object)(e)}/* [BOSS THẾ GIỚI] tấn công cao nhất map (máy chủ trả) */var seen={};
+  busy=0;if(mapNow()!==cur)return;sent=cur;if(!r||!r.ok)return;try{if(cur==='main')window.__wbTopAtk=+r.top||0}catch(e){(self.__E||Object)(e)}/* [BOSS THẾ GIỚI] tấn công cao nhất map (máy chủ trả) */if(!Array.isArray(r.list))return;/* [SỬA GẶP NHAU CHẬM] máy chủ đẩy vị trí qua WebSocket nên /map/sync không trả danh sách; trước đây coi như 'không còn ai' và xoá hết người đứng yên, chỉ khi họ cử động mới hiện lại */var seen={};
   (r.list||[]).slice(0,SHOW_MAX).forEach(function(o){seen[o.n]=1;var p=P[o.n];
    if(!p)p=P[o.n]={x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};
    if(!(p.lt&&Date.now()-p.lt<1500)){p.tx=o.x;p.ty=o.y}p.n=o.n;p.g=o.g||'';p.lv=o.lv||1;if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}});
@@ -16578,7 +16590,7 @@ var hi=setInterval(function(){var L=window.__plLOD;if(!L||!L.draw)return;clearIn
 setInterval(lodSync,250);
 /* [MÁY CHỦ ĐẨY VỊ TRÍ] có WebSocket thì không gọi /map/sync nữa (chỉ còn khi mất WebSocket) *//* [MỚI] đồng hồ nền (Worker) không bị trình duyệt hãm khi app ở nền */
 var lastPos='',_pm='';
-setInterval(function(){var L=window.__live,cm=mapNow();if(!L||!L.ok)return;if(!SHARED.test(cm)){if(_pm){_pm='';lastPos='';L.send({k:'pos',m:'',x:0,y:0});for(var q in P)delete P[q];window.__opP=P}return}var k=cm+','+Math.round(h.x)+','+Math.round(h.y);if(k!==lastPos){lastPos=k;_pm=cm;var s0=(typeof S!=='undefined'&&S)||{};L.send({k:'pos',m:cm,x:Math.round(h.x),y:Math.round(h.y),lv:s0.lv||1,c:s0.cls||'',a:Math.round(h.atk||s0.atk||0)})}},150);
+setInterval(function(){var L=window.__live,cm=mapNow();if(!L||!L.ok)return;if(!SHARED.test(cm)){if(_pm){_pm='';lastPos='';L.send({k:'pos',m:'',x:0,y:0});for(var q in P)delete P[q];window.__opP=P}return}var k=cm+','+Math.round(h.x)+','+Math.round(h.y);if(k!==lastPos){if(_pm!==cm){window.__rosAt=Date.now();window.__rosN=0}lastPos=k;_pm=cm;var s0=(typeof S!=='undefined'&&S)||{};L.send({k:'pos',m:cm,x:Math.round(h.x),y:Math.round(h.y),lv:s0.lv||1,c:s0.cls||'',a:Math.round(h.atk||s0.atk||0)})}if(window.__rosAt&&(window.__rosN||0)<2&&Date.now()-window.__rosAt>((window.__rosN||0)?5000:1500)){window.__rosN=(window.__rosN||0)+1;L.send({k:'ros'})}},150);/* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
 try{window.__live&&(window.__live.on('open',function(){lastPos='';_pm='';window.__msT=0;try{sync()}catch(e){}}),window.__live.on('roster',function(m){if(m.m!==mapNow())return;var np={};(m.list||[]).forEach(function(o){var p=P[o.n]||{x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};p.tx=o.x;p.ty=o.y;p.n=o.n;p.g=o.g||'';p.lv=o.lv||1;if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}np[o.n]=p});for(var k in P)if(!np[k])delete P[k];for(var k2 in np)P[k2]=np[k2];window.__opP=P}),window.__live.on('gone',function(m){if(m&&m.n&&m.m===mapNow()){delete P[m.n];window.__opP=P}}),window.__live.on('top',function(m){if(mapNow()==='main')window.__wbTopAtk=+m.v||0}))}catch(e){}/* [MÁY CHỦ ĐẨY VỊ TRÍ] roster = danh sách lúc vào map · gone = ai rời · top = tấn công cao nhất map */
 try{window.__live&&window.__live.on('pos',function(m){window.__posRx=Date.now();var p=P[m.n];if(!p&&m.m===mapNow()&&SHARED.test(m.m)&&m.n&&m.n!==(typeof S!=='undefined'&&S&&S.name)&&isFinite(m.x)&&isFinite(m.y)){p=P[m.n]={x:m.x,y:m.y,tx:m.x,ty:m.y,dir:1,mv:0,ph:Math.random()*6,n:m.n,g:'',lv:1};window.__opP=P;window.__msT=0}if(p&&m.m===mapNow()){p.tx=m.x;p.ty=m.y;p.lt=Date.now();if(m.lv)p.lv=m.lv;if(m.g!=null)p.g=m.g;if(m.c){p.c=m.c;try{window.__nameCls&&window.__nameCls(m.n,m.c)}catch(e){}}}})}catch(e){}
 /* [SỬA] bỏ báo 'rời map' khi pagehide: bấm Home chưa phải thoát game; máy chủ tự gỡ nhân vật khi hết thời gian chờ */
