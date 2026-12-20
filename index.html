@@ -21280,7 +21280,9 @@ window.__shop={open:open,close:close,items:SHOP};
 <script id="death-vlm">
 (function(){try{
 var DEAD_MS=10000,SAFE_MS=3000,COST=1,LOSS_PCT=.01,LOSS_MAX=35000,noH=false;/* chết rơi LOSS_PCT (1%) vàng đang có, tối đa LOSS_MAX (35k) */
-var st=null,ready=false,pass=false,safe=0,dlg=null,hint=null,shown=false;
+var st=null,ready=false,pass=false,safe=0,dlg=null,hint=null,shown=false,bypass=false;
+/* [SỬA] chết thì tự đóng cửa hàng/lò rèn (z-index 9999 đè lên bảng hồi sinh làm đơ game) */
+function closeOv(){try{var f=document.getElementById('forgeShop');if(f&&f.classList.contains('show')){var b=document.getElementById('forgeClose');bypass=true;try{if(b)b.click()}finally{bypass=false}if(f.classList.contains('show')){f.classList.remove('show');f.setAttribute('aria-hidden','true')}}}catch(e){(self.__E||Object)(e)}}
 var $=function(id){return document.getElementById(id)};
 var W=function(){return document.getElementById('wrap')||document.body};
 function skip(){var m=String(window.MAPID||'');return m.indexOf('mp:trac-')===0||m==='mp:vantieu'}
@@ -21318,7 +21320,7 @@ function upd(){if(!st)return;build();var q=quick(),left=waitLeft(),ok=left<=0;
  var txt=q?'Chọn nơi hồi sinh (Bùa Hồi Sinh Nhanh)':(ok?'Chọn nơi hồi sinh':'Hồi sinh được sau '+left+' giây');
  if(shown){var e=$('ddS');if(e)e.textContent=txt+(st.loss?' · Rơi mất '+st.loss.toLocaleString('vi-VN')+' vàng':'');dlg.querySelectorAll('.b').forEach(function(b){b.disabled=!ok;b.style.opacity=ok?'':'.45'})}
  else{hint.style.display='block';hint.textContent=ok?'Bạn đã ngã · chạm màn hình để hồi sinh':'Bạn đã ngã · chạm màn hình để hồi sinh (còn '+left+'s)'}}
-function enter(){var loss=Math.min(LOSS_MAX,Math.floor((S.gold||0)*LOSS_PCT));st={t:performance.now(),loss:loss};if(loss>0){S.gold-=loss;try{window.__gd&&window.__gd.gold(h,loss,{died:1})}catch(e){(self.__E||Object)(e)}try{save()}catch(e){(self.__E||Object)(e)}try{say('-'+loss.toLocaleString('vi-VN')+' 🪙 rơi mất',h.x,h.y-100,'#ffd23d')}catch(e){(self.__E||Object)(e)}}clearIn();shown=false;build();if(quick())show();else upd()}
+function enter(){var loss=Math.min(LOSS_MAX,Math.floor((S.gold||0)*LOSS_PCT));st={t:performance.now(),loss:loss};if(loss>0){S.gold-=loss;try{window.__gd&&window.__gd.gold(h,loss,{died:1})}catch(e){(self.__E||Object)(e)}try{save()}catch(e){(self.__E||Object)(e)}try{say('-'+loss.toLocaleString('vi-VN')+' 🪙 rơi mất',h.x,h.y-100,'#ffd23d')}catch(e){(self.__E||Object)(e)}}clearIn();closeOv();shown=false;build();if(quick())show();else upd()}
 function respawn(kind){if(!st)return;if(waitLeft()>0)return;
  if(kind==='here'){if((S.gem||0)<COST){msg('Không đủ ngọc xanh');return}
   S.gem-=COST;st=null;hideAll();h.hp=h.max;try{if(S.hp){h.max=S.hp;h.hp=h.max}}catch(e){(self.__E||Object)(e)}h.hitT=0;safe=performance.now()+SAFE_MS;
@@ -21331,14 +21333,14 @@ function hook(){
  clearIn();try{h.cd=Math.max(h.cd,.3);h.atkT=Math.min(h.atkT,0)}catch(e){(self.__E||Object)(e)}
  return true}
 window.__dead={noHalve:function(){var v=noH;noH=false;return v},hook:hook,is:function(){return !!st},safe:function(){return performance.now()<safe}};
-function blk(e){if(!st)return;if(dlg&&dlg.contains(e.target))return;e.stopImmediatePropagation();try{if(e.cancelable)e.preventDefault()}catch(x){(self.__E||Object)(x)}
+function blk(e){if(!st||bypass)return;if(dlg&&dlg.contains(e.target))return;try{if(e.target&&e.target.closest&&e.target.closest('#forgeClose'))return}catch(x){}/* nút X cửa hàng luôn bấm được */e.stopImmediatePropagation();try{if(e.cancelable)e.preventDefault()}catch(x){(self.__E||Object)(x)}
  if(e.type==='pointerdown'||e.type==='mousedown'||e.type==='touchstart'||e.type==='keydown')show()}
 ['pointerdown','pointermove','mousedown','mousemove','touchstart','touchmove','click','keydown'].forEach(function(n){window.addEventListener(n,blk,{capture:true,passive:false})});
 (function(){var _hd=window.heroDraw;if(typeof _hd!=='function')return;
  window.heroDraw=function(){if(!st)return _hd.apply(this,arguments);c.save();try{c.filter='grayscale(1) brightness(.35)'}catch(e){(self.__E||Object)(e)}try{return _hd.apply(this,arguments)}finally{c.restore()}}})();
 (function(){var _s=window.say;if(typeof _s!=='function')return;
  window.say=function(t){if((st||performance.now()<safe)&&(t==='CHẶN!'||t==='NÉ!'))return;return _s.apply(this,arguments)}})();
-setInterval(function(){try{if(h.hp>0)ready=true;if(st)upd()}catch(e){(self.__E||Object)(e)}},250);
+setInterval(function(){try{if(h.hp>0)ready=true;if(st){closeOv();upd()}}catch(e){(self.__E||Object)(e)}},250);
 }catch(err){try{console.error('death-vlm',err)}catch(_){(self.__E||Object)(_)}}})();
 </script>
 
