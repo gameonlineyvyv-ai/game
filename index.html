@@ -3681,7 +3681,7 @@ window.__credit=function(k,n){if(!window.__crOK)return false;/* [BẢO MẬT] ch
    icon=(icon&&ICONS[icon.k]&&ICONS[icon.k][icon.i]!=null)?{k:icon.k,i:icon.i}:{k:'flag',i:0};
    const cost=costOf(icon);
    if(S.guild)return flash('Bạn đã có lãnh địa',false),false;
-   if(name.length<3||name.length>16)return flash('Tên bang dài 3-16 ký tự',false),false;
+   if(name.length<3||name.length>30)return flash('Tên bang dài 3-30 ký tự',false),false;/* [SỬA] tên lãnh địa tối đa 30 ký tự (trước 16) */
    if(have(cost)<cost.n)return flash('Cần '+fmt(cost.n)+(cost.cur==='gold'?' vàng':' ngọc xanh')+' để lập bang với icon này',false),false;
    if(cost.cur==='gold')S.gold-=cost.n;else S.gem-=cost.n;
    S.guild={id:newId(),name:name,icon:icon,role:'chu',lv:1,fund:0,mine:0,npc:false};apply();save();try{ui()}catch(e){(self.__E||Object)(e)}flash('Đã lập bang '+name,true);return true},
@@ -3717,7 +3717,7 @@ window.__credit=function(k,n){if(!window.__crOK)return false;/* [BẢO MẬT] ch
    t+='<div class="row"><b><span>Chưa gia nhập lãnh địa</span></b><small>Lập bang riêng: chọn icon (cờ 10 màu: 10.000.000 vàng · hoa quả: 15.000.000 vàng · vũ khí / con vật: 1.000 ngọc xanh) hoặc gia nhập một bang có sẵn.</small>'
     +'<div style="margin-top:6px">'+catBtns+'</div><div style="margin-top:2px">'+icBtns+'</div>'
     +'<small style="display:block;margin-top:4px">Icon đã chọn: '+iconHTML(iconDraft,20)+' · Phí lập bang: <b style="display:inline">'+costTxt(ccost)+'</b>'+(okc?'':' <span style="color:#c0392b">(không đủ)</span>')+'</small>'
-    +'<div style="margin-top:6px;display:flex;gap:4px;align-items:center"><input id="gName" maxlength="16" placeholder="Tên bang (3-16 ký tự)" value="'+nameDraft.replace(/"/g,'&quot;')+'" style="flex:1;min-width:0;padding:5px;font-size:13px;border:2px solid #c4ae8e;border-radius:5px">'
+    +'<div style="margin-top:6px;display:flex;gap:4px;align-items:center"><input id="gName" maxlength="30" placeholder="Tên bang (3-30 ký tự)" value="'+nameDraft.replace(/"/g,'&quot;')+'" style="flex:1;min-width:0;padding:5px;font-size:13px;border:2px solid #c4ae8e;border-radius:5px">'
     +'<button type="button" data-g="create" '+'style="font-size:12px;font-weight:800;padding:5px 8px;margin:2px 3px 2px 0'+(okc?'"':';opacity:.55" disabled')+'>Lập bang</button></div></div>';
    t+='<div class="row"><b><span>Lãnh địa có sẵn</span></b><div style="margin-top:6px"><input id="gSearch" placeholder="🔍 Tìm theo tên hoặc ID bang" value="'+searchDraft.replace(/"/g,'&quot;')+'" style="width:100%;box-sizing:border-box;padding:5px;font-size:13px;border:2px solid #c4ae8e;border-radius:5px"></div><div id="gList">'+window.__guildListHTML(searchDraft)+'</div></div>';
   }else{
@@ -26444,7 +26444,7 @@ window.__liveMic={start:start,stop:stop,on:function(){return on},pcs:function(){
  G.create=function(name,icon){
   name=String(name||'').replace(/\s+/g,' ').trim();
   var ic=icon&&COST[icon.k]?icon:{k:'flag',i:0},c=COST[ic.k];
-  if(S.guild||name.length<3||name.length>16||((c[0]==='gold'?S.gold:S.gem)||0)<c[1])return oc.call(G,name,icon);
+  if(S.guild||name.length<3||name.length>30||((c[0]==='gold'?S.gold:S.gem)||0)<c[1])return oc.call(G,name,icon);
   if(GB)return false;GB=1;
   if(window.__svOn&&window.__svOn()){/* [MÁY CHỦ TÍNH] máy chủ trừ phí lập bang */
    var made=null;window.__svCall('/guild/create',{name:name,icon:ic,sv:1},function(r){made=oc.call(G,name,ic);if(S.guild){S.guild.id=r.guild.id;S.guild.srv=1}}).then(function(r){GB=0;if(!r||!r.ok)flash((r&&r.err)||'Không lập được bang',false);redraw()});return false}
