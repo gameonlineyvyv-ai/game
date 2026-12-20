@@ -11355,7 +11355,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
      c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
     c.save();c.globalAlpha=alpha;pass();if(glowAdd>0){c.globalCompositeOperation='lighter';c.globalAlpha=glowAdd*alpha;pass()}c.restore()}
   function sw(){/* [SỬA] dùng CHÍNH cây đao cầm trên tay của khung trước/sau, phóng to gấp GROW lần quanh nắm tay rồi bổ xuống; không dùng ảnh đao khung trái/phải */
-   if(p.slash||(t>1.06&&t<1.2)){for(var g=3;g>=1;g--){heldSw(t-g*.02,.22*(1-(g-1)*.28)*(p.slash?1:clamp(1-(t-1.06)/.14)),.4)}}
+   /* [SỬA] chỉ MỘT cây đao đang cầm trên tay phóng to rồi bổ xuống, không vẽ thêm bóng mờ / khung nào khác */
    heldSw(t,1,p.glow)}
   body();
   if(v>0){arm();sw()}else{sw();arm()}/* khung trước = tay rồi đao · khung sau = đao rồi tay */
@@ -16542,6 +16542,7 @@ var api=function(p,b,k){return window.__acctApi?window.__acctApi(p,b||{},k):Prom
 function mapNow(){return String(window.__REALMAP||window.MAPID||'')}
 function hue(s){var x=0;s=String(s||'');for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return x%360}
 function sync(){
+ return;/* [MÁY CHỦ LÀ NGUỒN DUY NHẤT] không còn hỏi danh sách qua CSDL / đường dự phòng: danh sách người chơi chỉ do máy chủ gửi qua /live (roster 3 giây/lần + pos + gone) */
  if(busy)return;/* [SỬA] bấm Home vẫn tiếp tục báo 'tôi còn online' cho máy chủ (trước đây ngừng hẳn khi app ở nền → nhân vật biến mất) */
  var cur=mapNow();if(!SHARED.test(cur)){P={};window.__opP=P;if(sent){sent='';busy=1;api('/map/sync',{m:''}).catch(function(){}).then(function(){busy=0})}return}
  if(sent&&sent!==cur){P={};window.__opP=P;window.__msT=0}/* đổi map → xoá người map cũ, hỏi ngay */
@@ -16552,7 +16553,7 @@ function sync(){
   (r.list||[]).slice(0,SHOW_MAX).forEach(function(o){seen[o.n]=1;var p=P[o.n];
    if(!p)p=P[o.n]={x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};
    if(!(p.lt&&Date.now()-p.lt<1500)){p.tx=o.x;p.ty=o.y}p.n=o.n;p.g=o.g||'';p.lv=o.lv||1;if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}});
-  for(var k in P)if(!seen[k]&&!(P[k].lt&&Date.now()-P[k].lt<4000))delete P[k];window.__opP=P}).catch(function(){busy=0})}
+  if(!(window.__live&&window.__live.ok))for(var k in P)if(!seen[k]&&!(P[k].lt&&Date.now()-P[k].lt<4000))delete P[k];/* [SỬA] đang nối WebSocket thì máy chủ đẩy là nguồn đúng: KHÔNG xoá người theo danh sách CSDL (CSDL ghi trễ 5-10 giây nên làm người mới vào biến mất) */window.__opP=P}).catch(function(){busy=0})}
 function step(p){var dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
  if(d>260){p.x=p.tx;p.y=p.ty;d=0}else if(d>.5){var k=Math.min(1,.08+d*.0006);p.x+=dx*k;p.y+=dy*k;p.dist=(p.dist||0)+Math.hypot(dx*k,dy*k)}
  p.mv=d>3;if(Math.abs(dx)>2)p.dir=dx>0?1:-1}
@@ -16590,9 +16591,8 @@ var hi=setInterval(function(){var L=window.__plLOD;if(!L||!L.draw)return;clearIn
 setInterval(lodSync,250);
 /* [MÁY CHỦ ĐẨY VỊ TRÍ] có WebSocket thì không gọi /map/sync nữa (chỉ còn khi mất WebSocket) *//* [MỚI] đồng hồ nền (Worker) không bị trình duyệt hãm khi app ở nền */
 var lastPos='',_pm='';
-setInterval(function(){var L=window.__live,cm=mapNow();if(!L||!L.ok)return;if(!SHARED.test(cm)){if(_pm){_pm='';lastPos='';L.send({k:'pos',m:'',x:0,y:0});for(var q in P)delete P[q];window.__opP=P}return}var k=cm+','+Math.round(h.x)+','+Math.round(h.y);if(k!==lastPos){if(_pm!==cm){window.__rosAt=Date.now();window.__rosN=0}lastPos=k;_pm=cm;var s0=(typeof S!=='undefined'&&S)||{};L.send({k:'pos',m:cm,x:Math.round(h.x),y:Math.round(h.y),lv:s0.lv||1,c:s0.cls||'',a:Math.round(h.atk||s0.atk||0)})}if(window.__rosAt&&(window.__rosN||0)<2&&Date.now()-window.__rosAt>((window.__rosN||0)?5000:1500)){window.__rosN=(window.__rosN||0)+1;L.send({k:'ros'})}if(Date.now()-(window.__rosLast||0)>(Date.now()-(window.__rosAt||0)<12000?1200:5000)){/* 12 giây đầu sau khi vào map: hỏi dồn 1,2 giây/lần cho thấy nhau ngay */window.__rosLast=Date.now();L.send({k:'ros'})}/* [SỬA GẶP NHAU] như game lớn: định kỳ 5 giây xin lại ảnh chụp danh sách người trong map để tự sửa mọi tin bị lỡ */},150);/* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
+setInterval(function(){var L=window.__live,cm=mapNow();if(!L||!L.ok)return;if(!SHARED.test(cm)){if(_pm){_pm='';lastPos='';L.send({k:'pos',m:'',x:0,y:0});for(var q in P)delete P[q];window.__opP=P}return}var k=cm+','+Math.round(h.x)+','+Math.round(h.y);if(k!==lastPos){if(_pm!==cm){window.__rosAt=Date.now();window.__rosN=0}lastPos=k;_pm=cm;var s0=(typeof S!=='undefined'&&S)||{};L.send({k:'pos',m:cm,x:Math.round(h.x),y:Math.round(h.y),lv:s0.lv||1,c:s0.cls||'',a:Math.round(h.atk||s0.atk||0)})}if(window.__rosAt&&(window.__rosN||0)<2&&Date.now()-window.__rosAt>((window.__rosN||0)?5000:1500)){window.__rosN=(window.__rosN||0)+1;L.send({k:'ros'})}},150);/* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
 setInterval(function(){try{var pr=window.__rosPend;if(pr&&pr.m===mapNow()){window.__rosPend=null;window.__live.fire('roster',pr)}}catch(e){}},300);/* roster tới lúc máy còn đang chuyển map → giữ lại, map khớp thì áp dụng ngay */
-setInterval(function(){try{var L=window.__live;if(!L||!L.ok)window.__msT=window.__msT&&Date.now()-window.__msT<2000?window.__msT:0;sync()}catch(e){}},1500);/* [SỬA GẶP NHAU] đường dự phòng: WebSocket chết thì hỏi /map/sync mỗi ~2 giây; còn nối thì 15 giây/lần làm lưới an toàn *//* [GẶP NHAU CHẬM] sau khi vào map xin lại danh sách người chơi 2 lần (1,5s và 5s) */
 try{window.__live&&(window.__live.on('open',function(){lastPos='';_pm='';window.__msT=0;try{sync()}catch(e){}}),window.__live.on('roster',function(m){if(m.m!==mapNow()){window.__rosPend=m;return}window.__rosPend=null;var np={};(m.list||[]).forEach(function(o){var p=P[o.n]||{x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};p.tx=o.x;p.ty=o.y;p.n=o.n;p.g=o.g||'';p.lv=o.lv||1;if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}np[o.n]=p});for(var k in P)if(!np[k])delete P[k];for(var k2 in np)P[k2]=np[k2];window.__opP=P}),window.__live.on('gone',function(m){if(m&&m.n&&m.m===mapNow()){delete P[m.n];window.__opP=P}}),window.__live.on('top',function(m){if(mapNow()==='main')window.__wbTopAtk=+m.v||0}))}catch(e){}/* [MÁY CHỦ ĐẨY VỊ TRÍ] roster = danh sách lúc vào map · gone = ai rời · top = tấn công cao nhất map */
 try{window.__live&&window.__live.on('pos',function(m){window.__posRx=Date.now();var p=P[m.n];if(!p&&m.m===mapNow()&&SHARED.test(m.m)&&m.n&&m.n!==(typeof S!=='undefined'&&S&&S.name)&&isFinite(m.x)&&isFinite(m.y)){p=P[m.n]={x:m.x,y:m.y,tx:m.x,ty:m.y,dir:1,mv:0,ph:Math.random()*6,n:m.n,g:'',lv:1};window.__opP=P;window.__msT=0}if(p&&m.m===mapNow()){p.tx=m.x;p.ty=m.y;p.lt=Date.now();if(m.lv)p.lv=m.lv;if(m.g!=null)p.g=m.g;if(m.c){p.c=m.c;try{window.__nameCls&&window.__nameCls(m.n,m.c)}catch(e){}}}})}catch(e){}
 /* [SỬA] bỏ báo 'rời map' khi pagehide: bấm Home chưa phải thoát game; máy chủ tự gỡ nhân vật khi hết thời gian chờ */
