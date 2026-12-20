@@ -11235,7 +11235,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   var sl=Math.max(-.22,Math.min(.22,(near?(near.y-h.y)/Math.max(60,Math.abs(near.x-h.x)):a.y*.2)*sg));
   if(vv)sl=0;
   J={t:0,face:face,x0:h.x,y0:h.y,dx:dx,hit:false,sl:sl,tgt:[],ph:null,tip:[],v:vv};
-  say('Phá Địa!',h.x,h.y-78,'#b6f46a')};
+  say('Phá Địa! ['+(vv>0?'TRƯỚC':vv<0?'SAU':'TRÁI/PHẢI')+']',h.x,h.y-78,'#b6f46a')};/* [TẠM] nhãn chẩn đoán đường vẽ – xoá phần [..] khi xong */
 
  function impact(){
   J.hit=true;var sg=J.face?-1:1,x0=h.x+sg*30,y0=h.y+1,n=16,off=0,pts=[],i;
@@ -11320,16 +11320,18 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
  function mulV(t){if(t<.2)return M0;if(t<.5)return M0+(1-M0)*ease((t-.2)/.3);if(t<1.5)return 1;if(t<1.75)return 1+(M0-1)*ease((t-1.5)/.25);return M0}
  function hiA(t){if(t<.2)return 0;if(t<.34)return ease((t-.2)/.14);if(t<1.62)return 1;if(t<1.75)return 1-ease((t-1.62)/.13);return 0}/* chuyển mượt từ đao nhỏ trên tay sang đại đao nét */
  /* [SỬA PHÁ ĐỊA TRƯỚC/SAU – ĐAO CẦM TRÊN TAY] điểm giữa lưỡi đao: chính cây đao trong khung trước/sau, xoay quanh nắm tay và phóng to theo p.s */
- function wpA(t,v){/* góc xoay (độ) của đao quanh nắm tay, tính từ lúc cầm yên. TRƯỚC: giơ thẳng lên trời rồi bổ thẳng xuống đất (hướng về người chơi). SAU: gạt ra sau rồi bổ lên phía trước mặt (lên màn hình, nơi đất nứt) */
-  var up=v>0?-140:-130,dn=v>0?55:-40;
-  if(t<.16)return 0;if(t<.5)return up*ease((t-.16)/.34);if(t<.92)return up;
-  if(t<1.06){var u=(t-.92)/.14;return up+(dn-up)*u*u}
-  if(t<1.5)return dn+(v>0?1:-1)*2*Math.sin((t-1.06)*26)*Math.exp(-(t-1.06)*9);return dn*(1-ease((t-1.5)/.25))}
+ function wpA(t,v){return 0}/* [SỬA v14] skill 3 phái 9 trước/sau: KHÔNG xoay đao nữa, giữ nguyên 1 khung đao cầm trên tay */
+ function dyA(t){/* [SỬA v14] độ dịch dọc của đao (tỉ lệ chiều cao khung): nhấc thẳng lên rồi chặt thẳng xuống, nảy nhẹ, rồi về chỗ cũ. Chỉnh DYUP (nhấc cao) / DYDN (chém sâu) */
+  var DYUP=-.5,DYDN=.25;
+  if(t<.16)return 0;if(t<.5)return DYUP*ease((t-.16)/.34);if(t<.92)return DYUP;
+  if(t<1.06){var u=(t-.92)/.14;return DYUP+(DYDN-DYUP)*u*u}
+  if(t<1.5)return DYDN+.02*Math.sin((t-1.06)*26)*Math.exp(-(t-1.06)*9);
+  return DYDN*(1-ease((t-1.5)/.25))}
  function swordPtV(rx,ry,p){var cv=cutV(J.v),K=KK(),PS=PSc();if(!cv)return {x:h.x,y:h.y-p.z-60*PS};
   var fs=cv.fs,C=cv.C,Fx=cv.F[0],Fy=cv.F[1],Tx=cv.ox+C.td[0]*K,Ty=cv.oy+C.td[1]*K,
    a=wpA(J.t,J.v)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),mx=(Tx-Fx)*.6,my=(Ty-Fy)*.6,sc=p.s,
    lx=(mx*cs-my*sn)*sc,ly=(mx*sn+my*cs)*sc;
-  return {x:h.x+(Fx+lx)*p.sx*fs*PS,y:h.y-p.z+(2.5+(Fy+ly)*p.sy*fs)*PS}}
+  return {x:h.x+(Fx+lx)*p.sx*fs*PS,y:h.y-p.z+(2.5+(Fy+ly+dyA(J.t)*cv.hh)*p.sy*fs)*PS}}
  function drawSwordLayersV(thv,sa,s,alpha,glowAdd,part){
   var K=KK(),PS=PSc(),eff=K*s*PS*(typeof DPR==='number'?DPR:1),l=lvl(eff),pl=getImg('pole',l),bl=getImg('blade',l);
   c.save();c.rotate(thv);c.scale(sa,1);c.scale(K*s,K*s);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.globalAlpha=alpha;
@@ -11351,7 +11353,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   function bigSw(tt,alpha,glowAdd){if(alpha<=.002)return;c.save();c.translate(cv.F[0]*p.sx*fs,cv.F[1]*p.sy*fs);if(v<0)c.scale(-1,1);c.scale(fs,fs);
    drawSwordLayers(thetaV(tt,v),p.s*mulV(tt),alpha,glowAdd);c.restore()}
   function heldSw(tt,alpha,glowAdd){var q=pose(tt);if(alpha<=.002)return;
-    function pass(){c.save();c.scale(p.sx*fs,p.sy*fs);c.translate(cv.F[0],cv.F[1]);c.rotate(wpA(tt,v)*Math.PI/180);c.scale(q.s,q.s);c.translate(-cv.F[0],-cv.F[1]);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    function pass(){c.save();c.scale(p.sx*fs,p.sy*fs);c.translate(0,dyA(tt)*cv.hh);c.translate(cv.F[0],cv.F[1]);c.scale(q.s,q.s);c.translate(-cv.F[0],-cv.F[1]);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
      c.drawImage(C.wpn,0,0,cw,ch,cv.ox,cv.oy,cv.w,cv.hh);c.restore()}
     c.save();c.globalAlpha=alpha;pass();if(glowAdd>0){c.globalCompositeOperation='lighter';c.globalAlpha=glowAdd*alpha;pass()}c.restore()}
   function sw(){/* [SỬA] dùng CHÍNH cây đao cầm trên tay của khung trước/sau, phóng to gấp GROW lần quanh nắm tay rồi bổ xuống; không dùng ảnh đao khung trái/phải */
