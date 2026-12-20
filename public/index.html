@@ -26142,7 +26142,7 @@ function renderList(stick){var ls=g('chLs'),a=D.m[D.cur],ch=chOf(D.cur),h='';
   var nm=o.me?o.name:o.name,tag=o.guild?'<em>['+esc(o.guild)+']</em>':'';
   var who=D.cur==='rieng'?(o.me?'Bạn → '+esc(o.toName||''):esc(o.name)+' → Bạn'):esc(nm);
   /* [NHẠC GAME + ICON CHAT] CHỈ SỬA ĐÚNG CHỖ ĐƯỢC YÊU CẦU, KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC */var mav='';if(o.me)try{var bg=getComputedStyle(document.getElementById('avt')).backgroundImage;if(bg&&bg!=='none')mav=bg.replace(/"/g,"'")}catch(e){(self.__E||Object)(e)}
-  h+='<div class="m '+(o.me?'me ':'')+D.cur+'"><div class="av"'+(o.me?'':' data-n="'+esc(o.name)+'"')+(mav?' style="background-image:'+mav+';background-size:cover;background-position:center"':'')+'>'+(mav?'':o.av)+'<u>'+o.lv+'</u></div><div class="tx"><div class="nm" style="color:'+ch.c+'"'+(o.me?'':' data-n="'+esc(o.name)+'"')+'>'+who+tag+'<span class="tm">'+o.t+'</span></div>'+bub(o)+'</div></div>'});
+  h+='<div class="m '+(o.me?'me ':'')+D.cur+'"><div class="av'+(o.me?' mine':'')+'"'+(o.me?'':' data-n="'+esc(o.name)+'"')+(mav?' style="background-image:'+mav+';background-size:cover;background-position:center"':'')+'>'+(mav?'':o.av)+'<u>'+o.lv+'</u></div><div class="tx"><div class="nm" style="color:'+ch.c+'"'+(o.me?'':' data-n="'+esc(o.name)+'"')+'>'+who+tag+'<span class="tm">'+o.t+'</span></div>'+bub(o)+'</div></div>'});
  ls.innerHTML=h;if(stick||near)ls.scrollTop=ls.scrollHeight}
 var EMO=['😀','😄','😂','🤣','😊','😍','😘','😎','🤔','😮','😢','😭','😡','🥳','😴','🙄','😜','😉','👍','👎','👏','🙏','💪','🔥','❤️','💔','🎉','⚔️','🗡️','🏹','🛡️','🐉','💎','🪙'];
 var QUICK=['Cần đội đánh boss, ai vào không?','Tuyển thành viên lãnh địa, vào nhé!','Bán trang bị giá tốt, ib mình!','Cho mình đi chung với!','Cảm ơn mọi người nhiều nha 😊','Mình cần giúp, ai rảnh không?'];
@@ -26417,7 +26417,7 @@ window.__liveMic={start:start,stop:stop,on:function(){return on},pcs:function(){
   var bw=b-a+1,bh=f-e+1,sz=Math.max(bw,bh*.8)*1.06,sx=a+bw/2-sz/2,sy=e-sz*.04;
   var o=document.createElement('canvas');o.width=o.height=96;var q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(im,sx,sy,sz,sz,0,0,96,96);
   return 'url('+o.toDataURL('image/png')+')'}
- function avFor(cls){if(AVC[cls])return AVC[cls];if(LD[cls])return null;var u=src(cls);if(!u)return null;LD[cls]=1;
+ function avFor(cls){if(AVC[cls])return AVC[cls];/* [ICON NGƯỜI KHÁC = ICON GỐC] phái 1 (Kiếm khách) không có ảnh phái riêng: ảnh góc trái là ảnh mặc định, nên người khác cũng phải thấy đúng ảnh đó thay vì emoji */if(cls==='phai-1')return AVC[cls]='url(assets/001_2118c036.webp)';if(LD[cls])return null;var u=src(cls);if(!u)return null;LD[cls]=1;
   var done=function(im){try{AVC[cls]=crop(im)}catch(e){AVC[cls]='url('+(typeof u==='string'?u:im.src)+')'}};
   if(typeof u!=='string'){done(u);return AVC[cls]}
   var im=new Image();im.onload=function(){done(im)};im.onerror=function(){LD[cls]=0};im.src=u;return null}
@@ -26427,8 +26427,28 @@ window.__liveMic={start:start,stop:stop,on:function(){return on},pcs:function(){
    el.style.backgroundImage=bg;el.style.backgroundSize='cover';el.style.backgroundPosition='center';
    for(var i=el.childNodes.length-1;i>=0;i--){var c=el.childNodes[i];if(c.nodeType===3)el.removeChild(c)}/* bỏ emoji, giữ số cấp */
    el.setAttribute('data-avok','1')})}catch(e){}}
- /* [GIẢM LAG] bỏ vòng quét 500ms chạy mãi; chỉ vẽ lại avatar khi DOM đổi, gộp tối đa ~1 lần/0,7s */var rq=0;sched=function(){if(rq)return;rq=1;setTimeout(function(){rq=0;paint()},700)};try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}sched();
+ window.__avForCls=avFor;/* [GIẢM LAG] bỏ vòng quét 500ms chạy mãi; chỉ vẽ lại avatar khi DOM đổi, gộp tối đa ~1 lần/0,7s */var rq=0;sched=function(){if(rq)return;rq=1;setTimeout(function(){rq=0;paint()},700)};try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}sched();
 }catch(e){try{console.error('chat-av-phai',e)}catch(_){}}})();
+</script>
+<script id="chat-av-me">
+/* [SỬA ICON CHAT CỦA MÌNH] Icon của mình luôn đồng bộ với ảnh đại diện góc trái, tự cập nhật khi đổi phái / ảnh tải xong; chưa có thì lấy ảnh đầu phái hiện tại */
+(function(){try{
+ var rq=0,SZ='cover';
+ function mine(){
+  var avt=document.getElementById('avt'),bg='';
+  try{if(avt&&avt.classList.contains('avt-ok')){bg=getComputedStyle(avt).backgroundImage}}catch(e){}
+  if(!bg||bg==='none'){try{var cl=String((window.S&&window.S.cls)||'');if(cl&&window.__avForCls)bg=window.__avForCls(cl)||''}catch(e){}}
+  if(!bg||bg==='none'){try{bg=getComputedStyle(avt).backgroundImage}catch(e){}}
+  return bg}
+ function paint(){rq=0;try{var bg=mine();if(!bg||bg==='none')return;
+  document.querySelectorAll('.av.mine').forEach(function(el){
+   if(el.__bg===bg)return;el.__bg=bg;el.style.backgroundImage=bg;el.style.backgroundSize=SZ;el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';
+   for(var i=el.childNodes.length-1;i>=0;i--){var c=el.childNodes[i];if(c.nodeType===3)el.removeChild(c)}})}catch(e){}}
+ function sched(){if(rq)return;rq=1;setTimeout(paint,150)}
+ try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ var a=document.getElementById('avt');if(a)try{new MutationObserver(function(){document.querySelectorAll('.av.mine').forEach(function(x){x.__bg=''});sched()}).observe(a,{attributes:true,attributeFilter:['style','class']})}catch(e){}
+ setTimeout(paint,500);setTimeout(paint,3000);
+}catch(e){try{console.error('chat-av-me',e)}catch(_){}}})();
 </script>
 <script id="online-chat-guild">
 (function(){try{
