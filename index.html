@@ -15568,6 +15568,17 @@ function drawSub(g){var W=MW,H=MH,h='',t='',back='mem';
   if(view==='honor'){T=T.slice(0,3);back='hall';t='Sảnh Vinh Dự'}else t='Danh sách bang';
   h=T.map(function(x,i){return '<div class="cdx" style="'+(x.me?'border-color:#e0894f;background:rgba(255,226,170,.9)':'')+'">'+(i<3?'<i class="rk">'+(i+1)+'</i>':(i+1)+'. ')+'<b>'+x.n.replace(/</g,'&lt;')+'</b> · Cấp '+x.lv+' · Uy danh '+fmt(x.p)+'</div>'}).join('')}
  return frame(t,back,BOX(W,H,262,246,2318,1182,'subp','')+BOX(W,H,330,290,2250,1120,'sbx',h))}
+/* [SỬA BẢNG CHỨC VỤ] CHỈ THÊM MỚI: bảng chức vụ = 1 ô Giáo Chủ phía trên, 3 ô Giáo Phó thẳng hàng ngang phía dưới */
+function rolesDlg(g){var M=mem(g),chu=M.filter(function(m){return m.role==='Giáo Chủ'})[0],ph=M.filter(function(m){return m.role==='Giáo Phó'}).slice(0,3),
+ box='border:2px solid #c9a24d;border-radius:12px;background:rgba(255,246,222,.95);color:#3a2a10;padding:10px 8px;text-align:center;box-sizing:border-box',
+ cn=chu?(chu.me?(S.name||'Bạn'):chu.n):'—',h='<div class="ds"><div class="dc" style="max-width:560px;width:92%"><h3>Chỉnh chức vụ</h3>'
+ +'<div style="display:flex;justify-content:center;margin-bottom:12px"><div style="'+box+';width:46%;background:linear-gradient(#ffe9a8,#f0c75e)"><small>Giáo Chủ</small><br><b>'+String(cn).replace(/</g,'&lt;')+'</b></div></div>'
+ +'<div style="display:flex;gap:8px;justify-content:space-between">';
+ for(var i=0;i<3;i++){var m=ph[i];
+  h+='<div style="'+box+';flex:1;min-width:0"><small>Giáo Phó '+(i+1)+'</small><br>'+(m?'<b style="word-break:break-all">'+String(m.n).replace(/</g,'&lt;')+'</b><br><button data-a="rdel" data-k="'+encodeURIComponent(m.n)+'" class="b" style="margin-top:6px">Gỡ</button>':'<span style="opacity:.6">Trống</span><br><button data-a="rpick" style="margin-top:6px">+ Chọn</button>')+'</div>'}
+ return h+'</div><br><button data-a="x">Đóng</button></div></div>'}
+function rselDlg(g){var M=mem(g).filter(function(m){return !m.me&&m.role!=='Giáo Chủ'&&m.role!=='Giáo Phó'});
+ return '<div class="ds"><div class="dc" style="max-width:560px;width:92%"><h3>Chọn người làm Giáo Phó</h3>'+(M.length?'<div style="max-height:46vh;overflow:auto">'+M.map(function(m){return '<button data-a="rset" data-k="'+encodeURIComponent(m.n)+'" style="margin:3px">'+String(m.n).replace(/</g,'&lt;')+' · Cấp '+m.lv+'</button>'}).join('')+'</div>':'Chưa có thành viên nào để phong.')+'<br><br><button data-a="rback" class="b">Quay lại</button></div></div>'}
 function draw(){var g=G();if(!g){ov.style.display='none';return}init(g);try{gwSettle(g)}catch(_e){(self.__E||Object)(_e)}try{xuTick(g);lxSync(g);lxNpcTick(g)}catch(_e){(self.__E||Object)(_e)}ov.style.display='flex';var h='',st,r;
  if(view==='hall'){ov.className='h2';r=[HW,HH];st=drawHall(g)}
  else if(view==='mem'){ov.className='m2';r=[MW,MH];st=drawMem(g,mem(g),apps(g).length)}
@@ -15583,6 +15594,7 @@ function draw(){var g=G();if(!g){ov.style.display='none';return}init(g);try{gwSe
  if(key==='$leave'&&(view==='hall'||view==='mem')){var lvT=(g.role==='chu'&&!g.srv)?'Giải tán bang':'Rời bang',lvW=(isSrvChu(g)?(mc(g)>1?'<br><small>Bạn là Giáo Chủ: rời bang thì chức Giáo Chủ <b>tự chuyển cho người vào bang sớm nhất</b>. Muốn chọn người, hãy bấm <b>Nhượng chức</b> trước.</small>':'<br><small>Bang chỉ còn mình bạn nên sẽ bị giải tán.</small>'):'');dlg='<div class="ds"><div class="dc"><h3>'+lvT+'</h3>'+lvT+' <b>'+g.name.replace(/</g,'&lt;')+'</b>?'+lvW+'<br><br><button data-a="leaveok" class="b">Đồng ý</button> <button data-a="x">Hủy</button></div></div>'}
  if(key==='$xfer'&&(view==='hall'||view==='mem')){var xc=mem(g).filter(function(m){return m.role==='Giáo Phó'&&!m.me});dlg='<div class="ds"><div class="dc"><h3>Nhượng chức Giáo Chủ</h3>'+(xc.length?'Chỉ nhượng được cho <b>Giáo Phó</b>. Chọn người nhận:<br><br>'+xc.map(function(m){return '<button data-a="xferok" data-k="'+encodeURIComponent(m.n)+'">'+String(m.n).replace(/</g,'&lt;')+' · Cấp '+m.lv+'</button> '}).join('')+'<br><br>':'Bang chưa có Giáo Phó. Hãy bấm <b>Chỉnh chức vụ</b> để phong Giáo Phó trước, rồi quay lại nhượng chức.<br><br>')+'<button data-a="x">Đóng</button></div></div>'}
  if(key.indexOf('$xfer2:')===0&&(view==='hall'||view==='mem')){var xn=decodeURIComponent(key.slice(7));dlg='<div class="ds"><div class="dc"><h3>Xác nhận nhượng chức</h3>Nhượng chức Giáo Chủ cho <b>'+xn.replace(/</g,'&lt;')+'</b>?<br><small>Bạn sẽ trở thành Giáo Phó. Việc này không tự hoàn lại được.</small><br><br><button data-a="xferdo" data-k="'+encodeURIComponent(xn)+'" class="b">Đồng ý</button> <button data-a="x">Hủy</button></div></div>'}
+ if(key==='$roles'&&(view==='hall'||view==='mem')&&canMng(g))dlg=rolesDlg(g);if(key==='$rsel'&&(view==='hall'||view==='mem')&&canMng(g))dlg=rselDlg(g);
  if(view==='gift')dlg=giftDlg(g);if(view==='hall'&&key==='$xu')dlg=xuDlg(g);if(view==='hall'&&(key==='$li'||key.indexOf('$lxd:')===0))dlg=lxDlg(g);
   ov.innerHTML=h+dlg+(msg?'<div class="ms">'+msg+'</div>':'');fit();
  var nb=ov.querySelector('.sbx');if(nb&&kv===view)nb.scrollTop=ks;ov._v=view}
@@ -15637,7 +15649,11 @@ function onClick(ev){var t=ev.target.closest('[data-a]');if(!t)return;ev.stopPro
    else{g.gw.items.splice(ix,1);var me=(nmv==='Bạn'),meN=null;try{(window.__gRoster||[]).forEach(function(m){if(m.me)meN=m.n})}catch(e){(self.__E||Object)(e)}if(me&&g.srv&&meN&&window.__gGift)window.__gGift(meN,it);else if(me)gwGrant(it);else if(g.srv&&window.__gGift)window.__gGift(nmv,it);
     g.gw.hist.unshift({t:Date.now(),x:(S.name||'Giáo chủ')+' đã phát '+itemText(it)+' cho '+(me?'chính mình':nmv)});g.gw.hist.length=Math.min(g.gw.hist.length,200);
     lg(g,'Phát quà: '+itemText(it)+' → '+nmv);save();try{ui()}catch(e){(self.__E||Object)(e)}key='';toast('Đã phát '+itemText(it)+' cho '+nmv)}}
-  else if(a==='re'){roleEdit=!roleEdit}
+  else if(a==='re'){if(view==='hall'&&canMng(g))key='$roles';else roleEdit=!roleEdit}/* [SỬA BẢNG CHỨC VỤ] ở sảnh: mở bảng (1 ô Giáo Chủ + 3 ô Giáo Phó) thay vì chỉ bật/tắt chế độ không hiện gì; ở danh sách thành viên giữ nguyên chế độ cũ */
+ else if(a==='rpick'){key='$rsel'}
+ else if(a==='rback'){key='$roles'}
+ else if(a==='rdel'){var rn=decodeURIComponent(k||'');if(canMng(g)&&rn){g.roles[rn]='Thành viên';lg(g,rn+' → Thành viên');save();key='$roles'}}
+ else if(a==='rset'){var rn2=decodeURIComponent(k||''),np=mem(g).filter(function(m){return m.role==='Giáo Phó'}).length;if(!canMng(g)||!rn2){}else if(np>=3)toast('Chỉ có tối đa 3 Giáo Phó');else{g.roles[rn2]='Giáo Phó';lg(g,rn2+' → Giáo Phó');save();key='$roles'}}
  else if(a==='role'){var cyc=['Thành viên','Trưởng Lão','Giáo Phó'],cur=g.roles[k]||'Thành viên',nx=cyc[(cyc.indexOf(cur)+1)%3],cnt=function(r){return Object.keys(g.roles).filter(function(x){return g.roles[x]===r}).length};
   if(nx==='Giáo Phó'&&cnt('Giáo Phó')>=2)nx='Thành viên';else if(nx==='Trưởng Lão'&&cnt('Trưởng Lão')>=4)nx='Giáo Phó';g.roles[k]=nx;lg(g,k+' → '+nx);save()}
  else if(a==='note'){var v=prompt('Thông báo lãnh địa:',g.notice);if(v!=null){g.notice=v.slice(0,120);save()}}
@@ -17221,7 +17237,14 @@ function tAcc(){var b=acctBtn(),nm=b?b.textContent.replace(/^[\s\uD83D\uDC64]+/,
   if(!confirmT){me.textContent='Bấm lần nữa để xác nhận';confirmT=setTimeout(function(){confirmT=0;me.textContent='Đăng xuất'},3500);return}
   clearTimeout(confirmT);confirmT=0;close();a.click();setTimeout(function(){var x=$('acO');if(x)x.click()},60)},'dg');
  if(!b){s2._b.disabled=true}
- rows.push(s2);return rows}
+ rows.push(s2);
+ /* [NGƯỜI ONLINE · CHỈ ADMIN] hỏi máy chủ /admin/whoami (1 lần); chỉ tài khoản admin mới có dòng này. Số liệu lấy từ /admin/online (máy chủ kiểm quyền admin lần nữa). */
+ try{var adm=window.__stAdm;
+  if(adm===undefined){window.__stAdm=null;try{window.__acctApi('/admin/whoami').then(function(w){window.__stAdm=!!(w&&w.ok&&w.admin);if(window.__stAdm)render(true)},function(){window.__stAdm=false})}catch(e){window.__stAdm=false}}
+  else if(adm===true){rows.push(sec('Quản trị'));var ro=rowBase('Người online trong server','Tổng số người đang mở game (chỉ admin thấy)'),vo=el('span','vv');vo.textContent='…';ro._l.appendChild(vo);
+   var ld=function(){try{window.__acctApi('/admin/online',{}).then(function(j){vo.textContent=(j&&j.ok)?(j.n+' người'):((j&&j.err)||'Lỗi')},function(){vo.textContent='Mất kết nối'})}catch(e){vo.textContent='Lỗi'}};
+   var rb=btnRow('Làm mới số người online','Cập nhật lại con số bên trên','Làm mới',ld);ld();rows.push(ro);rows.push(rb)}}catch(e){(self.__E||Object)(e)}
+ return rows}
 var camDZ=Math.max(0,Math.min(40,num(g('set_camdz2',0),0)/* [CAMERA BÁM CỨNG] mặc định 18 -> 0 (khoá mới set_camdz2) để hết bập bùng chúi/cụp khi đi */));window.__camDZ=camDZ;
 var TILT_DEF=30,tiltDeg=Math.max(10,Math.min(50,num(g('set_tilt',TILT_DEF),TILT_DEF)));
 function tiltK(){return Math.sin(tiltDeg*Math.PI/180)}
