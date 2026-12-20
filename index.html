@@ -22331,6 +22331,9 @@ function place(){if(POS)return POS;var V=window.__VN;if(!V||!V.cities||!V.cities
   for(i=0;i<V.cities.length;i++)if(i!==CITY&&Math.hypot(x-V.cities[i].x,y-V.cities[i].y)<400)return false;
   return true}
  var pass,k,a,x,y;
+ /* [ĐẶT LÒ RÈN THEO Ý NGƯỜI CHƠI] ngay trong vòng bo phía Bắc của Cà Mau: cách vòng bo ~65, cách bờ biển ~235 (vòng bo = Cà Mau.y - 640) */
+ var fxy=ct.y-575,fxx=null,fsx;try{for(fsx=ct.x-1400;fsx<=ct.x+1400;fsx+=10)if(V.inside(fsx,fxy)&&V.inside(fsx+60,fxy)&&V.inside(fsx+120,fxy)){fxx=fsx+235;break}}catch(e){(self.__E||Object)(e)}
+ if(fxx!=null&&V.inside(fxx,fxy)&&V.inside(fxx-140,fxy)&&V.inside(fxx+140,fxy)&&V.inside(fxx,fxy+30)){POS=[fxx,fxy];return POS}
  var DS=[DIST,DIST+250,DIST-200,DIST+500],di;
  for(pass=1;pass>=0;pass--)for(di=0;di<DS.length;di++)for(k=0;k<24;k++){a=(Math.PI+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12);x=ct.x+Math.cos(a)*DS[di];y=ct.y+Math.sin(a)*DS[di];if(good(x,y,pass)){POS=[x,y];return POS}}
  POS=[ct.x-DIST,ct.y];return POS}
