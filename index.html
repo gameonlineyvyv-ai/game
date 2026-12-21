@@ -1,4 +1,14 @@
 <!DOCTYPE html>
+<!--
+=== NHẮC AI: ĐỌC TRƯỚC KHI SỬA GAME ===
+1. Làm theo cách các game online lớn, thịnh hành đang làm.
+2. Chỉ sửa đúng phần được yêu cầu. KHÔNG tự ý làm kiểu riêng, thêm, bớt hay đổi tính năng khi chưa được cho phép.
+3. Thấy cách tốt hơn hoặc lỗi khác: nói ra và hỏi trước, được đồng ý mới làm.
+4. Đọc kỹ đoạn code liên quan trước khi sửa, giữ nguyên các phần đang chạy tốt.
+5. Liên quan online: giữ khớp với worker.js / server.js, cần sửa thì báo.
+6. Sửa xong: kiểm tra lỗi cú pháp, nói rõ đã đổi gì và phần nào chưa chạy thử.
+-->
+
 <meta charset="utf-8">
 <script id="no-console">/* [PHÁT HÀNH] tắt toàn bộ console.* để F12 không lộ thông tin nội bộ */(function(){try{var n=function(){};["log","info","warn","error","debug","trace","table","dir","dirxml","group","groupEnd","groupCollapsed","time","timeEnd","assert","count"].forEach(function(k){try{console[k]=n}catch(e){}})}catch(e){}})();</script>
 <script id="auto-atlas">/* Thu ảnh về đúng cỡ hiển thị + gộp atlas, chỉ cho canvas chính #cv. Tắt: nút "Atlas" (localStorage.atlas='0') */
@@ -1901,13 +1911,7 @@ function load(k,u){const i=new Image();i.onload=()=>{IM[k]=(k==='bg')?bgLift(sha
 function setImg(k,f){if(!f)return;const r=new FileReader();r.onload=()=>{load(k,r.result);try{localStorage.setItem('chibi-img-'+k,r.result)}catch(e){(self.__E||Object)(e)}};r.readAsDataURL(f)}
 function dimg(im,x,y,hh,flip,sy){const w=im.width/im.height*hh;c.save();c.translate(x,y);c.scale(flip?-1:1,sy||1);c.drawImage(im,-w/2,-hh,w,hh);c.restore()}
 /* [ĐỒNG BỘ KÝ HIỆU BANG] vẽ cờ/icon cạnh tên người chơi khác */
-function gIco(p,x,y){/* [TẠM · KIỂM TRA] hiện dữ liệu nhận được của người kia; xong thì xoá 1 dòng dưới */
-try{c.save();c.font='bold 10px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.fillStyle='#7dffea';var t='T1 phai='+(p.c||'-')+' thu='+(p.rd||'-')+' cung='+(p.pt||'-')+' co='+(p.gi||'-'),t2=window.__odErr||'';
-/* [TẠM] đo tốc độ: fps, khung chậm nhất, thời gian vẽ 1 người khác (mỗi 1 giây) */
-var od=window.__drawOther;if(od&&!od.__t){var w=function(){var s=performance.now(),r=od.apply(this,arguments),d=performance.now()-s;w.sum+=d;w.n++;return r};w.__t=1;w.sum=0;w.n=0;window.__drawOther=w}
-var nw=performance.now(),m=p.__m||(p.__m={s:nw,l:nw,f:0,g:0,txt:'dang do...'});m.f++;m.g=Math.max(m.g,nw-m.l);m.l=nw;if(nw-m.s>=1000){var q=window.__drawOther||{};m.txt='fps='+Math.round(m.f*1000/(nw-m.s))+' cham='+Math.round(m.g)+'ms ve='+(q.n?(q.sum/q.n).toFixed(1):'-')+'ms';q.sum=0;q.n=0;m.s=nw;m.f=0;m.g=0}
-c.strokeText(m.txt,x,y+38);c.fillText(m.txt,x,y+38);c.strokeText(t,x,y+14);c.fillText(t,x,y+14);if(t2){c.strokeText(t2,x,y+26);c.fillText(t2,x,y+26)}c.restore()}catch(e){}
-if(!p.g||!p.gi||!window.__guildIconV)return;try{var a=p.gi.split(':'),o=window.__guildIconV({k:a[0],i:+a[1]});c.save();c.font='bold 11px sans-serif';var ix=x-c.measureText(p.n).width/2-9;if(o.k==='flag'){c.fillStyle='#5a3b1a';c.fillRect(ix-5,y-11,1.6,12);c.fillStyle=o.v;c.beginPath();c.moveTo(ix-4,y-11);c.lineTo(ix+5,y-11);c.lineTo(ix+3,y-7.5);c.lineTo(ix+5,y-4);c.lineTo(ix-4,y-4);c.fill()}else{c.textAlign='center';c.fillStyle='#fff';c.fillText(o.v,ix,y)}c.restore()}catch(e){}}
+function gIco(p,x,y){if(!p.g||!p.gi||!window.__guildIconV)return;try{var a=p.gi.split(':'),o=window.__guildIconV({k:a[0],i:+a[1]});c.save();c.font='bold 11px sans-serif';var ix=x-c.measureText(p.n).width/2-9;if(o.k==='flag'){c.fillStyle='#5a3b1a';c.fillRect(ix-5,y-11,1.6,12);c.fillStyle=o.v;c.beginPath();c.moveTo(ix-4,y-11);c.lineTo(ix+5,y-11);c.lineTo(ix+3,y-7.5);c.lineTo(ix+5,y-4);c.lineTo(ix-4,y-4);c.fill()}else{c.textAlign='center';c.fillStyle='#fff';c.fillText(o.v,ix,y)}c.restore()}catch(e){}}
 function lbl(t,x,y){if(!t)return;if(!window.__odBusy&&S&&t===S.name){window.__heroNY=y;window.__heroNT=performance.now()}/* [SỬA PK] nhớ chỗ tên mình để nhãn Cừu sát xếp phía trên, không đè */c.fillStyle=(window.__csRed&&S&&t===S.name)?'#ff4d4d':'#fff';c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=3;c.font='bold 11px sans-serif';c.textAlign='center';c.strokeText(t,x,y);c.fillText(t,x,y);/* [v54] icon lãnh địa cạnh tên nhân vật */try{if(window.__guildIconV&&S.guild&&S.name&&t===S.name){const o=window.__guildIconV(S.guild.icon),ix=x-c.measureText(t).width/2-9;c.save();if(o.k==='flag'){c.fillStyle='#5a3b1a';c.fillRect(ix-5,y-11,1.6,12);c.fillStyle=o.v;c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.beginPath();c.moveTo(ix-4,y-11);c.lineTo(ix+5,y-11);c.lineTo(ix+3,y-7.5);c.lineTo(ix+5,y-4);c.lineTo(ix-4,y-4);c.closePath();c.fill();c.stroke()}else{c.font='11px sans-serif';c.textAlign='center';c.fillText(o.v,ix,y)}c.restore()}}catch(e){(self.__E||Object)(e)}}
 let PF=Math.min(.8*DPR,1);let SPRP=null,SKLP=null,SRC=null;const TINT={};
 function pre(im){const k=document.createElement('canvas');k.width=Math.ceil(im.width*PF);k.height=Math.ceil(im.height*PF);const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,k.width,k.height);return sharpenCanvas(colorPop(k,1.28,1.12),.85)}
@@ -16623,7 +16627,7 @@ function csFoe(n){try{for(var i=0;i<mons.length;i++){var m=mons[i];if(m&&m.cs&&!
 function drawP(p,t){
  if(csFoe(p.n))return;/* [SỬA] đang cừu sát người này → đã vẽ bằng nhân vật cừu sát, không vẽ trùng */
  window.__opDrawn=(window.__opDrawn||0)+1;
- var x=p.x,y=p.y,NR=0;try{NR=Math.hypot(p.x-h.x,p.y-h.y)<40}catch(e){}if(NR)x+=56;
+ var x=p.x,y=p.y;
  if(window.__drawOther&&window.__drawOther({x:x,y:y,face:(p.dir||1)<0,mv:p.mv,dist:p.dist,name:'',cls:p.c,ride:p.rd||null},t)){try{if(p.pt&&window.__petOther)window.__petOther(p,x,y,t)}catch(e){(self.__E||Object)(e)}/* [ĐỒNG BỘ THÚ CƯNG] */
   var ny=y-108*1.034*(typeof HSC==='number'?HSC:.45)-4-(p.rd?18:0);p.nx=x;p.ny=ny;p.nt=performance.now();/* [SỬA PK] nhớ chỗ tên để nhãn PK xếp trên đầu */c.save();lbl(p.n,x,ny);gIco(p,x,ny);c.restore();
   if(p.g){c.save();c.font='bold 9px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.fillStyle='#ffd35a';c.strokeText(p.g,x,ny-13);c.fillText(p.g,x,ny-13);c.restore()}
@@ -16714,7 +16718,7 @@ setInterval(function(){try{
   var q=LP(cx,cy),zx=(typeof LW!=='undefined'&&LW)?W/LW:1,zy=(typeof LH!=='undefined'&&LH)?H/LH:1,wx=q.x*zx+CAM,wy=q.y*zy+(window.CAMY||0);
   var ph=108*1.034*(typeof HSC==='number'?HSC:.45),best=null,bd=1e12,k,p,x,y,m,dx,dy,d;
   for(k in P){p=P[k];if(!p||p.n==null)continue;x=p.x;y=p.y;
-   try{if(Math.hypot(p.x-h.x,p.y-h.y)<40)x+=56}catch(e){}
+   
    if(window.__RT&&__RT.on&&__RT.on()){m=__RT.map(x,y);x=m[0];y=m[1]}
    dx=wx-x;dy=wy-(y-ph/2);
    if(Math.abs(dx)<=30&&dy>=-(ph/2+22)&&dy<=ph/2+16){d=dx*dx+dy*dy;if(d<bd){bd=d;best=p}}}
@@ -17968,6 +17972,8 @@ try{window.__live&&(window.__live.on('rf',function(m){if(m&&m.w==='mail')poll()}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
 }catch(err){try{console.error('mail-mod',err)}catch(_){}}})();
 </script>
+<script>/* [TẠM] đếm khung hình: fps và khung khựng lâu nhất mỗi giây */
+(function(){var d=document.createElement('div');d.style.cssText='position:fixed;right:4px;top:45%;z-index:99999;font:bold 12px sans-serif;color:#7dffea;background:rgba(0,0,0,.6);padding:2px 6px;pointer-events:none';document.body.appendChild(d);var s=performance.now(),l=s,f=0,g=0;(function k(){var n=performance.now();f++;g=Math.max(g,n-l);l=n;if(n-s>=1000){d.textContent='fps='+Math.round(f*1000/(n-s))+' cham='+Math.round(g)+'ms';s=n;f=0;g=0}requestAnimationFrame(k)})()})();</script>
 </body></html>
 
 <script id="phai6-chuy-lua">
@@ -29574,7 +29580,7 @@ function drawPk(m,t){
  c.save();c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
  if(__real){/* [SỬA PK] đối thủ thật đã có TÊN + LÃNH ĐỊA vẽ trên đầu → nhãn SM + thanh máu xếp hẳn lên TRÊN cùng, không đè */
   var __o=(window.__opP||{})[m.name]||{},__A=108*1.034*((typeof HSC==='number'&&HSC>0)?HSC:.45),__nx=m.x,__ny=m.y-__A-4;
-  try{if(Math.hypot(m.x-h.x,m.y-h.y)<40)__nx+=56}catch(e){(self.__E||Object)(e)}
+  
   if(__o.nt&&performance.now()-__o.nt<600){__nx=__o.nx;__ny=__o.ny}
   var __b=__ny-(__o.g?24:13),__sm=(m.sm&&m.sm!==10000)?' · SM '+fmt(m.sm):'',__tx=(m.cs?'🔥 Cừu sát':'⚔️ PK')+__sm,__tw=c.measureText(__tx).width+12;
   c.fillStyle=m.cs?'rgba(150,18,30,.92)':'rgba(60,36,120,.85)';c.fillRect(__nx-__tw/2,__b-27,__tw,15);c.strokeStyle=m.cs?'#ff8a8a':'#c9b0ff';c.lineWidth=1;c.strokeRect(__nx-__tw/2,__b-27,__tw,15);
@@ -31770,7 +31776,7 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
   function mark(m){var T=performance.now()/1000,pu=1+.08*Math.sin(T*6),im=window.__VNIMG&&m.vnL&&window.__VNIMG[m.vnL-1],hh=60;
   if(im&&im.naturalWidth)hh=Math.max(31,Math.min(63,im.naturalHeight*.37));
   var mx=m.x;/* [SỬA PK] đối thủ PK là NGƯỜI THẬT cao hơn quái: đẩy mũi tên lên trên cùng (trên tên + lãnh địa + nhãn PK) và lệch 56 giống chỗ vẽ người đó khi đứng sát mình */
-  if(m.pk){var po=(window.__opP||{})[m.name]||{},A=108*1.034*((typeof HSC==='number'&&HSC>0)?HSC:.45);hh=A+(po.g?24:13)+4;try{if(Math.hypot(m.x-h.x,m.y-h.y)<40)mx+=56}catch(e){(self.__E||Object)(e)}}
+  if(m.pk){var po=(window.__opP||{})[m.name]||{},A=108*1.034*((typeof HSC==='number'&&HSC>0)?HSC:.45);hh=A+(po.g?24:13)+4;}
   gring(mx,m.y+2,27*pu,'rgba(255,70,60,.95)',2.8);gring(mx,m.y+2,19*pu,'rgba(255,225,150,.8)',1.5);
   var p=__RT.map(mx,m.y),sx=p[0]-CAM,sy=p[1]-(window.CAMY||0)-(m.z||0),by=sy-hh-36+Math.sin(T*6)*3;
   c.save();c.lineJoin='round';c.fillStyle='#ff3b30';c.strokeStyle='#fff';c.lineWidth=2;c.shadowColor='rgba(255,60,40,.9)';c.shadowBlur=8;
