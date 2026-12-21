@@ -541,19 +541,6 @@ async function adminJson(path, b, req, env) {
     else await env.DB.prepare('UPDATE tk_pk3p SET sk=0,ban=0 WHERE user_id=?').bind(u.id).run();
     return J({ ok: true });
   }
-  if (path === '/admin/resetpass') {   // {user, pass} · admin đặt lại mật khẩu cho người chơi
-    const name = String(b.user || '').trim().toLowerCase();
-    const pw = String(b.pass || '');
-    if (!NAME.test(name)) return J({ ok: false, err: 'Tên người chơi sai' });
-    if (!okPw(pw) || !/^[a-z0-9]+$/.test(pw)) return J({ ok: false, err: 'Mật khẩu 6-64 ký tự: chỉ chữ thường a-z và số' });
-    const u = await env.DB.prepare('SELECT id FROM tk_accounts WHERE username=?').bind(name).first();
-    if (!u) return J({ ok: false, err: 'Không có tài khoản này' });
-    const salt = rnd(16), hash = await pbkdf2(pw, salt);
-    await env.DB.prepare('UPDATE tk_accounts SET salt=?,hash=? WHERE id=?').bind(salt, hash, u.id).run();
-    await env.DB.prepare('DELETE FROM tk_sessions WHERE user_id=?').bind(u.id).run();   // đăng xuất mọi máy
-    await adminLog(env, who, { id: u.id, username: name }, 'resetpass', {}, '');
-    return J({ ok: true });
-  }
   if (path === '/admin/credit') {
     await ensureCredits(env);
     const name = String(b.user || '').trim().toLowerCase();
@@ -6065,7 +6052,6 @@ const handler = {
         const r = await env.DB.prepare('SELECT data,updated FROM tk_saves WHERE user_id=?').bind(me.id).first();
         return J({ ok: true, data: r ? r.data : null, updated: r ? r.updated : 0 });
       }
-      if (path === '/save' && Number(b.pv || 1) < Number(env.PROTO_MIN || 0)) return J({ ok: false, old: true, err: 'Game đã có bản mới, hãy tắt mở lại' });   // bản cũ không được ghi đè bản lưu
       if (path === '/save') { const _sv = (await svGuard(b, me, env)) || (await lockGuard(b, me, env)); if (_sv) return _sv; }
       if (path === '/save') { const _ac = (await acGuard3(b, me, env)) || (await acGuard2(b, me, env)) || (await acGuard(b, me, env)); if (_ac) return _ac; }
       if (path === '/save') {
