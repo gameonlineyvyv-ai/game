@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import worker, { pk3DirectHit, pk3Relay, thSimHandle, thSimClose, alphaResetTick, wsOffline, wbTick, wbMine } from './worker.js';   // [BOSS THẾ GIỚI] thêm wbTick, wbMine   // [RESET ALPHA] thêm alphaResetTick
 import { makeThBridge } from './tahon_sim_ws.js';
 import { openD1 } from './d1.js';
@@ -261,27 +262,55 @@ async function prepareWake(p, auth, body) {
   };
 }
 
-const MV_RATE = Number(process.env.MV_RATE ?? 2500), MV_BURST = Number(process.env.MV_BURST ?? 12000);   // MV_RATE=0 → tắt kiểm tốc độ
+const MV_RATE = Number(process.env.MV_RATE ?? 0), MV_BURST = Number(process.env.MV_BURST ?? 12000);   // MV_RATE=0 → TẮT kiểm tốc độ (bật thì máy chủ kéo vị trí lệch với máy khách, 2 người không gặp nhau được)
 const SHARED_MAP = /^(main|mp:act-[a-z0-9]{1,8})$/;   // phải khớp SHARED_MAP trong worker.js
 /* ───── [VỊ TRÍ NGƯỜI CHƠI · MÁY CHỦ GIỮ VÀ ĐẨY] như game lớn: máy chủ nhớ trong bộ nhớ ai đang ở map nào.
    · máy khách chỉ gửi tin 'pos' khi mình đổi chỗ / đổi map (kèm cấp, phái, tấn công), không còn hỏi danh sách
    · vừa vào map → nhận 'roster' (cả danh sách người đang có mặt) · ai đổi chỗ → 'pos' · ai rời / rớt mạng → 'gone'
    · máy chủ tự ghi vị trí vào CSDL (tk_pos) mỗi 5-10 giây cho các tính năng khác (chat Gần, mời gần, boss thế giới ...) thay cho máy khách ───── */
-function sameMap(from, mp, fn) { for (const ws of sockets) if (ws !== from && ws.readyState === 1 && ws.map === mp) fn(ws); }
+/* [CHIA NGƯỜI THEO MAP] trước đây mỗi tin di chuyển phải duyệt TẤT CẢ kết nối của mọi map; giờ mỗi map có sẵn danh sách riêng */
+const byMap = new Map();
+const AOI_R = Number(process.env.AOI_R || 2400), ROS_MAX = Number(process.env.ROS_MAX || 150);   // [TẦM NHÌN] chỉ báo người trong bán kính AOI_R px, tối đa ROS_MAX người gần nhất
+let AVSEQ = 0;   // [PHIÊN BẢN NGOẠI HÌNH] tăng mỗi khi cấp/phái/bang/thú/trang bị của 1 người đổi hoặc người đó vào map → máy nhận chỉ cần tải lại phần ngoại hình khi số này đổi
+function mapAdd(ws, mp) { let s = byMap.get(mp); if (!s) byMap.set(mp, (s = new Set())); s.add(ws); }
+function mapDel(ws, mp) { const s = byMap.get(mp); if (s) { s.delete(ws); if (!s.size) byMap.delete(mp); } }
+function sameMap(from, mp, fn) { const s = byMap.get(mp); if (s) for (const ws of s) if (ws !== from && ws.readyState === 1) fn(ws); }
+function nearMap(from, mp, fn) {
+  const s = byMap.get(mp); if (!s) return;
+  for (const ws of s) if (ws !== from && ws.readyState === 1 && Math.abs(ws.px - from.px) < AOI_R && Math.abs(ws.py - from.py) < AOI_R) fn(ws);
+}
+/* ảnh chụp danh sách người quanh ws: gần nhất trước, trong tầm nhìn; người máy này đã có đủ ngoại hình (cùng av) chỉ gửi {n,x,y}, còn lại gửi kèm f:1 + ngoại hình đầy đủ */
+function rosterFor(ws, full) {
+  if (!ws.map || !Number.isFinite(ws.px) || !ws.nick) return null;
+  const known = full || !ws.known ? new Map() : ws.known, next = new Map(), cand = [], s = byMap.get(ws.map);
+  if (s) for (const o of s) {
+    if (o === ws || o.readyState !== 1 || !o.nick || !Number.isFinite(o.px)) continue;
+    const dx = o.px - ws.px, dy = o.py - ws.py;
+    if (Math.abs(dx) > AOI_R || Math.abs(dy) > AOI_R) continue;
+    cand.push([dx * dx + dy * dy, o]);
+  }
+  cand.sort((p, q) => p[0] - q[0]);
+  const list = [];
+  for (const [, o] of cand.slice(0, ROS_MAX)) {
+    next.set(o.nick, o.av);
+    list.push(known.get(o.nick) === o.av ? { n: o.nick, x: o.px, y: o.py } : { n: o.nick, x: o.px, y: o.py, f: 1, lv: o.plv, c: o.pc, g: o.pg || '', rd: o.prd || '', pt: o.ppt || '', pk: o.ppk || '', eq: o.peq || '' });
+  }
+  ws.known = next;
+  return JSON.stringify({ k: 'roster', m: ws.map, list });
+}
 function leaveMap(ws) {
-  if (!ws.map || !ws.nick) { ws.map = ''; return; }
-  const out = JSON.stringify({ k: 'gone', n: ws.nick, m: ws.map });
-  sameMap(ws, ws.map, (o) => { try { o.send(out); } catch (e) {} });
-  ws.map = '';
+  if (!ws.map) return;
+  const mp = ws.map;
+  if (ws.nick) { const out = JSON.stringify({ k: 'gone', n: ws.nick, m: mp }); sameMap(ws, mp, (o) => { try { o.send(out); } catch (e) {} }); }
+  mapDel(ws, mp); ws.map = '';
 }
 function relayPos(from, text) {
-  if (text.length > 220 || !from.nick) return;
+  if (text.length > 400 || !from.nick) return;   // [ĐỒNG BỘ NGOẠI HÌNH] tin pos giờ kèm rd/pt/pk/eq nên dài hơn
   let m; try { m = JSON.parse(text); } catch (e) { return; }
-  if (m && m.k === 'ros') {   /* [GẶP NHAU CHẬM] máy khách xin lại danh sách người trong map (phòng khi bản 'roster' lúc vào map bị lỡ) */
+  if (m && m.k === 'ros') {   /* [GẶP NHAU CHẬM] máy khách xin lại danh sách người quanh mình (m.full = máy mất dữ liệu ngoại hình, gửi lại đầy đủ) */
     if (!from.map || !Number.isFinite(from.px)) return;
-    const l2 = []; sameMap(from, from.map, (o) => l2.push({ n: o.nick, x: o.px, y: o.py, lv: o.plv, c: o.pc, g: o.pg || '', d: (o.px - from.px) * (o.px - from.px) + (o.py - from.py) * (o.py - from.py) }));
-    l2.sort((p, q) => p.d - q.d);
-    try { from.send(JSON.stringify({ k: 'roster', m: from.map, list: l2.slice(0, 400).map((o) => ({ n: o.n, x: o.x, y: o.y, lv: o.lv, c: o.c, g: o.g })) })); } catch (e) {}
+    { const nw = Date.now(); if (nw - (from.rosAt || 0) < 1000) return; from.rosAt = nw; }   // chặn xin danh sách dồn dập
+    const o = rosterFor(from, !!m.full); if (o) { try { from.send(o); } catch (e) {} }
     return;
   }
   if (!m || m.k !== 'pos') return;
@@ -297,7 +326,7 @@ function relayPos(from, text) {
   /* [KIỂM TỐC ĐỘ DI CHUYỂN · MÁY CHỦ] bình thường 150px/s × (bùa, thú cưỡi, buff, bù góc nhìn ≤2,5) ≈ dưới 1500px/s. Cho thùng chứa MV_RATE px/s (mặc định 2500) + dự trữ MV_BURST (mặc định 12000px, đủ cho lướt / dịch chuyển ngắn).
      Vượt thùng thì máy chủ chỉ cho vị trí "đi" tới mức được phép (người khác thấy trượt tới nơi, không bay tức thì); máy hack bay xa không còn xuất hiện ở chỗ lạ / đánh boss từ xa theo vị trí máy chủ. Vào map mới thì nhận thẳng. */
   if (MV_RATE > 0) {
-    if (changed || from.px == null) { from.bk = MV_BURST; }
+    if (changed || from.px == null || now - (from.joinAt || 0) < 90000) { from.bk = MV_BURST; }   // [SỬA] 90 giây đầu sau khi nối /live (đăng nhập → tải dữ liệu → vào game, nhân vật nhảy từ vị trí tạm tới vị trí thật) nhận thẳng, không bắt trượt chậm
     else {
       from.bk = Math.min(MV_BURST, (from.bk == null ? MV_BURST : from.bk) + MV_RATE * Math.min(5000, now - (from.mvAt || now)) / 1000);
       const dx = x - from.px, dy = y - from.py, d = Math.hypot(dx, dy);
@@ -312,17 +341,29 @@ function relayPos(from, text) {
   from.plv = Math.min(9999, Math.max(1, Math.floor(Number(m.lv)) || 1));
   from.pc = String(m.c || '').replace(/[^a-z0-9-]/g, '').slice(0, 12);
   from.pa = Math.max(0, Math.min(1e12, Number(m.a) || 0));
+  /* [ĐỒNG BỘ NGOẠI HÌNH] thú đang cưỡi (rd) · loại thú cưng (pt) · da thú cưng (pk) · cấp trang bị đang mặc ao,quan,giay,vuKhi,lenhBai (eq): ép kiểu + kẹp độ dài rồi mới lưu */
+  { const idOk = (v) => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    from.prd = idOk(m.rd); from.ppt = idOk(m.pt); from.ppk = idOk(m.pk);
+    from.peq = String(m.eq || '').replace(/[^0-9,]/g, '').slice(0, 24); }
   from.map = mp;
-  if (changed) {   // vừa vào map: gửi cho riêng máy này cả danh sách người đang có mặt (gần nhất trước, tối đa 400)
-    const list = [];
-    sameMap(from, mp, (o) => list.push({ n: o.nick, x: o.px, y: o.py, lv: o.plv, c: o.pc, g: o.pg || '', d: (o.px - x) * (o.px - x) + (o.py - y) * (o.py - y) }));
-    list.sort((p, q) => p.d - q.d);
-    try { from.send(JSON.stringify({ k: 'roster', m: mp, list: list.slice(0, 400).map((o) => ({ n: o.n, x: o.x, y: o.y, lv: o.lv, c: o.c, g: o.g })) })); } catch (e) {}
+  if (changed) { mapAdd(from, mp); from.known = null; from.av = ++AVSEQ; }
+  else { const sig = from.plv + '|' + from.pc + '|' + from.prd + '|' + from.ppt + '|' + from.ppk + '|' + from.peq + '|' + (from.pg || ''); if (sig !== from.asig) from.av = ++AVSEQ; }
+  from.asig = from.plv + '|' + from.pc + '|' + from.prd + '|' + from.ppt + '|' + from.ppk + '|' + from.peq + '|' + (from.pg || '');
+  if (changed) {   // vừa vào map: gửi cho riêng máy này danh sách người quanh mình
+    const o = rosterFor(from, true); if (o) { try { from.send(o); } catch (e) {} }
     from.dbAt = 0;   // ghi CSDL ngay
   }
-  const out = JSON.stringify({ k: 'pos', n: from.nick, x, y, m: mp, lv: from.plv, c: from.pc, g: from.pg || '' });
-  sameMap(from, mp, (o) => { try { o.send(out); } catch (e) {} });
+  const out = JSON.stringify({ k: 'pos', n: from.nick, x, y, m: mp, lv: from.plv, c: from.pc, g: from.pg || '', rd: from.prd || '', pt: from.ppt || '', pk: from.ppk || '', eq: from.peq || '' });
+  nearMap(from, mp, (o) => { try { o.send(out); } catch (e) {} });   // [TẦM NHÌN] chỉ người trong bán kính AOI_R
 }
+/* [MÁY CHỦ LÀ NGUỒN DUY NHẤT · KIỂU GAME LỚN] cứ 1 giây máy chủ TỰ gửi cho mỗi máy ảnh chụp đầy đủ danh sách người trong map (máy khách thay hẳn danh sách của mình bằng nó).
+   Tin 'pos'/'gone' chỉ để mượt giữa 2 ảnh chụp; lỡ tin nào cũng được sửa trong ≤1 giây, không cần máy khách hỏi, không cần đường dự phòng. Chia 2 nhóm xoay vòng (mỗi 0,5 giây 1 nhóm) để không dồn cục. */
+function sendRoster(ws) {
+  if (ws.readyState !== 1) return;
+  const o = rosterFor(ws, false); if (o) { try { ws.send(o); } catch (e) {} }
+}
+let rosTick = 0, rosSeq = 0;
+setInterval(() => { const slot = rosTick++ % 2; for (const ws of sockets) { if (ws.rosSlot === undefined) ws.rosSlot = rosSeq++ % 2; if (ws.rosSlot === slot) sendRoster(ws); } }, 500).unref();
 /* ghi vị trí vào CSDL thay cho máy khách (không trả danh sách) + trả cho máy đó "tấn công cao nhất map" */
 let posInflight = 0;
 async function dbPos(ws) {
@@ -333,7 +374,7 @@ async function dbPos(ws) {
   const r = await resp.json().catch(() => null);
   if (body.m && r && r.ok && ws.readyState === 1) {
     if (body.m === 'main') { try { ws.send(JSON.stringify({ k: 'top', v: r.top || 0 })); } catch (e) {} }
-    try { const g = await db.prepare('SELECT g.name AS n FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=?').bind(ws.uid).first(); ws.pg = g ? String(g.n) : ''; } catch (e) { /* chưa có bảng bang */ }
+    try { const g = await db.prepare('SELECT g.name AS n FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=?').bind(ws.uid).first(); { const ng = g ? String(g.n) : ''; if (ng !== (ws.pg || '')) { ws.pg = ng; ws.av = ++AVSEQ; } } } catch (e) { /* chưa có bảng bang */ }
   }
 }
 setInterval(() => {
@@ -412,6 +453,11 @@ function clientIp(req) {
 }
 const server = http.createServer(async (req, res) => {
   try {
+    if (req.url.startsWith('/stats')) {
+      if (!STATS_KEY || req.headers['x-stats-key'] !== STATS_KEY && new URL(req.url, 'http://x').searchParams.get('key') !== STATS_KEY) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ online: new Set([...sockets].map((w) => w.uid)).size, connections: sockets.size, ...snap, ramMB: Math.round(process.memoryUsage().rss / 1048576), uptimeH: +(process.uptime() / 3600).toFixed(1), errors: errCount, lastErrors: lastErrs }, null, 1));
+    }
     if (req.url === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
     const headers = new Headers();
     for (const [k, v] of Object.entries(req.headers)) if (v !== undefined && !/^(host|connection|content-length|transfer-encoding|cf-connecting-ip)$/i.test(k)) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
@@ -518,6 +564,20 @@ function wakeCc(from, hits) {
   for (const ws of sockets) if (ws.readyState === 1 && to.has(ws.nick)) { try { ws.send(out); } catch (e) {} }
 }
 
+/* ───── [ĐỒNG BỘ ĐÒN ĐÁNH / SKILL] máy khách báo { k:'at', a: hướng đánh 0 trước/1 sau/2 ngang, f: quay mặt, s: số ô skill 1-5 (0 = đánh thường) }.
+   Máy chủ ép kiểu, chặn dồn dập (≥120ms/tin) rồi chỉ báo cho người cùng map trong bán kính 1400px: máy họ phát hoạt ảnh vung đòn + hiệu ứng skill của người này. Chỉ là hình ảnh, không ảnh hưởng sát thương. ───── */
+function relayAt(from, text) {
+  if (text.length > 120 || !from.nick || !from.map || !Number.isFinite(from.px)) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!m || m.k !== 'at') return;
+  const now = Date.now();
+  if (now - (from.atAt || 0) < 120) return;
+  from.atAt = now;
+  const a = Number(m.a), s = Math.floor(Number(m.s)) || 0;
+  const out = JSON.stringify({ k: 'at', n: from.nick, m: from.map, a: a === 0 || a === 1 ? a : 2, f: m.f ? 1 : 0, s: Math.max(0, Math.min(5, s)) });
+  nearMap(from, from.map, (o) => { try { o.send(out); } catch (e) {} });
+}
+
 /* ───── [MỤC 6] ĐÒN ĐÁNH PK: MÁY CHỦ TỰ TÍNH ─────
    Người đánh gửi 'hit' (tên mục tiêu + hệ số đòn). Máy chủ tính sát thương bằng chỉ số thật trong CSDL, trừ máu ngay trong CSDL, rồi báo:
    · người bị đánh: {k:'hit', sv: sát thương, dg, ck, hp, mx} → máy đó chỉ việc hiển thị + trừ máu theo sv (sửa máy cũng không tránh được vì máu thật nằm ở máy chủ)
@@ -573,7 +633,40 @@ setInterval(async () => {
   } catch (e) { /* lần sau thử lại */ }
 }, 5000).unref();
 
+/* ───── [BÁO ONLINE] bạn bè / thành viên cùng bang vừa online → đẩy { k:'on', n, f, g } cho họ (máy khách hiện chữ giữa màn hình 5 giây) ─────
+   Chỉ báo khi người đó THỰC SỰ vừa online: chưa còn kết nối nào khác và đã offline > 60 giây (chớp mạng / đổi wifi / mở thêm tab không báo); 30 giây đầu sau khi máy chủ khởi động không báo (tránh báo hàng loạt lúc ai cũng nối lại). */
+const lastOff = new Map(), BOOT_AT = Date.now();
+async function announceOnline(uid, name) {
+  try {
+    if (!name || Date.now() - BOOT_AT < 30000) return;
+    const gap = Date.now() - (lastOff.get(uid) || 0);
+    if (gap < 60000) return;
+    const fr = new Set((await rows('SELECT b FROM tk_fr WHERE a=? AND st=1', uid)).map((r) => r.b));
+    let gm = new Set();
+    try { gm = new Set((await rows('SELECT user_id FROM tk_gmem WHERE guild_id=(SELECT guild_id FROM tk_gmem WHERE user_id=?) AND user_id<>?', uid, uid)).map((r) => r.user_id)); } catch (e) { /* chưa có bảng bang */ }
+    for (const ws of sockets) {
+      if (ws.readyState !== 1 || ws.uid === uid) continue;
+      const f = fr.has(ws.uid), g = gm.has(ws.uid);
+      if (!f && !g) continue;
+      try { ws.send(JSON.stringify({ k: 'on', n: name, f: f ? 1 : 0, g: g ? 1 : 0, t: Date.now() })); } catch (e) {}
+    }
+  } catch (e) { /* bảng bạn bè chưa có → bỏ qua */ }
+}
+
 /* ───── WebSocket /live ───── */
+/* ───── [VẬN HÀNH 24/7] phiên bản giao thức · số liệu · thông báo ───── */
+const PROTO_MIN = Number(process.env.PROTO_MIN || 0);   // 0 = không ép ai tải lại
+env.PROTO_MIN = PROTO_MIN;
+const STATS_KEY = String(process.env.STATS_KEY || '');
+const lag = monitorEventLoopDelay({ resolution: 20 }); lag.enable();
+let errCount = 0, msgCount = 0; const lastErrs = [];
+const rawErr = console.error.bind(console);
+console.error = (...a) => { errCount++; lastErrs.push(new Date().toISOString() + ' ' + a.map(String).join(' ').slice(0, 200)); if (lastErrs.length > 20) lastErrs.shift(); rawErr(...a); };
+let snap = { msgPerSec: 0, lagP99ms: 0 };
+setInterval(() => { snap = { msgPerSec: Math.round(msgCount / 60), lagP99ms: Math.round(lag.percentile(99) / 1e6) }; msgCount = 0; lag.reset();
+  console.log(`[so-lieu] online=${new Set([...sockets].map((w) => w.uid)).size} msg/s=${snap.msgPerSec} trễ_p99=${snap.lagP99ms}ms RAM=${Math.round(process.memoryUsage().rss / 1048576)}MB lỗi=${errCount}`); }, 60000).unref();
+const sysAll = (msg) => { const t = JSON.stringify({ k: 'sys', msg }); for (const w of sockets) { try { w.send(t); } catch (e) {} } };
+
 const wss = new WebSocketServer({ noServer: true, maxPayload: 32768 });
 server.on('upgrade', async (req, socket, head) => {
   try {
@@ -582,18 +675,21 @@ server.on('upgrade', async (req, socket, head) => {
     { const al = String(process.env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean), og = String(req.headers.origin || '');
       if (al.length && og && !al.includes(og)) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); return socket.destroy(); } }   // [GIỐNG GAME LỚN] trang lạ chép game không nối được /live (có Origin mà không nằm trong ALLOWED_ORIGINS)
     if (limited('ws ' + clientIp(req), Number(process.env.WS_PER_MIN ?? 120), 60000)) { socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); return socket.destroy(); }   // chống mở kết nối dồn dập từ 1 IP
-    const tok = u.searchParams.get('t') || '';
+    const sub = String(req.headers['sec-websocket-protocol'] || '').split(',').map((x) => x.trim()).find((x) => x.startsWith('t.'));
+    const tok = sub ? sub.slice(2) : (u.searchParams.get('t') || '');   // máy mới gửi token trong header, máy cũ vẫn dùng ?t=
     const hash = crypto.createHash('sha256').update(tok).digest('hex');
     const row = tok ? (await db.prepare('SELECT user_id,created FROM tk_sessions WHERE token_hash=?').bind(hash).first()) : null;
     if (!row || Date.now() - row.created > 60 * 864e5) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
     let name = '';
     try { const n = await db.prepare('SELECT COALESCE(r.name,a.username) AS n FROM tk_accounts a LEFT JOIN tk_rank r ON r.user_id=a.id WHERE a.id=?').bind(row.user_id).first(); name = n ? String(n.n) : ''; } catch (e) { console.error('[live] không lấy được tên', e.message); }
     wss.handleUpgrade(req, socket, head, (ws) => {
+      if (Number(u.searchParams.get('v') || 1) < PROTO_MIN) { ws.on('error', () => {}); ws.send(JSON.stringify({ k: 'old' })); return ws.close(4001, 'old'); }
       { let n = 0, oldest = null; for (const o of sockets) if (o.uid === row.user_id) { n++; if (!oldest) oldest = o; } if (n >= 4 && oldest) { sockets.delete(oldest); try { oldest.terminate(); } catch (e) {} } }   // 1 tài khoản tối đa 4 kết nối (tránh mở hàng nghìn kết nối làm cạn máy chủ)
-      ws.uid = row.user_id; ws.wk = {}; ws.nick = name; ws.alive = true; ws.tok = tok; ws.ip = clientIp(req); ws.origin = String(req.headers.origin || ''); sockets.add(ws);
+      const firstConn = !hasSocket(row.user_id);   // [BÁO ONLINE] trước khi thêm kết nối này, người đó chưa nối máy nào
+      ws.joinAt = Date.now(); ws.uid = row.user_id; ws.wk = {}; ws.nick = name; ws.alive = true; ws.tok = tok; ws.ip = clientIp(req); ws.origin = String(req.headers.origin || ''); sockets.add(ws);
       ws.on('pong', () => { ws.alive = true; });
       ws.on('message', (m) => {
-        const t = String(m);
+        const t = String(m); msgCount++;
         if (t === 'ping') { try { ws.send('pong'); } catch (e) {} return; }
         if (t.startsWith('{"k":"rpc"')) { runRpc(ws, t); return; }
         if (t.startsWith('{"k":"hit"')) { relayHit(ws, t); return; }
@@ -601,10 +697,12 @@ server.on('upgrade', async (req, socket, head) => {
         if (thBridge.onMessage(ws, t)) return;   // [TÀ HỒN · MÔ PHỎNG] máy khách báo sự kiện (tung skill / đòn trúng) — khoá k nằm cuối nên phải parse JSON
         if (t.startsWith('{"k":"cc"') || t.startsWith('{"k":"al"')) { relayDirect(ws, t); return; }
         if (t.startsWith('{"k":"ps"')) { relayPs(ws, t); return; }
+        if (t.startsWith('{"k":"at"')) { relayAt(ws, t); return; }
         relayPos(ws, t);
       });
-      ws.on('close', () => { leaveMap(ws); sockets.delete(ws); thBridge.onClose(ws); dropPos(ws.uid); dropParty(ws.uid); }); ws.on('error', () => sockets.delete(ws));
+      ws.on('close', () => { leaveMap(ws); sockets.delete(ws); if (!hasSocket(ws.uid)) lastOff.set(ws.uid, Date.now()); thBridge.onClose(ws); dropPos(ws.uid); dropParty(ws.uid); }); ws.on('error', () => sockets.delete(ws));
       touchSeen([ws.uid]); ws.send(JSON.stringify({ k: 'hi', t: Date.now() }));
+      if (firstConn) announceOnline(ws.uid, name);
       wbSendTo(ws);   // [BOSS THẾ GIỚI] gửi ngay trạng thái boss cho máy vừa nối
     });
   } catch (e) { socket.destroy(); }
@@ -613,12 +711,19 @@ setInterval(() => { for (const ws of sockets) { if (!ws.alive) { sockets.delete(
 
 /* ───── Sao lưu CSDL định kỳ (VACUUM INTO) ───── */
 const BK_H = Number(process.env.BACKUP_HOURS || 6), BK_KEEP = Number(process.env.BACKUP_KEEP || 8);
+async function offsite(f) {   // chép bản sao lưu sang máy/kho khác
+  const url = process.env.BACKUP_PUT_URL; if (!url) return;
+  const gz = await gzipAsync(await fs.promises.readFile(f), { level: 1 });
+  const h = { 'Content-Type': 'application/gzip' }; if (process.env.BACKUP_PUT_AUTH) h.Authorization = process.env.BACKUP_PUT_AUTH;
+  const r = await fetch(url.replace(/\/$/, '') + '/' + path.basename(f) + '.gz', { method: 'PUT', headers: h, body: gz });
+  if (!r.ok) throw new Error('chép ra ngoài lỗi HTTP ' + r.status);
+}
 function backup() {
   try {
     const dir = path.join(DATA, 'backup'); fs.mkdirSync(dir, { recursive: true });
     const d = new Date(), pad = (n) => String(n).padStart(2, '0');
     const f = path.join(dir, `game-${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}.db`);
-    if (!fs.existsSync(f)) drv.backup(f);
+    if (!fs.existsSync(f)) Promise.resolve(drv.backup(f)).then(() => offsite(f)).catch((e) => console.error('[backup]', e.message));
     const all = fs.readdirSync(dir).filter((x) => /^game-.*\.db$/.test(x)).sort();
     while (all.length > BK_KEEP) fs.unlinkSync(path.join(dir, all.shift()));
   } catch (e) { console.error('[backup]', e.message); }
@@ -628,7 +733,7 @@ if (BK_H > 0) setInterval(backup, BK_H * 3600e3).unref();
 server.listen(PORT, '0.0.0.0', () => console.log(`[game] chạy cổng ${PORT} · CSDL ${drv.name} · dữ liệu ${DATA}`));
 let closing = false;
 const bye = () => {
-  if (closing) return; closing = true; console.log('[game] đang tắt...'); server.close();
+  if (closing) return; closing = true; console.log('[game] đang tắt...'); sysAll('Máy chủ đang cập nhật, sẽ tự nối lại sau ít giây'); server.close();
   setTimeout(() => process.exit(0), 4000).unref();   // chốt chặn: dù ghi sổ mô phỏng bị kẹt vẫn thoát
   // ghi nốt sổ sát thương Tà Hồn của các phiên đang chạy TRƯỚC khi đóng CSDL (không mất tối đa ~1,2 giây dữ liệu)
   Promise.allSettled([...sockets].map((ws) => thBridge.onClose(ws))).then(() => { try { drv.close(); } catch (e) {} setTimeout(() => process.exit(0), 300); });
