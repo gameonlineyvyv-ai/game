@@ -472,7 +472,7 @@ window.__diag={show:show,text:text};
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-22-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-22-d';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -2724,7 +2724,6 @@ function hit(near,consumeStamina=true){if(consumeStamina&&!useStamina())return;i
 
  killMon(near)}
 function killMon(near){
-if(near.actMap==='mob'){delete near.actId;delete near.svHp}
 if(near.hp<=0){mons=mons.filter(m=>m!==near);S.kills=(S.kills||0)+1;try{if(near.boss&&window.__guildLixi)window.__guildLixi.grant('Hạ boss',1)}catch(e){(self.__E||Object)(e)}const x=near.svXp>0?near.svXp:Math.max(1,Math.round((8+S.lv*3)*(window.__flag?window.__flag.expMult():1)*(window.__guildSkill?window.__guildSkill.exp(near):1)*(near.vnL?1+near.vnL*.25:1)*(window.__bua&&!near.boss&&!near.trK?window.__bua.xp():1)*(/^mp:act-(tcl|ltbc|bctd)$/.test(String(window.MAPID))?2*((function(){try{var t=S.td;return t&&t.on&&t.mode==4&&t.m&&t.m.length>=1?1.3:1}catch(e){return 1}})()):1))),g=(near.vnL&&!near.boss&&!near.trK)?Math.round((2+(Math.random()*5|0)+near.vnL*3)*(window.VN_GOLD_SURE!=null?+window.VN_GOLD_SURE:0))/* [v36] quái thường ở map vận tiêu không còn rơi vàng chắc chắn (VN_GOLD_SURE=0); đặt 1 để trả về như cũ. Vàng chỉ còn rơi theo tỉ lệ hiếm VN_GOLD_P */:0/* [ĐÃ XOÁ] vàng chắc chắn 2-6 mỗi con khi hạ quái. Vàng chỉ còn rơi theo tỉ lệ ở map 34 tỉnh (VN_GOLD_P) và rương/boss */;S.xp+=x;{const __ga=Math.round(g*(window.__bua&&!near.boss&&!near.trK?window.__bua.gold():1));if(window.__gd)window.__gd.gold(near,__ga)}say('+'+x+' XP',near.x,near.y-60,'#ffd23d');try{window.__stoneDrop&&window.__stoneDrop(near)}catch(e){(self.__E||Object)(e)}try{if(near.vnL&&window.__vnDrop)window.__vnDrop(near)}catch(e){(self.__E||Object)(e)}setTimeout(()=>{if(near.vnL){if(window.__vnRespawn)window.__vnRespawn(near)}else if(near.cmK){if(window.__mpRespawn)window.__mpRespawn(near)}else if(!mons.some(q=>q.idx===near.idx))mons.push(mkDm(near.idx))},near.vnL?8000:1500);
   syncStamina();save()}}
 window.__SWORD_HAND=null;/* [ĐÃ XOÁ] kiếm bậc 10 của nhân vật test (assets/027) */
@@ -18599,8 +18598,6 @@ try{window.__live&&(window.__live.on('rf',function(m){if(m&&m.w==='mail')poll()}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
 }catch(err){try{console.error('mail-mod',err)}catch(_){}}})();
 </script>
-<script>/* [TẠM] đếm khung hình: fps và khung khựng lâu nhất mỗi giây */
-(function(){var d=document.createElement('div');d.style.cssText='position:fixed;right:4px;top:45%;z-index:99999;font:bold 12px sans-serif;color:#7dffea;background:rgba(0,0,0,.6);padding:2px 6px;pointer-events:none';document.body.appendChild(d);var s=performance.now(),l=s,f=0,g=0;(function k(){var n=performance.now();f++;g=Math.max(g,n-l);l=n;if(n-s>=1000){d.textContent='fps='+Math.round(f*1000/(n-s))+' cham='+Math.round(g)+'ms';s=n;f=0;g=0}requestAnimationFrame(k)})()})();</script>
 <script id="quai-chung">/* [QUÁI CHUNG] máu / chết / hồi sinh quái 34 tỉnh theo máy chủ. Tắt: xoá nguyên thẻ này. */
 (function(){
 var L=window.__live,VN=window.__VN,orig=window.__vnRespawn;if(!L||!VN||!VN.bai||!orig)return;
