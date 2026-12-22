@@ -1333,6 +1333,7 @@ function applySync(st, b, isLeader, name, now) {
     if (!it || typeof it.uid !== 'string' || it.uid.length > 80 || st.gw.length >= 300 || st.gw.some((y) => y.uid === it.uid)) return;
     if (!['gold', 'stone', 'sao'].includes(it.t)) return;
     const src = String(it.src || '').slice(0, 40), rank = /^Hạng [123] tuần$/.test(src);
+      if (src === 'Vận Tiêu') return;   // máy chủ tự bỏ vào kho (vtPay)
     if (!(rank || (src === 'Săn Boss' && it.t === 'stone') || (src === 'Vận Tiêu' && it.t === 'gold'))) { out.flags.push('gw'); return; }
     if (rank && (!isLeader || q.rk >= 12)) { out.flags.push('gw'); return; }
     const lim = it.t === 'gold' ? (rank ? 1e6 : 2e6) : (src === 'Săn Boss' ? 2 : 5);
@@ -1496,17 +1497,20 @@ async function mapSync(b, me, env) {
   let atk = Math.max(0, Math.min(1e12, nn(b.a)));
   try { await ensureRank(env); const rk = await env.DB.prepare('SELECT atk FROM tk_rank WHERE user_id=?').bind(me.id).first(); const sa = rk ? Number(rk.atk) || 0 : 0; if (sa > 0 && !AC_OFF) atk = Math.min(atk, sa * WB_ATK_MULT); } catch (e) {}
   await env.DB.prepare('INSERT INTO tk_pos(user_id,map,x,y,lv,cls,seen,atk) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET map=excluded.map,x=excluded.x,y=excluded.y,lv=excluded.lv,cls=excluded.cls,seen=excluded.seen,atk=excluded.atk').bind(me.id, m, x, y, lv, cls, now, atk).run();
+  // [ĐỒNG BỘ NGOẠI HÌNH · đường dự phòng] thú cưỡi (rd), thú cưng (pt), da thú cưng (pk)
+  if (!env.__posLook) { for (const col of ['rd', 'pt', 'pk']) { try { await env.DB.prepare('ALTER TABLE tk_pos ADD COLUMN ' + col + ' TEXT').run(); } catch (e) { /* đã có cột */ } } env.__posLook = 1; }
+  if (!b.nl) { const id = (v) => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24); await env.DB.prepare('UPDATE tk_pos SET rd=?,pt=?,pk=? WHERE user_id=?').bind(id(b.rd), id(b.pt), id(b.pk), me.id).run(); }
   if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM tk_pos WHERE seen<?').bind(now - 6e5).run();   // dọn người đã thoát
   if (b.nl) {   /* [MÁY CHỦ ĐẨY VỊ TRÍ] server.js tự ghi vị trí thay máy khách và đã đẩy danh sách qua /live → chỉ cần tấn công cao nhất map */
     let top0 = 0;
     try { const tr = await env.DB.prepare('SELECT MAX(atk) AS a FROM tk_pos WHERE map=? AND seen>?').bind(m, now - 20000).first(); top0 = tr ? Math.round(Number(tr.a) || 0) : 0; } catch (e) {}
     return J({ ok: true, top: top0 });
   }
-  const r = await env.DB.prepare('SELECT p.x,p.y,p.lv,p.cls,COALESCE(r.name,a.username) AS n,(SELECT g.name FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=p.user_id) AS g FROM tk_pos p JOIN tk_accounts a ON a.id=p.user_id LEFT JOIN tk_rank r ON r.user_id=p.user_id WHERE p.map=? AND p.seen>? AND p.user_id<>? ORDER BY (p.x-?)*(p.x-?)+(p.y-?)*(p.y-?) LIMIT 500').bind(m, now - 45000, me.id, x, x, y, y).all();   /* [GIẢM GỌI] 45 giây (trước 9): máy ở nền chỉ báo 20 giây/lần; ai rớt mạng thì server.js xoá khỏi bản đồ ngay */   // mọi người cùng map (trần an toàn 500, sắp theo khoảng cách thật cả x lẫn y)
+  const r = await env.DB.prepare('SELECT p.x,p.y,p.lv,p.cls,p.rd,p.pt,p.pk,COALESCE(r.name,a.username) AS n,(SELECT g.name FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=p.user_id) AS g,(SELECT g.icon_k||char(58)||g.icon_i FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=p.user_id) AS gi FROM tk_pos p JOIN tk_accounts a ON a.id=p.user_id LEFT JOIN tk_rank r ON r.user_id=p.user_id WHERE p.map=? AND p.seen>? AND p.user_id<>? ORDER BY (p.x-?)*(p.x-?)+(p.y-?)*(p.y-?) LIMIT 500').bind(m, now - 45000, me.id, x, x, y, y).all();   /* [GIẢM GỌI] 45 giây (trước 9): máy ở nền chỉ báo 20 giây/lần; ai rớt mạng thì server.js xoá khỏi bản đồ ngay */   // mọi người cùng map (trần an toàn 500, sắp theo khoảng cách thật cả x lẫn y)
   // [BOSS THẾ GIỚI] tấn công CAO NHẤT trong mọi người đang ở map chính (kể cả mình, đã đồng bộ trong 20 giây) → client tính boss = 80% số này
   let top = 0;
   try { const tr = await env.DB.prepare('SELECT MAX(atk) AS a FROM tk_pos WHERE map=? AND seen>?').bind(m, now - 20000).first(); top = tr ? Math.round(Number(tr.a) || 0) : 0; } catch (e) {}
-  return J({ ok: true, top, list: (r.results || []).map((o) => ({ n: o.n, x: o.x, y: o.y, lv: o.lv, c: o.cls, g: o.g || '' })) });
+  return J({ ok: true, top, list: (r.results || []).map((o) => ({ n: o.n, x: o.x, y: o.y, lv: o.lv, c: o.cls, g: o.g || '', gi: o.gi || '', rd: o.rd || '', pt: o.pt || '', pk: o.pk || '' })) });
 }
 
 /* ═════ LÔI ĐÀI ONLINE ═════ */
@@ -1606,8 +1610,8 @@ async function ldRoute(path, b, me, env) {
   const pow = Math.max(0, Math.min(1e12, nn(b.pow)));
   await env.DB.prepare('INSERT INTO tk_ld(user_id,pow,seen) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET pow=excluded.pow,seen=excluded.seen').bind(me.id, pow, now).run();
   // người chơi thật có sức mạnh sát nhất, hoạt động trong 14 ngày; xáo trộn nhẹ bằng cách lấy 12 người rồi chọn ngẫu nhiên 5
-  const r = await env.DB.prepare('SELECT COALESCE(r.name,a.username) AS n,l.pow AS pow FROM tk_ld l JOIN tk_accounts a ON a.id=l.user_id LEFT JOIN tk_rank r ON r.user_id=l.user_id WHERE l.user_id<>? AND l.pow>0 AND l.seen>? ORDER BY ABS(l.pow-?) LIMIT 12').bind(me.id, now - 12096e5, pow).all();
-  const a = (r.results || []).map((o) => ({ n: o.n, pow: o.pow, id: o.n }));
+  const r = await env.DB.prepare('SELECT COALESCE(r.name,a.username) AS n,l.pow AS pow,r.cls AS cls FROM tk_ld l JOIN tk_accounts a ON a.id=l.user_id LEFT JOIN tk_rank r ON r.user_id=l.user_id WHERE l.user_id<>? AND l.pow>0 AND l.seen>? ORDER BY ABS(l.pow-?) LIMIT 12').bind(me.id, now - 12096e5, pow).all();
+  const a = (r.results || []).map((o) => ({ n: o.n, pow: o.pow, id: o.n, c: o.cls || '' }));
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return J({ ok: true, opps: a.slice(0, 5) });
 }
@@ -1639,6 +1643,8 @@ async function duelRoute(path, b, me, env) {
     if (!to || !bet) return J({ ok: false, err: 'Dữ liệu không hợp lệ' });
     const u = await DB.prepare('SELECT a.id FROM tk_accounts a LEFT JOIN tk_rank r ON r.user_id=a.id WHERE COALESCE(r.name,a.username)=? LIMIT 1').bind(to).first();
     if (!u || u.id === me.id) return J({ ok: false, err: 'Không tìm thấy người chơi' });
+    // [NHÂN VẬT MÁY] không có vàng → từ chối lời mời PK ngay
+    if (await DB.prepare("SELECT id FROM tk_accounts WHERE id=? AND hash='!'").bind(u.id).first()) return J({ ok: false, err: to + ' không có vàng nên không chấp nhận PK' });
     const busy = await DB.prepare("SELECT id FROM tk_duel WHERE ((st='wait' AND t0>?) OR (st='fight' AND t1>?)) AND (a IN(?,?) OR b IN(?,?)) LIMIT 1").bind(now - 17000, now - 240000, me.id, u.id, me.id, u.id).first();
     if (busy) return J({ ok: false, err: 'Một trong hai người đang bận thách đấu' });
     const r = await DB.prepare("INSERT INTO tk_duel(a,b,bet,st,win,t0,t1) VALUES(?,?,?,'wait',0,?,?)").bind(me.id, u.id, bet, now, now).run();
@@ -1675,31 +1681,14 @@ async function duelRoute(path, b, me, env) {
     const waitStake = (d.pa || d.pb) && !(d.pa && d.pb);
     if (d.st === 'fight' && waitStake && d.t1 < now - 15000) { await DB.prepare("UPDATE tk_duel SET st='void' WHERE id=? AND st='fight'").bind(did).run(); d.st = 'void'; }
     if (d.st === 'fight' && !waitStake) {
-      /* Không còn giới hạn chống gian lận: sát thương và máu tối đa lấy đúng theo máy khách báo; máy chủ chỉ quy đổi ra % máu đối thủ */
+      /* [MÁY CHỦ TỰ TÍNH · PK THÁCH ĐẤU] không còn nhận sát thương / máu do máy khách báo */
       const oid = isA ? d.b : d.a;
-      const getRk = async (uid) => {
-        const hit = duelRkCache.get(uid);
-        if (hit && now - hit.t < 30000) return hit;
-        let r = null; try { await ensureRank(env); r = await DB.prepare('SELECT atk,hpm FROM tk_rank WHERE user_id=?').bind(uid).first(); } catch (e) { r = null; }
-        const o = { t: now, atk: r ? Number(r.atk) || 0 : 0, hpm: r ? Number(r.hpm) || 0 : 0 };
-        duelRkCache.set(uid, o); if (duelRkCache.size > 500) duelRkCache.clear();
-        return o;
-      };
-      const mk = await getRk(me.id), ok = await getRk(oid);
-      /* [CHỐNG GIAN LẬN PK CƯỢC] trước đây tin hoàn toàn số máy khách báo → sửa máy khách là thắng ngay / bất tử.
-         Giờ: máu tối đa không vượt 1,5 lần máu thật trong bảng xếp hạng; sát thương mỗi lần báo không vượt công thật × DUEL_HM_SEC (mặc định 80) × số giây kể từ lần báo trước.
-         Đặt biến môi trường DUEL_HM_SEC=0 để tắt hẳn nếu thấy chặn nhầm người chơi thật. */
-      const CAPK = Number(env.DUEL_HM_SEC != null ? env.DUEL_HM_SEC : 80);
-      const rep = num(b.mx, 0, 1e12), myMax = Math.max(1, (CAPK > 0 && mk.hpm > 0) ? Math.min(rep || mk.hpm, mk.hpm * 1.5) : (rep || mk.hpm || 1));
-      const oppRep = Number(isA ? d.mb : d.ma) || 0, oppMax = Math.max(1, oppRep > 0 ? oppRep : (ok.hpm > 0 ? ok.hpm : myMax));
-      const last = (isA ? d.ta : d.tb) || (now - 250), dt = Math.max(0.25, Math.min(2, (now - last) / 1000));
-      let dmg;
-      if (b.da !== undefined) {                       // bản game mới: báo sát thương tuyệt đối
-        let daAbs = num(b.da, 0, 1e13);
-        if (CAPK > 0 && mk.atk > 0) { const dtc = Math.max(0.25, Math.min(12, (now - last) / 1000)); daAbs = Math.min(daAbs, mk.atk * CAPK * dtc); }
-        dmg = Math.min(1, daAbs / oppMax);
-      } else dmg = num(b.dmg, 0, 1);                   // bản game cũ: báo sẵn tỉ lệ
-      const st = [Math.round(num(b.x, -100, 20000)), Math.round(num(b.y, -100, 20000)), num(b.fl, 0, 1) ? 1 : 0, Math.floor(num(b.n, 0, 1e9))].join('|');
+      const dmg = await pvpFrac(env, me.id, oid, b, now);
+      const myMax = Math.max(1, (await pk3Stats(env, me.id, now)).mx);
+      const st = [Math.round(num(b.x, -100, 200000)), Math.round(num(b.y, -100, 200000)), num(b.fl, 0, 1) ? 1 : 0, Math.floor(num(b.n, 0, 1e9))].join('|');
+      const hp0 = (isA ? d.ha : d.hb) == null ? 1 : (isA ? d.ha : d.hb);
+      const heal = await petHeal(env, me.id, hp0, now) + await bossHeal(env, me.id, b, hp0, now);
+      if (heal) await DB.prepare('UPDATE tk_duel SET ' + (isA ? 'ha=MIN(1,COALESCE(ha,1)+?)' : 'hb=MIN(1,COALESCE(hb,1)+?)') + " WHERE id=? AND st='fight' AND " + (isA ? 'COALESCE(ha,1)' : 'COALESCE(hb,1)') + '>0').bind(heal, did).run();
       if (isA) await DB.prepare("UPDATE tk_duel SET hb=MAX(0,COALESCE(hb,1)-?),sa=?,ta=?,ma=? WHERE id=? AND st='fight'").bind(dmg, st, now, myMax, did).run();
       else await DB.prepare("UPDATE tk_duel SET ha=MAX(0,COALESCE(ha,1)-?),sb=?,tb=?,mb=? WHERE id=? AND st='fight'").bind(dmg, st, now, myMax, did).run();
       d = await mine();
@@ -1712,7 +1701,7 @@ async function duelRoute(path, b, me, env) {
     const oh = isA ? d.hb : d.ha, mh = isA ? d.ha : d.hb, os = (isA ? d.sb : d.sa) || '';
     const p = os.split('|');
     const om = Number(isA ? d.mb : d.ma) || 0;
-    return J({ ok: true, st: d.st, win: d.st === 'done' ? (d.win === me.id ? 1 : 0) : -1, oh: oh == null ? 1 : oh, mh: mh == null ? 1 : mh, om,
+    return J({ ok: true, stun: stunLeft(me.id, now), st: d.st, win: d.st === 'done' ? (d.win === me.id ? 1 : 0) : -1, oh: oh == null ? 1 : oh, mh: mh == null ? 1 : mh, om,
       ox: p.length >= 4 ? +p[0] : null, oy: p.length >= 4 ? +p[1] : null, of: p.length >= 4 ? +p[2] : 0, on: p.length >= 4 ? +p[3] : null });
   }
   if (path === '/duel/end') {                         // trọng tài: ai báo trước thì chốt; gọi lại nhiều lần vẫn ra cùng kết quả
@@ -1751,6 +1740,20 @@ function ensureCs(env) {
     }
   })().catch((e) => { csReady = null; throw e; });
   return csReady;
+}
+/* [NHÂN VẬT MÁY] server.js dùng 2 hàm này để máy đánh trả khi bị cừu sát */
+export async function csBotFights(env) {
+  await ensureCs(env);
+  const r = await env.DB.prepare("SELECT d.id,d.a,d.b FROM tk_cs d JOIN tk_accounts c ON c.id=d.b WHERE c.hash='!' AND d.st='fight' AND d.t0>?").bind(Date.now() - 130000).all();
+  return r.results || [];
+}
+export async function csBotSync(env, uid, b) { return (await csRoute('/cs/sync', b, { id: uid }, env)).json(); }
+/* Khiên / Susano đang bật của từng người trong cừu sát (nhớ tạm, hết hạn sau 3 giây không báo) */
+const csBuf = new Map();
+function csTakeMul(uid, cls, now) {
+  const f = csBuf.get(uid); if (!f || now - f.t > 3000) return 1;
+  const sh = f.sh ? chieuOf(cls, 3) : null, su = f.su ? chieuOf(cls, 4) : null;
+  return (su ? su.take : 1) / (1 + (sh ? sh.hp : 0) + (su ? su.hp : 0));   // máu cộng thêm = chịu được nhiều đòn hơn
 }
 async function csRoute(path, b, me, env) {
   await ensureCs(env); await ensureDuel(env); await ensurePos(env); await ensurePk3(env);
@@ -1804,16 +1807,14 @@ async function csRoute(path, b, me, env) {
          hm mỗi nhịp bị kẹp theo THỜI GIAN THẬT trôi qua (CS_HM_SEC hệ số/giây, mặc định 12; người chơi thật bình thường ~3–7). Nếu người chơi thật thấy máu đối thủ tụt chậm hơn đòn đánh của mình → tăng biến môi trường CS_HM_SEC. Bản game cũ chỉ báo tỉ lệ (dmg) thì quy đổi ≈ dmg × 20 rồi qua cùng đường kẹp. */
       let dmg = 0;
       const otherId = isA ? d.b : d.a;
-      const hmIn = b.hm !== undefined ? num(b.hm, 0, 1e6) : num(b.dmg, 0, 1) * 20;
-      const rdt = Math.max(0, Math.min(2, (now - last) / 1000));   // thời gian THẬT từ nhịp trước (không kẹp đáy: bắn dồn nhiều nhịp liền cũng chỉ có tổng ngân sách = thời gian trôi)
-      const cap = Number(env.CS_HM_SEC || 12) * rdt;
-      const hm = Math.min(hmIn, cap);
-      if (hmIn > Math.max(50, cap * 4)) { try { await ensureFlags(env); await DB.prepare('INSERT INTO tk_flags(user_id,kind,before,after,allowed,created) VALUES(?,?,?,?,?,?)').bind(me.id, 'cs:hm', 0, Math.round(hmIn), Math.round(cap), now).run(); } catch (e) { /* bảng cờ lỗi không được làm hỏng trận */ } }   // báo cáo cho quản trị xem: số đòn báo lên vô lý so với thời gian
-      if (hm > 0) {
-        const att = await pk3Stats(env, me.id, now), tg = await pk3Stats(env, otherId, now);
-        if (!att.banned) dmg = csHitFrac(att, tg, hm);
-      }
-      const st = [Math.round(num(b.x, -100, 20000)), Math.round(num(b.y, -100, 20000)), num(b.fl, 0, 1) ? 1 : 0, Math.floor(num(b.n, 0, 1e9))].join('|');
+      /* [NHÂN VẬT MÁY] tài khoản máy (hash '!') không chạy game nên vẫn báo hm: mỗi đòn lấy ~CS_BOT_HIT (mặc định 5%) máu */
+      const isBot = await DB.prepare("SELECT 1 AS x FROM tk_accounts WHERE id=? AND hash='!'").bind(me.id).first();
+      if (isBot) dmg = Math.min(1, Math.min(num(b.hm, 0, 1e6), 12 * Math.max(0, Math.min(2, (now - last) / 1000))) * Number(env.CS_BOT_HIT || 0.05)) * csTakeMul(otherId, await pk3Cls(env, otherId), now);
+      else dmg = await pvpFrac(env, me.id, otherId, b, now);
+      const st = [Math.round(num(b.x, -100, 200000)), Math.round(num(b.y, -100, 200000)), num(b.fl, 0, 1) ? 1 : 0, Math.floor(num(b.n, 0, 1e9))].join('|');
+      const hp0 = (isA ? d.ha : d.hb) == null ? 1 : (isA ? d.ha : d.hb);
+      const heal = await petHeal(env, me.id, hp0, now) + await bossHeal(env, me.id, b, hp0, now);
+      if (heal) await DB.prepare('UPDATE tk_cs SET ' + (isA ? 'ha=MIN(1,COALESCE(ha,1)+?)' : 'hb=MIN(1,COALESCE(hb,1)+?)') + " WHERE id=? AND st='fight' AND " + (isA ? 'COALESCE(ha,1)' : 'COALESCE(hb,1)') + '>0').bind(heal, did).run();
       if (isA) await DB.prepare("UPDATE tk_cs SET hb=MAX(0,COALESCE(hb,1)-?),sa=?,ta=? WHERE id=? AND st='fight'").bind(dmg, st, now, did).run();
       else await DB.prepare("UPDATE tk_cs SET ha=MAX(0,COALESCE(ha,1)-?),sb=?,tb=? WHERE id=? AND st='fight'").bind(dmg, st, now, did).run();
       d = await mine();
@@ -1825,7 +1826,7 @@ async function csRoute(path, b, me, env) {
     }
     const oh = isA ? d.hb : d.ha, mh = isA ? d.ha : d.hb, os = (isA ? d.sb : d.sa) || '';
     const p = os.split('|');
-    return J({ ok: true, st: d.st, win: d.st === 'done' ? (d.win === me.id ? 1 : 0) : -1, oh: oh == null ? 1 : oh, mh: mh == null ? 1 : mh,
+    return J({ ok: true, stun: stunLeft(me.id, now), st: d.st, win: d.st === 'done' ? (d.win === me.id ? 1 : 0) : -1, oh: oh == null ? 1 : oh, mh: mh == null ? 1 : mh,
       ox: p.length >= 4 ? +p[0] : null, oy: p.length >= 4 ? +p[1] : null, of: p.length >= 4 ? +p[2] : 0, on: p.length >= 4 ? +p[3] : null });
   }
   if (path === '/cs/end') {                           // bên nào báo trước thì chốt; gọi lại vẫn ra cùng kết quả
@@ -1886,6 +1887,7 @@ async function pbRoute(path, b, me, env) {
     }
     return J({ ok: true, win: !!win, dead: true, ...extra });
   }
+  let hits = [];
   if (path === '/pb/state') {
     // client gửi sẵn 1 boss ứng viên; chỉ dùng khi chưa có boss hoặc đã tới giờ boss mới (ai gửi trước thì thắng)
     const c = b.cand;
@@ -1899,11 +1901,10 @@ async function pbRoute(path, b, me, env) {
     }
   } else {
     const n = nn(b.n);
-    let d = Math.floor(nn(b.dmg));
-    if (cur && cur.n === n && cur.hp > 0 && !cur.dead && d > 0) {
-      const h = await env.DB.prepare('SELECT t FROM tk_pbh WHERE n=? AND user_id=?').bind(n, me.id).first();
-      const dt = Math.min(10000, Math.max(500, now - (h ? h.t : now - 1000)));
-      d = Math.min(d, PB_RATE * dt / 1000, cur.hp);
+    let d = 0;
+    if (cur && cur.n === n && cur.hp > 0 && !cur.dead) {
+      const r = await bossDmg(env, me.id, 'pb' + n, b.ev, now);
+      hits = r.hits; d = Math.floor(Math.min(r.total, cur.hp));
       await env.DB.batch([
         env.DB.prepare('UPDATE tk_pb SET hp=MAX(0,hp-?),dead=CASE WHEN hp-?<=0 THEN 1 ELSE 0 END WHERE n=? AND hp>0').bind(d, d, n),
         env.DB.prepare('INSERT INTO tk_pbh(n,user_id,dmg,t) VALUES(?,?,?,?) ON CONFLICT(n,user_id) DO UPDATE SET dmg=dmg+excluded.dmg,t=excluded.t').bind(n, me.id, d, now),
@@ -1913,7 +1914,7 @@ async function pbRoute(path, b, me, env) {
   }
   let mine = 0;
   if (cur) { const m = await env.DB.prepare('SELECT dmg FROM tk_pbh WHERE n=? AND user_id=?').bind(cur.n, me.id).first(); mine = m ? m.dmg : 0; }
-  return J({ ok: true, now, mine, boss: cur ? { n: cur.n, id: cur.id, x: cur.x, y: cur.y, city: cur.city, hp: cur.hp, max: PB_HP, dead: !!cur.dead || cur.hp <= 0, nxt: cur.nxt } : null });
+  return J({ ok: true, now, mine, hits, boss: cur ? { n: cur.n, id: cur.id, x: cur.x, y: cur.y, city: cur.city, hp: cur.hp, max: PB_HP, dead: !!cur.dead || cur.hp <= 0, nxt: cur.nxt } : null });
 }
 
 /* ═════ BOSS THẾ GIỚI (RỒNG) + KỸ NĂNG BOSS — máy chủ giữ hết (/wb/* · /bsk/*) ═════
@@ -1925,7 +1926,7 @@ async function pbRoute(path, b, me, env) {
    • /bsk/pick {n}     : nhặt mảnh skill rơi (1 lần/boss/người) → vào kho skill trên máy chủ.
    • /bsk/state · /bsk/merge {id,L} · /bsk/use {id,L} · /bsk/equip {id} (đổi skill chờ 10 phút) · /bsk/cast (hồi chiêu 30 giây do máy chủ giữ) · /bsk/sil {name} (câm lặng người chơi khác, chỉ sau khi vừa tung Phong Tỏa).
    Chỉnh nhanh: WB (hp, giờ, tốc độ sát thương, tỉ lệ rơi) · BSK (cấp tối đa, hồi chiêu, thời gian đổi skill). */
-const WB = { hp: 5e8, minH: 2, maxH: 4, liveMs: 3600000, rate: 5e6, minDmg: 5e6, drop: 0.8 };
+const WB = { hp: 5e8, minH: 2, maxH: 4, liveMs: 3600000, rate: 5e6, atkPerSec: 5, minDmg: 5e6, drop: 0.8 };
 const BSK = { ids: ['heal', 'laser', 'lock'], bossSk: ['heal', 'lock', 'laser'], max: 11, cd: 30000, cdTol: 1500, swap: 600000 };
 let wbReady = null;
 function ensureWb(env) {
@@ -2066,6 +2067,37 @@ export async function wbMine(env, n, uid) {
     : await env.DB.prepare('SELECT user_id,dmg FROM tk_wbh WHERE n=?').bind(n).all();
   return r.results || [];
 }
+/* ═════ [SÁT THƯƠNG BOSS · PHÁI 1–13] máy chủ tính TỪNG ĐÒN bằng lõi thsLib (cùng công thức hit() của game) ═════
+   Máy khách gửi ev = [[tuổi_ms,'c',skill] | [tuổi_ms,'h',hệ_số] | [tuổi_ms,'e']] — KHÔNG gửi sát thương. */
+const bossSim = new Map();
+async function bossDmg(env, uid, key, ev, now) {
+  let x = bossSim.get(uid);
+  if (!x || x.key !== key || now - x.read > 15000) {
+    const S = await thsLoadSave(env, uid), st = thsLib.thsStats(S, now);
+    const gm = 1 + 0.02 * Math.max(0, Math.min(10, (S.guild && S.guild.sk && S.guild.sk.pb) | 0));   // kỹ năng bang đánh boss
+    if (!x || x.s.stats.cls !== st.cls) x = { s: thsLib.thsNew(st, 1, now - 80000), last: now - 80000 };
+    x.s.stats = st; x.gm = gm; x.key = key; x.read = now;
+    bossSim.set(uid, x);
+  }
+  const s = x.s, hits = [];
+  let total = 0;
+  for (const e of (Array.isArray(ev) ? ev.slice(0, 160) : [])) {
+    if (!Array.isArray(e)) continue;
+    const t = Math.max(x.last, now - Math.max(0, Math.min(80000, Number(e[0]) || 0)));
+    x.last = t;
+    s.won = false; s.t0 = t; s.hp[0] = 1e15; s.armor = 0;   // boss thế giới / boss phản bội: giáp 0
+    if (e[1] === 'c') thsLib.thsCast(s, e[2], t);
+    else if (e[1] === 'e') thsLib.thsEagle(s, t);
+    else if (e[1] === 'h') {
+      const r = thsLib.thsHit(s, 0, e[2], t);
+      if (!r.ok) continue;
+      const d = Math.round(r.d * x.gm);
+      total += d; hits.push([d, r.crit ? 1 : 0]);
+    }
+  }
+  return { total, hits };
+}
+
 async function wbRoute(path, b, me, env) {
   await ensureWb(env);
   if (path.startsWith('/bsk/')) return bskRoute(path, b, me, env);
@@ -2084,14 +2116,14 @@ async function wbRoute(path, b, me, env) {
     if (!(ins.meta && ins.meta.changes > 0)) return J({ ok: true, win: false, dead: true, again: true });
     return J({ ok: true, win: !!win, dead: true, k: bo.k, skill: BSK.bossSk[bo.k] });
   }
+  let hits = [];
   if (path === '/wb/state') {
     /* [MÁY CHỦ TỰ CANH BOSS] Không còn sinh boss theo máy khách hỏi / gợi ý vị trí: wbTick (server.js gọi mỗi 2 giây) tự sinh boss khi tới giờ, tự chọn chỗ. Lệnh này chỉ ĐỌC trạng thái. */
   } else {   // /wb/hit
-    const n = nn(b.n); let d = Math.floor(nn(b.dmg));
-    if (cur && cur.n === n && cur.hp > 0 && !cur.dead && now < cur.endt && d > 0) {
-      const h = await env.DB.prepare('SELECT t FROM tk_wbh WHERE n=? AND user_id=?').bind(n, me.id).first();
-      const dt = Math.min(10000, Math.max(500, now - (h ? h.t : now - 1000)));
-      d = Math.min(d, WB.rate * dt / 1000, cur.hp);
+    const n = nn(b.n);
+    if (cur && cur.n === n && cur.hp > 0 && !cur.dead && now < cur.endt) {
+      const r = await bossDmg(env, me.id, 'wb' + n, b.ev, now);
+      hits = r.hits; const d = Math.floor(Math.min(r.total, cur.hp));
       await env.DB.batch([
         env.DB.prepare('UPDATE tk_wb SET hp=MAX(0,hp-?),dead=CASE WHEN hp-?<=0 THEN 1 ELSE 0 END,nxt=CASE WHEN hp-?<=0 THEN ? ELSE nxt END WHERE n=? AND hp>0 AND dead=0').bind(d, d, d, now + rndNext(), n),
         env.DB.prepare('INSERT INTO tk_wbh(n,user_id,dmg,t) VALUES(?,?,?,?) ON CONFLICT(n,user_id) DO UPDATE SET dmg=dmg+excluded.dmg,t=excluded.t').bind(n, me.id, d, now),
@@ -2102,7 +2134,7 @@ async function wbRoute(path, b, me, env) {
   let mine = 0;
   if (cur) { const m = await env.DB.prepare('SELECT dmg FROM tk_wbh WHERE n=? AND user_id=?').bind(cur.n, me.id).first(); mine = m ? m.dmg : 0; }
   const dead = !!cur && (!!cur.dead || cur.hp <= 0), gone = !!cur && !dead && now >= cur.endt;
-  return J({ ok: true, now, mine, boss: cur ? { n: cur.n, k: cur.k, x: cur.x, y: cur.y, city: cur.city, hp: cur.hp, max: WB.hp, dead, gone, endt: cur.endt, nxt: cur.nxt } : null });
+  return J({ ok: true, now, mine, hits, boss: cur ? { n: cur.n, k: cur.k, x: cur.x, y: cur.y, city: cur.city, hp: cur.hp, max: WB.hp, dead, gone, endt: cur.endt, nxt: cur.nxt } : null });
 }
 
 // ───────────────────────── CHỢ KÝ GỬI ONLINE (/market/*) ─────────────────────────
@@ -2663,6 +2695,25 @@ const RW_TYPES = ['ao', 'quan', 'giay', 'vuKhi', 'lenhBai', 'nhan', 'ngocBoi', '
 const RW_CHEST = { star: [45, 30, 20, 5], both: 0.1, gem: 0.5, lvMin: 1, lvMax: 15, minMs: 150 };   // rương trang bị: tỉ lệ 1/2/3/4 lỗ sao · 10% ký cả vàng+ngọc · 50% (phần còn lại) ký ngọc, còn lại ký vàng
 const RW_BOSS = { rw: { 'mp:act-tcl': 1, 'mp:act-ltbc': 1.25, 'mp:act-bctd': 1.5, 'mp:act-hs': 1.8, 'mp:act-ts': 2.2 }, drop: 0.8, wheel: 0.3, dropGold: 20 * 40000, dropGem: 20, minMs: 20000, dayMax: 300, maxLv: 300 };
 const RW_ACT = ['mp:act-tcl', 'mp:act-ltbc', 'mp:act-bctd'];
+const RW_SRV = ['mp:act-tcl', 'mp:act-ltbc', 'mp:act-bctd'], actSim = new Map(), islBoss = new Map(), svKills = new Map();   // svKills: quái máy chủ xác nhận đã chết, chưa đổi đồ
+/* máu boss đảo chung: lưu ở dòng user_id=0 của tk_bhit (cột t = người kết liễu) để khởi động lại không mất */
+async function islGet(env, map, key) {
+  let g = islBoss.get(map); if (g && g.key === key) return g;
+  await ensureBHit(env);
+  const row = await env.DB.prepare('SELECT k,dmg,t FROM tk_bhit WHERE user_id=0 AND map=?').bind(map).first();
+  g = islBoss.get(map); if (g && g.key === key) return g;
+  const same = row && row.k === key;
+  g = { key, dmg: same ? Number(row.dmg) || 0 : 0, killer: same && row.t ? row.t : null }; islBoss.set(map, g); return g;
+}
+export async function islSnap(env) {
+  const out = [];
+  for (const map of ['mp:act-hs', 'mp:act-ts']) {
+    const key = rwBossWin(map); if (!key) continue;
+    const g = await islGet(env, map, key);
+    if (g.dmg > 0) out.push({ k: 'isl', map, tot: Math.floor(g.dmg), hp: rwBossHp() });
+  }
+  return out;
+}   // ải đã chuyển sang máy chủ tính
 /* [LƯU Ý CHO CLAUDE: chỉ sửa đúng chỗ được yêu cầu · KHÔNG xoá / viết lại / dọn code khác] */
 // [CHỐNG HACK · BOSS ĐẢO] lịch boss Hoàng Sa / Trường Sa khớp hunt.sched trong game (giờ Việt Nam). grace = số phút nới sau khi hết khung giờ.
 // Muốn đổi lịch: sửa ở đây VÀ trong game (hunt.sched). Mỗi người chỉ nhận thưởng 1 lần / khung giờ / đảo.
@@ -2827,19 +2878,377 @@ async function tieuOpen(b, me, env) {
     st.log = st.log.slice(0, 30);
     const u = await env.DB.prepare('UPDATE tk_guilds SET state=?,rev=COALESCE(rev,0)+1 WHERE id=? AND COALESCE(rev,0)=?').bind(JSON.stringify(st), g.id, g.rev).run();
     if (!u.meta || u.meta.changes !== 1) continue;   // có người vừa ghi cùng lúc → làm lại
-    return J({ ok: true, tier, cost, xu: st.xu, by: name });
+    return J({ ok: true, gid: g.id, tier, cost, xu: st.xu, by: name });
   }
   return J({ ok: false, err: 'Máy chủ bận, thử lại' });
+}
+
+/* ═════ VẬN TIÊU · MÁY CHỦ GIỮ (mỗi bang 1 đoàn xe / ngày, mọi người thấy chung) ═════
+   Số liệu lấy từ game. Máy khách chỉ gửi vị trí + số đòn đánh; máy chủ tính đường xe, máu, kết quả, thưởng. */
+const VTS = { prep: 300e3, run: 1320e3, spd: 16, gap: 300, fork: 3900, nearF: 180, nearG: 220, healMs: 30e3, heal: 0.01,
+  hitN: 0.001, hitS: 0.002, hitRange: 900, hitPerSec: 8, hitBurst: 16, basicMs: 550, basicBurst: 3, rspNear: 280, pvpN: 0.05, pvpS: 0.08, pvpRange: 600, downMs: [5000, 10000], safeMs: 3000, regen: 0.05, calmMs: 5000, mv: 1500, mvSlack: 400, seenMs: 3000, stayMs: 60e3, unit: 100000, step: 200 };
+const VT_PATH = (() => { const KS = 3;
+var ROUTE_RAD=300,ROUTE_SMOOTH=true;
+function smR(r){if(!ROUTE_SMOOTH||r.length<3)return r;var out=[r[0]],i,k,N=26;
+ for(i=1;i<r.length-1;i++){var a=r[i-1],v=r[i],b=r[i+1],lx=v[0]-a[0],ly=v[1]-a[1],mx=b[0]-v[0],my=b[1]-v[1],l1=Math.hypot(lx,ly),l2=Math.hypot(mx,my);
+  if(l1<1||l2<1){out.push(v);continue}
+  var ux=lx/l1,uy=ly/l1,wx=mx/l2,wy=my/l2;
+  if(Math.abs(ux*wy-uy*wx)<.002&&ux*wx+uy*wy>0){out.push(v);continue}/* gần như thẳng hàng */
+  var t=Math.min(ROUTE_RAD*KS,l1*.45,l2*.45),p0=[v[0]-ux*t,v[1]-uy*t],p2=[v[0]+wx*t,v[1]+wy*t];
+  for(k=0;k<=N;k++){var s=k/N,q=1-s;out.push([q*q*p0[0]+2*q*s*v[0]+s*s*p2[0],q*q*p0[1]+2*q*s*v[1]+s*s*p2[1]])}}
+ out.push(r[r.length-1]);return out}
+const P=[
+[[400,1600],[1700,1600],[2300,900],[3000,560],[4000,560],[4900,900],[5800,1600]],
+[[400,1600],[1700,1600],[2600,1600],[3400,1760],[4200,1440],[5000,1600],[5800,1600]],
+[[400,1600],[1700,1600],[2300,2300],[3000,2640],[4000,2640],[4900,2300],[5800,1600]]].map(r=>r.map(function(p){return[p[0]*KS,p[1]*KS]})).map(smR).map(r=>{const L=[0];for(let i=1;i<r.length;i++)L.push(L[i-1]+Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]));return{p:r,L,T:L[L.length-1]}});
+  return P.map((r) => { const L = r.L || (r.p || r).reduce((a, q, i, p) => (a.push(i ? a[i - 1] + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), a), []); const p = r.p || r; return { p, L, T: L[L.length - 1] }; }); })();
+function vtAt(R, d) { d = Math.max(0, Math.min(d, R.T)); let i = 1; while (i < R.L.length - 1 && R.L[i] < d) i++; const t = (d - R.L[i - 1]) / (R.L[i] - R.L[i - 1] || 1), a = R.p[i - 1], b = R.p[i]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+const vtNearRoad = (x, y) => VT_PATH.some((R) => { for (let d = 0; d <= R.T; d += 60) { const p = vtAt(R, d); if (Math.hypot(x - p[0], y - p[1]) < VTS.rspNear) return true; } return false; });
+let vtReady = null, vtChain = Promise.resolve();
+const vtLock = (fn) => { const p = vtChain.then(fn); vtChain = p.catch(() => {}); return p; };
+function ensureVt(env) {
+  if (!vtReady) vtReady = (async () => {
+    await ensureGuild2(env);
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS tk_vt(gid INTEGER NOT NULL,d TEXT NOT NULL,tier INTEGER NOT NULL,t0 INTEGER NOT NULL,s TEXT NOT NULL,paid INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(gid,d))').run();
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS tk_vtp(user_id INTEGER NOT NULL,gid INTEGER NOT NULL,d TEXT NOT NULL,side INTEGER NOT NULL,x REAL,y REAL,seen INTEGER,stay INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,bk REAL NOT NULL DEFAULT 16,claimed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,gid,d))').run();
+    for (const c of ['hp REAL NOT NULL DEFAULT 1', 'dt INTEGER NOT NULL DEFAULT 0', 'hurt INTEGER NOT NULL DEFAULT 0', 'mt INTEGER NOT NULL DEFAULT 0', 'jump INTEGER NOT NULL DEFAULT 0', 'k INTEGER NOT NULL DEFAULT 0', 'nb REAL NOT NULL DEFAULT 3']) { try { await env.DB.prepare('ALTER TABLE tk_vtp ADD COLUMN ' + c).run(); } catch (e) {} }
+  })().catch((e) => { vtReady = null; throw e; });
+  return vtReady;
+}
+// lấy đoàn xe hôm nay của bang; chưa có mà bang vừa mở thì tạo
+async function vtRun(env, gid, day) {
+  const r = await env.DB.prepare('SELECT * FROM tk_vt WHERE gid=? AND d=?').bind(gid, day).first();
+  if (r) return Object.assign(r, { s: JSON.parse(r.s) });
+  const g = await env.DB.prepare('SELECT state FROM tk_guilds WHERE id=?').bind(gid).first();
+  if (!g) return null;
+  const st = tieuStateOf(g), t = st.tieu;
+  if (!t || t.d !== day || Date.now() - t.t > VTS.prep + VTS.run) return null;
+  const s = { at: t.t + VTS.prep, hl: 0, over: 0, tx: num(st.shared && st.shared.sk && st.shared.sk.tx), c: [0, 1, 2].map((i) => ({ d: VTS.gap * (2 - i), hp: 1, dead: 0, done: 0, v: 0, st: 0 })) };
+  const run = { gid, d: day, tier: rwInt(t.tier, 0, 2), t0: t.t, s, paid: 0 };
+  await env.DB.prepare('INSERT OR IGNORE INTO tk_vt(gid,d,tier,t0,s) VALUES(?,?,?,?,?)').bind(gid, day, run.tier, run.t0, JSON.stringify(s)).run();
+  return run;
+}
+const gapMs0 = (now, old) => now - old.seen;
+const vtSave = (env, run) => env.DB.prepare('UPDATE tk_vt SET s=?,paid=? WHERE gid=? AND d=?').bind(JSON.stringify(run.s), run.paid, run.gid, run.d).run();
+// chạy mô phỏng tới hiện tại (chỉ gọi bên trong vtLock)
+async function vtAdvance(env, run) {
+  const s = run.s, now = Date.now(), end = run.t0 + VTS.prep + VTS.run;
+  if (s.over) return;
+  const pl = (await env.DB.prepare('SELECT side,x,y,seen FROM tk_vtp WHERE gid=? AND d=? AND seen>? AND dt<?').bind(run.gid, run.d, s.at - VTS.seenMs, Date.now()).all()).results || [];
+  const lim = Math.min(now, end);
+  while (s.at < lim && !s.over) {
+    const ms = Math.min(VTS.step, lim - s.at), dt = ms / 1000; s.at += ms; s.hl += ms;
+    if (s.hl >= VTS.healMs) { s.hl -= VTS.healMs; for (const c of s.c) if (!c.dead && !c.done) c.hp = Math.min(1, c.hp + VTS.heal); }
+    s.c.forEach((c, i) => {
+      if (c.dead || c.done) return;
+      const R = VT_PATH[i], p = vtAt(R, c.d); let foe = false, guard = false;
+      for (const q of pl) { if (Math.abs(s.at - q.seen) > VTS.seenMs) continue; const dd = Math.hypot(q.x - p[0], q.y - p[1]); if (q.side === 1 && dd < VTS.nearF) foe = true; if (q.side === 0 && dd < VTS.nearG) guard = true; }
+      let v = foe ? (guard ? VTS.spd * 0.4 : 0) : VTS.spd;
+      const lf = VTS.fork + VTS.gap * 0.6;
+      if (c.d < lf && s.c.some((o) => o !== c && !o.dead && !o.done && o.d > c.d && o.d < lf && o.d - c.d < VTS.gap * 0.8)) v = 0;
+      c.v = v * (1 + 0.02 * s.tx); c.st = foe ? (guard ? 1 : 2) : 0; c.d += c.v * dt;
+      if (c.d >= R.T) { c.d = R.T; c.done = 1; c.v = 0; }
+    });
+    if (s.c.every((c) => c.dead || c.done)) s.over = 1;
+  }
+  if (s.at >= end) s.over = 1;
+}
+// hết chuyến: máy chủ tự bỏ quà vào kho bang (100.000 × phần máu xe về đích × mốc)
+async function vtPay(env, run) {
+  if (!run.s.over || run.paid) return;
+  const gold = Math.round(run.s.c.reduce((a, c) => a + (c.done ? c.hp : 0), 0) * VTS.unit * RW_TIEU.mult[run.tier]);
+  if (gold > 0) {
+    const g = await env.DB.prepare('SELECT state,COALESCE(rev,0) AS rev FROM tk_guilds WHERE id=?').bind(run.gid).first();
+    if (g) {
+      const st = tieuStateOf(g), uid = 'vt:' + run.gid + ':' + run.d;
+      if (!Array.isArray(st.gw)) st.gw = [];
+      if (!st.gw.some((y) => y.uid === uid)) {
+        st.gw.push({ uid, t: 'gold', id: '', n: gold, src: 'Vận Tiêu', ts: Date.now() }); st.gwv = (st.gwv || 0) + 1;
+        st.log = ['Vận Tiêu: +' + gold.toLocaleString('vi-VN') + ' vàng vào kho bang'].concat(st.log || []).slice(0, 30);
+        const u = await env.DB.prepare('UPDATE tk_guilds SET state=?,rev=COALESCE(rev,0)+1 WHERE id=? AND COALESCE(rev,0)=?').bind(JSON.stringify(st), run.gid, g.rev).run();
+        if (!u.meta || u.meta.changes !== 1) return;   // thử lại ở nhịp sau
+      }
+    }
+  }
+  run.paid = 1;
+}
+export async function tieuTick(env) {   // server.js gọi mỗi giây: xe vẫn chạy dù không ai mở game
+  await ensureVt(env);
+  return vtLock(async () => {
+    const rows = (await env.DB.prepare('SELECT * FROM tk_vt WHERE paid=0').all()).results || [];
+    for (const r of rows) { const run = Object.assign(r, { s: JSON.parse(r.s) }); await vtAdvance(env, run); await vtPay(env, run); await vtSave(env, run); }
+  });
+}
+/* ═════ 13 PHÁI · MÁY CHỦ TỰ TÍNH CHIÊU (Vận Tiêu) ═════
+   Máy khách chỉ báo "loại đòn nào trúng ai"; chiêu, hệ số, hồi chiêu, số lần trúng do máy chủ quyết theo SKILLS.
+   Mỗi dòng: [ô chiêu 0..2, hệ số, số lần trúng tối đa 1 mục tiêu / 1 lần tung] */
+const VT_HIT = {
+  'phai-1': [[0, 2, 1], [1, 0.35, 11], [2, 2, 1]],
+  'phai-2': [[0, 2.2, 1], [1, 2.4, 1], [2, 1.8, 1], [2, 0.5, 6]],
+  'phai-3': [[0, 2.4, 1], [2, 2.2, 1]],
+  'phai-4': [[0, 2, 1], [1, 2.2, 1], [2, 2, 1]],
+  'phai-5': [[0, 2.2 / 6, 6]],
+  'phai-6': [[0, 1.4, 1], [0, 0.4, 2], [1, 0.35, 6], [1, 0.9, 1]],
+  'phai-7': [[0, 1.7, 3], [1, 2.2, 1], [2, 2.3, 1]],
+  'phai-8': [[0, 0.6, 1], [0, 0.45, 4], [1, 0.275, 8], [2, 2.2, 1]],
+  'phai-9': [[0, 2.2, 1], [2, 2.4, 1]],
+  'phai-10': [[0, 2.2, 1], [1, 1.9, 1], [1, 0.5, 6], [2, 2.4, 1]],
+  'phai-11': [[0, 2.3, 1], [1, 2.4, 1], [1, 1.2, 1], [2, 2.4, 1], [2, 1.44, 1]],
+  'phai-12': [[0, 0.8, 3], [1, 2.4, 1], [2, 2.2, 1]],
+  'phai-13': [[0, 2.2, 1], [1, 2.4, 3], [2, 2.2, 1]],
+};
+const VT_DUR = 8000;   // 1 lần tung còn gây đòn trong tối đa bao lâu
+const vtSkQ = new Map();
+function vtSkState(uid, cls, now) { let q = vtSkQ.get(uid); if (!q || q.cls !== cls) vtSkQ.set(uid, q = { cls, b: 4, t: now, cast: [null, null, null], at: {} }); q.b = Math.min(4, q.b + (now - q.t) / 500); q.t = now; return q; }
+// hiệu ứng tăng sức: chỉ bật được khi đã hồi chiêu xong, hết giờ thì tắt
+function vtSkBuffs(q, b, nt, now) {
+  const c = SKILLS[q.cls].chieu, out = {};
+  const list = [['sh', 3, nt[7], c[3].giay[1] * 1000], ['su', 4, nt[6], c[4].giay[1] * 1000]];
+  if (q.cls === 'phai-2') list.push(['hb', 1, nt[6], 4000]);
+  if (q.cls === 'phai-9') list.push(['gk', 1, nt[6], PK3.gogDur || 8000]);
+  for (const [k, i, cut, ms] of list) {
+    if (b[k] && now - (q.at[k] || 0) >= c[i].cd * 1000 * (1 - (cut || 0) / 100) - 1000) q.at[k] = now;
+    out[k] = b[k] && now - (q.at[k] || 0) < ms ? 1 : 0;
+  }
+  return out;
+}
+// trả về [hệ số, ô chiêu (-1 = đòn thường)] của từng đòn được chấp nhận lên 1 mục tiêu
+function vtSkHits(q, tid, counts, nt, now) {
+  const c = SKILLS[q.cls].chieu, out = [];
+  for (const [key, val] of Object.entries(counts && typeof counts === 'object' ? counts : {}).slice(0, 8)) {
+    /* chiêu săn boss (Tia Laser · Phong Tỏa): hệ số theo cấp đã học trên máy chủ, hồi 30 giây, mỗi mục tiêu 1 lần (Phong Tỏa tối đa 3 mục tiêu) */
+    const bs = Object.entries(q.bsk || {}).find(([, m]) => Math.abs(Number(key) - m) <= 0.002);
+    if (bs && Number(val) > 0) {
+      const [id, m] = bs; let k = q.bcast && q.bcast[id];
+      if (!k || now - k.t >= BSK.cd - BSK.cdTol) k = (q.bcast || (q.bcast = {}))[id] = { t: now, used: new Set() };
+      if (now - k.t <= VT_DUR && !k.used.has(tid) && k.used.size < (id === 'lock' ? 3 : 1)) { k.used.add(tid); out.push([m, -1]); continue; }
+    }
+    let want = Math.max(0, Math.min(16, Math.floor(Number(val) || 0)));
+    if (key === 'b') { for (let j = Math.min(want, Math.floor(q.b)); j > 0; j--) { q.b -= 1; out.push([1 + (nt[0] || 0) / 100, -1]); } continue; }
+    VT_HIT[q.cls].forEach(([i, mult, max], r) => {
+      if (want <= 0 || !(Math.abs(Number(key) - mult) <= 0.002)) return;
+      let k = q.cast[i];
+      const gap = c[i].cd * 1000 * (1 - (nt[6] || 0) / 100) - VT_DUR;
+      const full = k && now - k.t <= VT_DUR && (k.used.get(r + ':' + tid) || 0) >= max;
+      if (!k || now - k.t > VT_DUR || (full && now - k.t >= gap)) {
+        if (k && now - k.t < gap) return;   // chưa hồi chiêu
+        k = q.cast[i] = { t: now, used: new Map() };
+      }
+      const n = Math.min(want, max - (k.used.get(r + ':' + tid) || 0)); if (n <= 0) return;
+      k.used.set(r + ':' + tid, (k.used.get(r + ':' + tid) || 0) + n); want -= n;
+      for (let j = 0; j < n; j++) out.push([mult * (1 + (nt[1 + i] || 0) / 100), i]);
+    });
+  }
+  return out;
+}
+/* Sức đánh + hiệu ứng đang bật + hồi chiêu của người đánh: dùng chung Vận Tiêu, cừu sát, PK thách đấu */
+async function vtAtt(env, uid, b, now) {
+  const cls0 = await pk3Cls(env, uid), cls = VT_HIT[cls0] ? cls0 : 'phai-1';
+  const st = await pk3Stats(env, uid, now), q = vtSkState(uid, cls, now), bf = vtSkBuffs(q, b, st.nt, now), c = SKILLS[cls].chieu;
+  q.bsk = {};
+  try { const d = (await bskGet(env, uid)).d; for (const [id, base, step] of [['laser', 200, 75], ['lock', 150, 65]]) { const L = Math.min(BSK.max, Math.floor(Number(d.lv[id])) || 0); if (L > 0) q.bsk[id] = (base + step * (L - 1)) / 100; } } catch (e) { /* chưa học chiêu săn boss */ }
+  return { q, bf, cls, att: Object.assign({}, st, { at: st.at * (bf.su ? c[4].atk * (c[4].dmg || 1) : 1) * (bf.sh ? c[3].atk : 1) * (bf.hb || bf.gk ? 1.2 : 1), cr: st.cr + (bf.sh ? c[3].cm : 0) + (bf.su ? c[4].cm : 0) }) };
+}
+/* [PvP] máy khách chỉ báo pv = { loại đòn: số đòn }; trả về tỉ lệ máu đối thủ bị mất, do máy chủ tính */
+async function pvpFrac(env, uid, oid, b, now) {
+  const sk = await vtAtt(env, uid, b, now);
+  csBuf.set(uid, { sh: sk.bf.sh, su: sk.bf.su, t: now });
+  if (sk.att.banned || stunLeft(uid, now) > 0) return 0;
+  await petStunHit(env, uid, oid, b.pv && b.pv.s > 0, now);
+  const tg = await pk3Stats(env, oid, now), take = csTakeMul(oid, await pk3Cls(env, oid), now);
+  let lost = 0;
+  for (const [hm, slot] of vtSkHits(sk.q, oid, b.pv, sk.att.nt, now)) {
+    const att = sk.cls === 'phai-11' && slot >= 1 ? Object.assign({}, sk.att, { cr: sk.att.cr + 50 }) : sk.att;
+    lost += csHitFrac(att, tg, hm) * take;
+  }
+  lost += await petFrac(env, uid, sk.att, tg, b, b.pv && b.pv.p > 0, now) * take;
+  return Math.min(1, lost);
+}
+/* ═ THÚ CƯNG trong PvP: máy chủ đọc thú đang theo từ bản lưu; % và hồi chiêu 20 giây khớp game ═ */
+const PET_DMG = ['quylong', 'hoadiem', 'tudiem', 'lamdiem', 'kimlinh', 'hacsoi'];
+const PET_HEAL = ['cuuvi', 'kylan', 'hungmieu', 'tulan', 'hacngau', 'tegiac'];
+const petCache = new Map(), petCd = new Map(), petStun = new Map();
+const stunLeft = (uid, now) => Math.max(0, (petStun.get(uid) || 0) - now) / 1000;
+/* thú làm choáng: 1 → 3 giây theo cấp, chung hồi chiêu 20 giây */
+async function petStunHit(env, uid, oid, tagged, now) {
+  if (!tagged) return;
+  const p = await petInfo(env, uid, now);
+  if (!p || !p.stun || !petReady(uid, now)) return;
+  petCd.set(uid, now);
+  petStun.set(oid, now + p.stun * 1000);
+}
+async function petInfo(env, uid, now) {
+  let c = petCache.get(uid);
+  if (c && now - c.t < 15000) return c.p;
+  let p = null;
+  try {
+    const sv = await env.DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first(); const t = sv && await unpackSave(sv.data);
+    const S = t && JSON.parse(JSON.parse(t)['chibi-rpg']), P = S && S.pet, o = P && Array.isArray(P.list) && P.list.find((x) => x && x.u === P.bt);
+    if (o) {
+      const L = Math.max(1, Math.min(30, Math.floor(Number(o.lv)) || 1));
+      if (PET_DMG.includes(o.b)) p = { dmg: Math.round(100 + (L - 1) * 200 / 29) / 100 };
+      else if (o.b === 'ngaclong') p = { stun: Math.round((1 + (L - 1) * 2 / 29) * 100) / 100 };
+      else if (PET_HEAL.includes(o.b)) p = { heal: Math.round(L * 20 / 30 * 100) / 10000 };
+    }
+  } catch (e) { p = null; }
+  if (petCache.size > 2000) petCache.clear();
+  petCache.set(uid, { t: now, p });
+  return p;
+}
+const petReady = (uid, now) => now - (petCd.get(uid) || 0) >= 19000;
+/* đòn thú: không chí mạng, không bị né (như khi đánh quái); trả về tỉ lệ máu đối thủ mất */
+async function petFrac(env, uid, att, tg, b, tagged, now) {
+  if (!tagged || att.banned) return 0;
+  const p = await petInfo(env, uid, now);
+  if (!p || !p.dmg || !petReady(uid, now)) return 0;
+  petCd.set(uid, now);
+  return csHitFrac(Object.assign({}, att, { cr: 0 }), Object.assign({}, tg, { ev: 0 }), p.dmg);
+}
+/* thú hồi máu: trả về tỉ lệ máu được hồi (0 nếu chưa tới lượt hoặc đang đầy máu / đã gục) */
+async function petHeal(env, uid, hp, now) {
+  if (!(hp > 0 && hp < 0.999)) return 0;
+  const p = await petInfo(env, uid, now);
+  if (!p || !p.heal || !petReady(uid, now)) return 0;
+  petCd.set(uid, now);
+  return p.heal;
+}
+/* ═ PK 3v3 · KIỂM HỒI CHIÊU: mỗi người đánh lên mỗi mục tiêu có một "ví hệ số đòn".
+   Đầy ví = mọi chiêu cùng tung 1 lần + vài đòn thường; ví hồi theo hồi chiêu thật của phái (tính cả nội tại giảm hồi chiêu) + đòn thường 2 lần/giây.
+   Hệ số chiêu riêng của đấu trường: 2,2 · 2,4 · 3,3. PK3_CD_TOL (mặc định 1,5) là dung sai; đặt 0 để tắt. */
+const PK3_ARENA = [2.2, 2.4, 3.3];
+const pk3Wallet = new Map();
+function pk3Allow(env, mid, uid, tid, cls, nt, hm, now) {
+  const tol = Number(env.PK3_CD_TOL != null ? env.PK3_CD_TOL : 1.5);
+  if (!(tol > 0)) return hm;
+  const id = VT_HIT[cls] ? cls : 'phai-1', c = SKILLS[id].chieu, fx = (i) => 1 + ((nt && nt[1 + i]) || 0) / 100;
+  let cap = 4, rate = 2 * (1 + ((nt && nt[0]) || 0) / 100);
+  for (let i = 0; i < 3; i++) {
+    const one = Math.max(PK3_ARENA[i], VT_HIT[id].reduce((s, r) => s + (r[0] === i ? r[1] * r[2] : 0), 0)) * fx(i);
+    cap += one; rate += one / Math.max(5, c[i].cd * (1 - ((nt && nt[6]) || 0) / 100));
+  }
+  cap += 9.5; rate += 9.5 / 28;   // chiêu săn boss mạnh nhất (Tia Laser cấp 11)
+  cap *= tol; rate *= tol;
+  const key = mid + ':' + uid + ':' + tid;
+  let v = pk3Wallet.get(key);
+  if (!v) { if (pk3Wallet.size > 5000) pk3Wallet.clear(); pk3Wallet.set(key, v = { b: cap, t: now }); }
+  v.b = Math.min(cap, v.b + Math.max(0, now - v.t) / 1000 * rate); v.t = now;
+  const ok = Math.max(0, Math.min(hm, v.b)); v.b -= ok;
+  return ok;
+}
+/* chiêu săn boss Hồi Máu trong PvP: Sức đánh × (200% + 75% mỗi cấp), hồi 30 giây; trả về tỉ lệ máu được hồi */
+const bskHealCd = new Map();
+async function bossHeal(env, uid, b, hp, now) {
+  if (!b.hh || !(hp > 0 && hp < 0.999) || now - (bskHealCd.get(uid) || 0) < BSK.cd - BSK.cdTol) return 0;
+  let L = 0; try { L = Math.min(BSK.max, Math.floor(Number((await bskGet(env, uid)).d.lv.heal)) || 0); } catch (e) { L = 0; }
+  if (L < 1) return 0;
+  bskHealCd.set(uid, now);
+  const st = await pk3Stats(env, uid, now);
+  return Math.min(1, st.at * (200 + 75 * (L - 1)) / 100 / Math.max(1, st.mx));
+}
+async function vtSync(b, me, env) {
+  await ensureVt(env);
+  return vtLock(async () => {
+    const day = tieuVN().day, gid = Math.floor(num(b.gid)), run = gid > 0 ? await vtRun(env, gid, day) : null;
+    if (!run) return J({ ok: false, gone: true, err: 'Đoàn tiêu này không còn' });
+    const m = await env.DB.prepare('SELECT guild_id FROM tk_gmem WHERE user_id=?').bind(me.id).first();
+    const side = m && m.guild_id === gid ? 0 : 1, now = Date.now(), s = run.s;
+    const old = await env.DB.prepare('SELECT * FROM tk_vtp WHERE user_id=? AND gid=? AND d=?').bind(me.id, gid, day).first();
+    let x = Math.max(0, Math.min(19200, num(b.x))), y = Math.max(0, Math.min(9600, num(b.y))), mt = now, jump = old ? old.jump : 0, moved = true;
+    if (old) {   // chặn dịch chuyển: chỉ được nhảy xa 1 lần sau khi gục (hồi sinh)
+      const far = Math.hypot(x - old.x, y - old.y);
+      if (far > VTS.mv * (now - old.mt) / 1000 + VTS.mvSlack) { if (jump && now >= old.dt && vtNearRoad(x, y)) jump = 0; else { x = old.x; y = old.y; mt = old.mt; moved = false; } }
+    }
+    let hp = old ? old.hp : 1, dead = old ? old.dt : 0;
+    if (dead > now || (b.w && jump)) dead = Math.max(dead, now + 500);   // còn đang nằm
+    else if (old && now - old.hurt > VTS.calmMs) hp = Math.min(1, hp + VTS.regen * Math.min(gapMs0(now, old), VTS.seenMs) / 1000);
+    const gapMs = old ? gapMs0(now, old) : 0;
+    let bk = old ? Math.min(VTS.hitBurst, old.bk + gapMs / 1000 * VTS.hitPerSec) : VTS.hitBurst, hits = old ? old.hits : 0;
+    const stay = (old ? old.stay : 0) + (gapMs > 0 && gapMs < VTS.seenMs ? gapMs : 0);
+    await env.DB.prepare('INSERT INTO tk_vtp(user_id,gid,d,side,x,y,seen) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,gid,d) DO UPDATE SET side=excluded.side,x=excluded.x,y=excluded.y,seen=excluded.seen').bind(me.id, gid, day, side, x, y, now).run();
+    if (dead <= now) { hp = Math.min(1, hp + await petHeal(env, me.id, hp, now)); hp = Math.min(1, hp + await bossHeal(env, me.id, b, hp, now)); }
+    await env.DB.prepare('UPDATE tk_vtp SET hp=?,dt=?,mt=?,jump=? WHERE user_id=? AND gid=? AND d=?').bind(hp, dead, mt, jump, me.id, gid, day).run();
+    const canHit = moved && dead <= now && !s.over && now >= run.t0 + VTS.prep;
+    let nb = old ? Math.min(VTS.basicBurst, old.nb + gapMs / VTS.basicMs) : VTS.basicBurst;
+    const basic = (v) => { const n = Math.min(Math.floor(nb), rwInt(v, 0, VTS.basicBurst)); nb -= n; return n; };
+    await vtAdvance(env, run);
+    let sk = null;
+    {
+      sk = await vtAtt(env, me.id, b, now);
+      const bf = sk.bf;
+      csBuf.set(me.id, { sh: bf.sh, su: bf.su, t: now });   // bên kia đánh mình thì tính máu cộng thêm / giảm sát thương
+    }
+    if (canHit) for (const [id, counts] of (Array.isArray(b.pv) ? b.pv.slice(0, 8) : [])) {   // đánh người phe kia
+      const v = await env.DB.prepare('SELECT * FROM tk_vtp WHERE user_id=? AND gid=? AND d=?').bind(Math.floor(num(id)), gid, day).first();
+      if (!v || v.side === side || v.seen < now - VTS.seenMs || v.dt + VTS.safeMs > now || Math.hypot(x - v.x, y - v.y) > VTS.pvpRange) continue;
+      // sát thương lên người chơi: tính như PK thường (sức đánh, giáp, né, đỡ, máu tối đa thật); số đòn bị kẹp theo thời gian thật
+      let lost = 0;
+      if (sk.att.banned || stunLeft(me.id, now) > 0) continue;
+      await petStunHit(env, me.id, v.user_id, counts && counts.s > 0, now);
+      const tg = await pk3Stats(env, v.user_id, now), take = csTakeMul(v.user_id, await pk3Cls(env, v.user_id), now);
+      for (const [hm, slot] of vtSkHits(sk.q, v.user_id, counts, sk.att.nt, now)) {
+        const att = sk.cls === 'phai-11' && slot >= 1 ? Object.assign({}, sk.att, { cr: sk.att.cr + 50 }) : sk.att;   // Móng vuốt: chiêu 2, 3 +50% chí mạng
+        lost += csHitFrac(att, tg, hm) * take;
+      }
+      lost += await petFrac(env, me.id, sk.att, tg, b, counts && counts.p > 0, now) * take;
+      if (!(lost > 0)) continue;
+      let vh = v.hp - lost, vd = v.dt, vj = v.jump;
+      if (vh <= 1e-9) { vh = 1; vd = now + VTS.downMs[v.side]; vj = 1; await env.DB.prepare('UPDATE tk_vtp SET k=k+1 WHERE user_id=? AND gid=? AND d=?').bind(me.id, gid, day).run(); }
+      await env.DB.prepare('UPDATE tk_vtp SET hp=?,dt=?,jump=?,hurt=? WHERE user_id=? AND gid=? AND d=?').bind(vh, vd, vj, now, v.user_id, gid, day).run();
+    }
+    if (side === 1 && canHit) {
+      let pt = 0;
+      if (m) { const g = await env.DB.prepare('SELECT state FROM tk_guilds WHERE id=?').bind(m.guild_id).first(), st = tieuStateOf(g); pt = num(st.shared && st.shared.sk && st.shared.sk.pt); }
+      s.c.forEach((c, i) => {
+        const p = vtAt(VT_PATH[i], c.d);
+        for (const [list, pc] of [[b.hn, VTS.hitN], [b.hs, VTS.hitS]]) {
+          if (c.dead || c.done || Math.hypot(x - p[0], y - p[1]) > VTS.hitRange) return;
+          const v = Array.isArray(list) ? list[i] : 0, isBasic = pc === VTS.hitN;
+          const n = isBasic ? basic(v) : Math.min(Math.floor(bk), rwInt(v, 0, VTS.hitBurst));
+          if (!isBasic) bk -= n;
+          hits += n; c.hp -= n * pc * (1 + 0.03 * pt);
+          if (c.hp <= 1e-9) { c.hp = 0; c.dead = 1; c.v = 0; }
+        }
+      });
+      if (s.c.every((c) => c.dead || c.done)) s.over = 1;
+    }
+    await env.DB.prepare('UPDATE tk_vtp SET stay=?,hits=?,bk=?,nb=? WHERE user_id=? AND gid=? AND d=?').bind(stay, hits, bk, nb, me.id, gid, day).run();
+    await vtPay(env, run); await vtSave(env, run);
+    const pl = (await env.DB.prepare('SELECT p.user_id AS id,p.hp,p.side,p.x,p.y,COALESCE(r.name,a.username) AS n FROM tk_vtp p JOIN tk_accounts a ON a.id=p.user_id LEFT JOIN tk_rank r ON r.user_id=p.user_id WHERE p.gid=? AND p.d=? AND p.seen>? AND p.user_id<>? AND p.dt<? LIMIT 80').bind(gid, day, now - VTS.seenMs, me.id, now).all()).results || [];
+    const my = await env.DB.prepare('SELECT hp,dt,k FROM tk_vtp WHERE user_id=? AND gid=? AND d=?').bind(me.id, gid, day).first();
+    return J({ ok: true, me: { stun: stunLeft(me.id, now), hp: my.hp, dt: my.dt, down: Math.max(0, my.dt - Date.now()) / 1000, k: my.k }, gid, side, tier: run.tier, over: s.over, prep: Math.max(0, run.t0 + VTS.prep - now) / 1000, left: (run.t0 + VTS.prep + VTS.run - Math.max(now, run.t0 + VTS.prep)) / 1000,
+      c: s.c.map((c) => [c.d, c.hp, c.dead, c.done, c.v, c.st]), pl });
+  });
+}
+export async function vtInput(env, uid, b) { return (await vtSync(b, { id: uid }, env)).json(); }
+// ảnh chụp 1 đoàn xe: mỗi nhịp chỉ đọc 1 lần rồi server.js đẩy cho mọi người trong đoàn
+export async function vtSnap(env, gid, uids = []) {
+  await ensureVt(env);
+  return vtLock(async () => {
+    const day = tieuVN().day, run = await vtRun(env, gid, day);
+    if (!run) return null;
+    const now = Date.now(), s = run.s;
+    for (const u of uids) await env.DB.prepare('UPDATE tk_vtp SET stay=stay+MIN(?1-seen,1000), bk=MIN(?2,bk+(?1-seen)*?3/1000.0), nb=MIN(?4,nb+(?1-seen)*1.0/?5), hp=CASE WHEN dt<?1 AND ?1-hurt>?6 THEN MIN(1,hp+?7*(?1-seen)/1000.0) ELSE hp END, seen=?1, mt=?1 WHERE user_id=?8 AND gid=?9 AND d=?10').bind(now, VTS.hitBurst, VTS.hitPerSec, VTS.basicBurst, VTS.basicMs, VTS.calmMs, VTS.regen, u, gid, day).run();
+    await vtAdvance(env, run); await vtPay(env, run); await vtSave(env, run);
+    const all = (await env.DB.prepare('SELECT p.user_id AS id,p.side,p.x,p.y,p.hp,p.dt,p.k,p.seen,COALESCE(r.name,a.username) AS n FROM tk_vtp p JOIN tk_accounts a ON a.id=p.user_id LEFT JOIN tk_rank r ON r.user_id=p.user_id WHERE p.gid=? AND p.d=? AND p.seen>?').bind(gid, day, now - VTS.seenMs).all()).results || [];
+    const base = { k: 'vts', ok: true, gid, tier: run.tier, over: s.over, prep: Math.max(0, run.t0 + VTS.prep - now) / 1000, left: (run.t0 + VTS.prep + VTS.run - Math.max(now, run.t0 + VTS.prep)) / 1000, c: s.c.map((c) => [c.d, c.hp, c.dead, c.done, c.v, c.st]) };
+    return (uid) => { const me = all.find((p) => p.id === uid); return me && Object.assign({}, base, { side: me.side, me: { hp: me.hp, dt: me.dt, down: Math.max(0, me.dt - now) / 1000, k: me.k }, pl: all.filter((p) => p.id !== uid && p.dt < now).slice(0, 80) }); };
+  });
+}
+async function vtList(env, myGid) {
+  await ensureVt(env);
+  const rows = (await env.DB.prepare('SELECT id,name,state FROM tk_guilds WHERE state LIKE ?').bind('%"d":"' + tieuVN().day + '"%').all()).results || [];
+  return rows.map((g) => ({ g, t: tieuStateOf(g).tieu })).filter((o) => o.t && o.t.d === tieuVN().day && Date.now() - o.t.t < VTS.prep + VTS.run)
+    .map((o) => ({ gid: o.g.id, n: o.g.name, t: rwInt(o.t.tier, 0, 2), mine: o.g.id === myGid ? 1 : 0 }));
 }
 async function tieuRoute(path, b, me, env) {
   if (path === '/tieu/open') return tieuOpen(b, me, env);
   if (path === '/tieu/status') {   // để game biết bang đã mở chưa + có quyền mở không
     await ensureGuild2(env);
     const m = await env.DB.prepare('SELECT guild_id,role FROM tk_gmem WHERE user_id=?').bind(me.id).first();
-    if (!m) return J({ ok: true, guild: false });
+    if (!m) return J({ ok: true, guild: false, runs: await vtList(env, 0) });
     const g = await env.DB.prepare('SELECT state FROM tk_guilds WHERE id=?').bind(m.guild_id).first();
     const st = tieuStateOf(g), day = tieuVN().day, name = await nameOfUser(env, me.id);
-    return J({ ok: true, guild: true, can: m.role === 'chu' || tieuIsPho(st, name), open: !!(st.tieu && st.tieu.d === day), tier: st.tieu && st.tieu.d === day ? rwInt(st.tieu.tier, 0, 2) : 0, xu: Math.floor(num(st.xu)), win: tieuWinOk({}, 0), h0: TIEU.h0, h1: TIEU.h1, cost: TIEU.cost });
+    return J({ ok: true, guild: true, gid: m.guild_id, runs: await vtList(env, m.guild_id), can: m.role === 'chu' || tieuIsPho(st, name), open: !!(st.tieu && st.tieu.d === day), tier: st.tieu && st.tieu.d === day ? rwInt(st.tieu.tier, 0, 2) : 0, xu: Math.floor(num(st.xu)), win: tieuWinOk({}, 0), h0: TIEU.h0, h1: TIEU.h1, cost: TIEU.cost });
   }
   return J({ ok: false, err: 'Không có đường dẫn này' }, 404);
 }
@@ -2868,8 +3277,8 @@ async function rewardRoute(path, b, me, env) {
       if (bw && bw.d === bwKey) return J({ ok: false, err: 'Bạn đã nhận thưởng boss khung giờ này rồi' });
       // [THEO DÕI MÁU BOSS ĐẢO] phải có đủ sát thương đã báo (/reward/bhit) trong đúng khung giờ này
       await ensureBHit(env);
-      const bh = await env.DB.prepare('SELECT k,dmg FROM tk_bhit WHERE user_id=? AND map=?').bind(uid, String(b.map)).first();
-      if (!bh || bh.k !== bwKey || svNum(bh.dmg) < rwBossHp() * RW_BOSS_HP.need) return J({ ok: false, err: 'Máy chủ chưa ghi nhận đủ sát thương lên boss' });
+      const g = await islGet(env, String(b.map), bwKey);
+      if (g.killer !== uid) return J({ ok: false, err: 'Chỉ người ra đòn kết liễu được nhận thưởng boss' });
     }
     // [THEO DÕI MÁU · 3 ẢI HOẠT ĐỘNG] phải có đủ sát thương đã báo (/reward/bhit) so với tổng máu quái + boss của ải theo Lv trong bản lưu
     const isActRun = RW_ACT.includes(String(b.map));
@@ -2879,10 +3288,12 @@ async function rewardRoute(path, b, me, env) {
       const sv2 = await env.DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first();
       let S2 = null; try { const t2 = sv2 && (await unpackSave(sv2.data)); const o2 = t2 && JSON.parse(t2); S2 = o2 && JSON.parse(o2['chibi-rpg'] || 'null'); } catch (e) { /* hỏng */ }
       const lv2 = Math.max(1, Math.min(RW_BOSS.maxLv, Math.floor(svNum(S2 && S2.lv)) || 1));
-      if (!ah || ah.k !== 'run' || svNum(ah.dmg) < rwActHp(String(b.map), lv2) * RW_BOSS_HP.need) return J({ ok: false, err: 'Máy chủ chưa ghi nhận đủ sát thương lên quái và boss của ải' });
+      const run = actSim.get(uid), srv = RW_SRV.includes(String(b.map));
+      if (srv ? !(run && run.map === String(b.map) && run.dealt >= run.total * RW_BOSS_HP.need) : (!ah || ah.k !== 'run' || svNum(ah.dmg) < rwActHp(String(b.map), lv2) * RW_BOSS_HP.need)) return J({ ok: false, err: 'Máy chủ chưa ghi nhận đủ sát thương lên quái và boss của ải' });
     }
     const bad = await rwGate(env, uid, 'boss', RW_BOSS.minMs, RW_BOSS.dayMax);
     if (bad) return J({ ok: false, err: bad });
+    if (isActRun) actSim.delete(uid);
     if (isActRun) await env.DB.prepare("UPDATE tk_bhit SET k='done',dmg=0 WHERE user_id=? AND map=?").bind(uid, String(b.map)).run();   // mỗi lượt vào ải chỉ nhận rương 1 lần
     if (bsc) { await env.DB.prepare('INSERT INTO tk_rw(user_id,k,t,d,n) VALUES(?,?,?,?,1) ON CONFLICT(user_id,k) DO UPDATE SET t=excluded.t,d=excluded.d').bind(uid, 'bw:' + b.map, Date.now(), bwKey).run(); await env.DB.prepare('UPDATE tk_bhit SET dmg=0 WHERE user_id=? AND map=?').bind(uid, String(b.map)).run(); }
     const L = rwInt(b.L, 1, RW_BOSS.maxLv);
@@ -2913,11 +3324,65 @@ async function rewardRoute(path, b, me, env) {
      mỗi lần báo chỉ nhận tối đa Tấn công (bản lưu) × SV_BOSS_DPS_K × số giây kể từ lần báo trước. /reward/boss chỉ phát thưởng khi tổng đã cộng >= RW_BOSS_HP.need × máu boss. */
   if (path === '/reward/astart') {   // [3 ẢI HOẠT ĐỘNG] vào ải: mở sổ sát thương mới (xoá sổ cũ)
     const map = String(b.map || '');
+    if (RW_SRV.includes(map)) {
+      const S = await thsLoadSave(env, uid), now = Date.now(), c = RW_ACT_HP[map];
+      const lv = Math.max(1, Math.min(RW_BOSS.maxLv, Math.floor(svNum(S && S.lv)) || 1)), mob = [];
+      for (const q of c.m) for (let i = 0; i < q[2]; i++) mob.push({ hp: Math.round((50 + lv * 16 + q[0] * 20) * c.D * q[1]), armor: lv * 5 });
+      mob.push({ hp: Math.round((1500 + lv * 180) * c.D), armor: lv * 7.5 });
+      const s = thsLib.thsNew(thsLib.thsStats(S, now), 1, now - 80000); s.hp = mob.map((m) => m.hp);
+      actSim.set(uid, { map, s, mob, ids: new Map(), dealt: 0, total: mob.reduce((a, m) => a + m.hp, 0), last: now - 80000 });
+    }
     if (RW_ACT.includes(map)) { await ensureBHit(env); await env.DB.prepare('INSERT INTO tk_bhit(user_id,map,k,dmg,t) VALUES(?,?,?,0,?) ON CONFLICT(user_id,map) DO UPDATE SET k=excluded.k,dmg=0,t=excluded.t').bind(uid, map, 'run', Date.now()).run(); }
     return J({ ok: true });
   }
+  /* [ẢI DO MÁY CHỦ GIỮ MÁU] ev = [msTrước, loại, hệ số/chiêu, id quái, máu tối đa phía máy khách] */
+  if (path === '/reward/ahit') {
+    let run = actSim.get(uid); const now = Date.now(), isMob = b.map === 'mob';
+    if (isMob && (!run || run.map !== 'mob' || run.mob.length > 400)) {   // quái thường (thử nghiệm)
+      const S = await thsLoadSave(env, uid), s0 = thsLib.thsNew(thsLib.thsStats(S, now), 1, now - 80000); s0.hp = [];
+      run = { map: 'mob', s: s0, mob: [], ids: new Map(), dealt: 0, total: 0, last: now - 80000 }; actSim.set(uid, run);
+    }
+    if (!run || run.map !== String(b.map || '')) return J({ ok: false, err: 'Chưa vào ải hoạt động' });
+    const s = run.s, hits = [];
+    if (isMob && (!run.fac || now - run.fac.t > 20000)) run.fac = await svKillFac(env, uid);
+    for (const e of (Array.isArray(b.ev) ? b.ev.slice(0, 160) : [])) {
+      if (!Array.isArray(e)) continue;
+      const t = Math.max(run.last, now - Math.max(0, Math.min(80000, Number(e[0]) || 0)));
+      run.last = t; s.won = false; s.t0 = t;
+      if (e[1] === 'c') thsLib.thsCast(s, e[2], t);
+      else if (e[1] === 'e') thsLib.thsEagle(s, t);
+      else if (e[1] === 'h') {
+        const id = String(e[3]), mx = Number(e[4]) || 0;
+        let k = run.ids.get(id);
+        if (k === undefined && isMob) {   // máu quái tính trên máy chủ từ mã quái (20000 + cấp × 100 + số thứ tự), khớp HP(L) trong game
+          const idx = parseInt(id, 10) - 20000, L = Math.floor(idx / 100);
+          if (!(L >= 1 && L <= 100 && idx % 100 < 15)) continue;
+          const hp = Math.round((60 + 36 * Math.pow(L, 1.75)) * (L > 20 ? 2.2 + 0.09 * (L - 20) : 1));
+          k = run.mob.length; run.mob.push({ hp, armor: 0, idx: idx + 20000, g: env.MOB_GET && L <= 68 ? env.MOB_GET(idx + 20000).g : null }); s.hp.push(hp); run.ids.set(id, k);
+        }
+        if (k === undefined) {   // quái mới: ghép với con chưa dùng có máu gần nhất (lệch tối đa 10%)
+          let best = 0.1;
+          run.mob.forEach((m, i) => { const d = Math.abs(m.hp - mx) / m.hp; if (!m.used && d <= best) { best = d; k = i; } });
+          if (k === undefined) continue;
+          run.mob[k].used = true; run.ids.set(id, k);
+        }
+        s.armor = run.mob[k].armor;
+        const sm = run.mob[k], shared = isMob && sm.g != null && env.MOB_GET;
+        if (shared) { const q = env.MOB_GET(sm.idx); if (q.g !== sm.g || !(q.hp > 0)) continue; s.hp[k] = q.hp; }   // máu chung: người khác đánh cũng trừ
+        const before = s.hp[k], r = thsLib.thsHit(s, k, e[2], t);
+        if (!r.ok) continue;
+        const d = Math.min(before, Math.round(r.d));
+        s.hp[k] = Math.max(0, before - d); run.dealt += d;
+        if (shared) env.MOB_SET(sm.idx, s.hp[k]);
+        if (before > 0 && s.hp[k] === 0) svKills.set(uid, (svKills.get(uid) || 0) + 1);
+        hits.push([id, d, r.crit ? 1 : 0, s.hp[k] / run.mob[k].hp, isMob && before > 0 && s.hp[k] === 0 && sm.idx ? Math.max(1, Math.round(run.fac.k * (1 + Math.floor((sm.idx - 20000) / 100) * 0.25))) : 0]);
+      }
+    }
+    return J({ ok: true, hits });
+  }
   if (path === '/reward/bhit') {
-    const map = String(b.map || ''), isAct = RW_ACT.includes(map), key = isAct ? 'run' : rwBossWin(map);
+    const map = String(b.map || ''); if (RW_SRV.includes(map)) return J({ ok: true });
+    const isAct = RW_ACT.includes(map), key = isAct ? 'run' : rwBossWin(map);
     if (!key) return J({ ok: false, err: 'Ngoài giờ boss đảo' });
     await ensureBHit(env); await ensureSv(env);
     const sv = await env.DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first();
@@ -2927,11 +3392,24 @@ async function rewardRoute(path, b, me, env) {
     const row = await env.DB.prepare('SELECT k,dmg,t FROM tk_bhit WHERE user_id=? AND map=?').bind(uid, map).first();
     if (isAct && !(row && row.k === 'run')) return J({ ok: false, err: 'Chưa vào ải hoạt động' });
     const same = row && row.k === key, dt = same && row.t ? Math.min(60, Math.max(0.5, (now - row.t) / 1000)) : 3;
-    const room = atk * svEnv(env, 'SV_BOSS_DPS_K', 100) * dt, ask = Math.max(0, svNum(b.d)), add = Math.min(ask, room);
+    const room = atk * svEnv(env, 'SV_BOSS_DPS_K', 100) * dt;
+    let ask = Math.max(0, svNum(b.d)), add = Math.min(ask, room), hits = [];
+    if (!isAct) {   // boss đảo: máy chủ tự tính từng đòn, bỏ qua số máy khách báo
+      const r = await bossDmg(env, uid, 'is' + key + map, (Array.isArray(b.ev) ? b.ev : []).filter((e) => e && (e[1] !== 'h' || e[2] > 0)), now);
+      hits = r.hits; add = r.total; ask = 0;
+    }
+    if (!isAct) {   // boss đảo: một thanh máu chung; không có await giữa đọc và ghi nên chỉ một người kết liễu
+      const g = await islGet(env, map, key);
+      const hp = rwBossHp();
+      if (g.killer === null) { g.dmg += add; if (g.dmg >= hp) g.killer = uid;
+        if (add > 0) await env.DB.prepare('INSERT INTO tk_bhit(user_id,map,k,dmg,t) VALUES(0,?,?,?,?) ON CONFLICT(user_id,map) DO UPDATE SET k=excluded.k,dmg=excluded.dmg,t=excluded.t').bind(map, key, g.dmg, g.killer || 0).run();
+      } else hits = [];
+      return J({ ok: true, tot: Math.floor(g.dmg), hp, hits, mine: g.killer === uid });
+    }
     if (ask > room) await svFlag(env, uid, o ? svCid(o) : 'main', 'boss_dmg', room, ask, room);
     const tot = (same ? svNum(row.dmg) : 0) + add;
     await env.DB.prepare('INSERT INTO tk_bhit(user_id,map,k,dmg,t) VALUES(?,?,?,?,?) ON CONFLICT(user_id,map) DO UPDATE SET k=excluded.k,dmg=excluded.dmg,t=excluded.t').bind(uid, map, key, tot, now).run();
-    return J({ ok: true, tot: Math.floor(tot), hp: rwBossHp() });
+    return J({ ok: true, tot: Math.floor(tot), hp: rwBossHp(), hits });
   }
   /* ═════ [TÀ HỒN · MÁY CHỦ TỰ TÍNH] /reward/thstart · /reward/thwin · /reward/thchest ═════
      thstart {s}      : máy khách báo vừa vào sân Tà Hồn 1 mình → máy chủ ghi giờ vào (không có giờ vào = không nhận thưởng)
@@ -3043,18 +3521,18 @@ async function rewardRoute(path, b, me, env) {
     return J({ ok: true, gold, frags });
   }
   if (path === '/reward/tieu') {
-    if (!tieuWinOk(env, TIEU.grace)) return J({ ok: false, err: 'Ngoài giờ Vận Tiêu (' + TIEU.h0 + 'h–' + TIEU.h1 + 'h)' });
-    const mode = Number(b.mode) === 1 ? 1 : 0;
-    let tier = rwInt(b.tier, 0, 2);
-    if (!mode) {   // đi tiêu của bang mình: bang phải đã được giáo chủ/giáo phó mở hôm nay, mức thưởng lấy theo mức đã mở (không tin số do máy khách gửi)
-      const o = await tieuOpenedToday(env, uid);
-      if (!o) return J({ ok: false, err: 'Bang bạn chưa mở tiêu hôm nay' });
-      tier = o.tier;
-    }
+    await ensureVt(env);
+    const day = tieuVN().day, gid = Math.floor(num(b.gid)), run = await env.DB.prepare('SELECT tier,s FROM tk_vt WHERE gid=? AND d=?').bind(gid, day).first();
+    const s = run && JSON.parse(run.s), p = run && await env.DB.prepare('SELECT side,stay,hits,claimed FROM tk_vtp WHERE user_id=? AND gid=? AND d=?').bind(uid, gid, day).first();
+    if (!s || !s.over || !p) return J({ ok: false, err: 'Chưa có kết quả chuyến tiêu' });
+    if (p.claimed) return J({ ok: false, err: 'Bạn đã nhận thưởng chuyến này' });
+    if (p.side === 0 ? p.stay < VTS.stayMs : p.hits < 1) return J({ ok: false, err: p.side === 0 ? 'Cần hộ tống ít nhất 1 phút' : 'Bạn chưa đánh xe tiêu nào' });
+    const n = s.c.filter((c) => (p.side ? c.dead : c.done)).length;
+    const gold = Math.min(RW_TIEU.cap, n * (p.side ? RW_TIEU.goldCuop : RW_TIEU.goldBang)) * RW_TIEU.mult[run.tier];
     const bad = await rwGate(env, uid, 'tieu', RW_TIEU.minMs, RW_TIEU.dayMax);
     if (bad) return J({ ok: false, err: bad });
-    const n = rwInt(mode ? b.r : b.g, 0, RW_TIEU.carts);
-    const gold = Math.min(RW_TIEU.cap, n * (mode ? RW_TIEU.goldCuop : RW_TIEU.goldBang)) * RW_TIEU.mult[tier];
+    const u = await env.DB.prepare('UPDATE tk_vtp SET claimed=1 WHERE user_id=? AND gid=? AND d=? AND claimed=0').bind(uid, gid, day).run();
+    if (!u.meta || u.meta.changes !== 1) return J({ ok: false, err: 'Bạn đã nhận thưởng chuyến này' });
     await rwCredit(env, uid, 'gold', gold, 'tieu');
     await hdAdd(env, uid, 20, 'vt', 1);   // [NĂNG ĐỘNG] Vận Tiêu +20, 1 lần / ngày
     return J({ ok: true, gold });
@@ -3435,6 +3913,111 @@ async function socRoute(path, b, me, env) {
    Máy chủ giữ vị trí + máu của từng người trong trận; mỗi máy gửi vị trí + đòn đánh ~0,6 giây/lần và nhận lại cả 6 người.
    Máu do MÁY CHỦ tính (trừ theo đòn đánh có giới hạn, hồi máu có giới hạn) → không thể tự báo máu đầy để thắng. */
 let pk3Ready = null;
+/* ═════ BẢNG THÔNG SỐ CHIÊU 13 PHÁI — MÁY CHỦ GIỮ. Sửa số Ở ĐÂY. hm = hệ số sức đánh · cd = hồi chiêu (giây) · giay = [cấp 1, cấp 11] ═════ */
+const SKILLS = {
+  'phai-1': { ten: 'Kiếm', chieu: [
+    { ten: 'Đột Thích Băng Phong', cd: 20, hm: { don: 2 }, hieuUng: 'choáng 1s' },
+    { ten: 'Kiếm Trận Băng Nguyệt', cd: 20, hm: { nhip: 0.35 }, hieuUng: 'mỗi 0,5s trong 5s; né 10%, giảm 10% sát thương nhận' },
+    { ten: 'Nguyệt Ảnh Kiếm', cd: 25, hm: { don: 2 }, hieuUng: 'choáng 0,5s, chậm 2s, bất tử khi lao' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-2': { ten: 'Hắc Diệm', chieu: [
+    { ten: 'Liềm Tím', cd: 20, hm: { don: 2.2 }, hieuUng: 'kéo tối đa 3 mục tiêu, giữ chân 1s' },
+    { ten: 'Hổ', cd: 20, hm: { don: 2.4 }, hieuUng: '+20% sát thương, trói 1s' },
+    { ten: 'Phun Độc', cd: 25, hm: { phun: 1.8, bai: 0.5 }, hieuUng: 'bãi độc mỗi 0,6s; chậm 30% 2s' },
+    { ten: 'Khiên', cd: 40, cm: 0, atk: 1.10, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-3': { ten: 'Phi tiêu', chieu: [
+    { ten: 'Liên Phi', cd: 20, hm: { don: 2.4 }, hieuUng: '' },
+    { ten: 'Ưng Nộ', cd: 20, hm: {  }, hieuUng: '+20% tốc đánh, +10% tốc chạy' },
+    { ten: 'Địa Tiêu', cd: 25, hm: { don: 2.2 }, hieuUng: 'trói 1s' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0, take: 1, dmg: 1.02, giay: [20, 40] },
+  ] },
+  'phai-4': { ten: 'Thương', chieu: [
+    { ten: 'Thiên Thương', cd: 20, hm: { don: 2 }, hieuUng: 'choáng 1s' },
+    { ten: 'Thương Trận', cd: 20, hm: { don: 2.2 }, hieuUng: 'chậm 30% 3s' },
+    { ten: 'Lướt', cd: 25, hm: { don: 2 }, hieuUng: 'trói 1s' },
+    { ten: 'Khiên', cd: 40, cm: 0, atk: 1.10, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-5': { ten: 'Chữa lành', chieu: [
+    { ten: 'Kiếm Khí', cd: 20, hm: { tia: 2.2/6 }, hieuUng: '6 tia' },
+    { ten: 'Chữa lành', cd: 20, hm: {  }, hieuUng: 'hồi máu 220% sức đánh' },
+    { ten: 'Cánh Hồng', cd: 25, hm: {  }, hieuUng: '+30% tốc chạy, xoá khống chế, giáp ảo 5% HP' },
+    { ten: 'Khiên', cd: 40, cm: 0, atk: 1.05, hp: 0.15, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-6': { ten: 'Thánh quang', chieu: [
+    { ten: 'Phượng Hoàng', cd: 20, hm: { no: 1.4, nhip: 0.4 }, hieuUng: '2 nhịp phụ, giữ chân 1s' },
+    { ten: 'Mưa Thương', cd: 20, hm: { tia: 0.35, no: 0.9 }, hieuUng: '6 tia, choáng 1s' },
+    { ten: 'Quang Bộ', cd: 25, hm: {  }, hieuUng: '+20% tốc chạy, giáp ảo 5% HP' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-7': { ten: 'Chuỳ lửa', chieu: [
+    { ten: 'Chùy Bùng Cháy', cd: 20, hm: { vung: 1.7 }, hieuUng: '3 cú vung, chậm 30%' },
+    { ten: 'Địa Chấn', cd: 20, hm: { don: 2.2 }, hieuUng: 'choáng 1s' },
+    { ten: 'Gai Đất', cd: 25, hm: { don: 2.3 }, hieuUng: 'chậm 30% 3s' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.05, cm: 0, hp: 0.05, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-8': { ten: 'Cung lửa', chieu: [
+    { ten: 'Hỏa Tinh', cd: 20, hm: { ten: 0.6, dom: 0.45 }, hieuUng: 'tối đa 4 đốm' },
+    { ten: 'Mưa Lửa', cd: 20, hm: { ten: 0.275 }, hieuUng: '8 mũi, chậm 30% 3s' },
+    { ten: 'Hỏa Tiễn', cd: 25, hm: { don: 2.2 }, hieuUng: 'xuyên thấu, giữ chân 1s' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.12, cm: 0, hp: 0, heal: 0.02, take: 1, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-9': { ten: 'Đại đao', chieu: [
+    { ten: 'Lướt Chém', cd: 20, hm: { don: 2.2 }, hieuUng: 'chậm 30%' },
+    { ten: 'Gồng Khí', cd: 20, hm: {  }, hieuUng: '+20% sát thương, tăng tốc, hút máu' },
+    { ten: 'Phá Địa Đao', cd: 25, hm: { don: 2.4 }, hieuUng: 'choáng 1s' },
+    { ten: 'Khiên', cd: 40, cm: 0, atk: 1.10, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-10': { ten: 'Đầu lâu', chieu: [
+    { ten: 'Đầu Lâu Lửa Tím', cd: 20, hm: { don: 2.2 }, hieuUng: 'choáng 1s' },
+    { ten: 'Cổng Địa Ngục', cd: 20, hm: { dau: 1.9, phu: 0.5 }, hieuUng: 'chậm 30%' },
+    { ten: 'Ma Vực Bùng Nổ', cd: 25, hm: { don: 2.4 }, hieuUng: 'giảm 50% hồi máu địch' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-11': { ten: 'Móng vuốt', chieu: [
+    { ten: 'Ảnh Độn Trảm', cd: 20, hm: { don: 2.3 }, hieuUng: '' },
+    { ten: 'Hoán Ảnh', cd: 20, hm: { chinh: 2.4, lan: 1.2 }, hieuUng: '+50% chí mạng, lan 3 mục tiêu' },
+    { ten: 'Ẩn Sát', cd: 25, hm: { chinh: 2.4, lan: 1.44 }, hieuUng: 'tàng hình 3s, +50% chí mạng' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1, cm: 10, hp: 0, heal: 0.02, take: 1.02, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-12': { ten: 'Găng lửa', chieu: [
+    { ten: 'Phân Thân Quyền', cd: 20, hm: { nam: 0.8 }, hieuUng: '3 nắm đấm' },
+    { ten: 'Xích Long Câu', cd: 20, hm: { don: 2.4 }, hieuUng: 'chỉ mục tiêu bị câu' },
+    { ten: 'Long Phá Địa', cd: 25, hm: { don: 2.2 }, hieuUng: '8 rồng' },
+    { ten: 'Khiên', cd: 40, cm: 10, atk: 1, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.10, cm: 0, hp: 0, heal: 0.02, take: 0.98, dmg: 1, giay: [20, 40] },
+  ] },
+  'phai-13': { ten: 'Búa sấm', chieu: [
+    { ten: 'Lôi Thiểm', cd: 20, hm: { don: 2.2 }, hieuUng: 'trói 1s, tê liệt 2s' },
+    { ten: 'Thiên Lôi', cd: 20, hm: { tia: 2.4 }, hieuUng: '3 đợt, tối đa 4 mục tiêu' },
+    { ten: 'Búa Sấm', cd: 25, hm: { don: 2.2 }, hieuUng: '3 mục tiêu, choáng 1s' },
+    { ten: 'Khiên', cd: 40, cm: 0, atk: 1.10, hp: 0.10, giay: [10, 20] },
+    { ten: 'Susano', cd: 80, atk: 1.02, cm: 0, hp: 0.1, heal: 0.02, take: 1, dmg: 1, giay: [20, 40] },
+  ] },
+};
+/* chiêu của đúng phái (cls = 'phai-N') · i: 0..4 */
+const chieuOf = (cls, i) => (SKILLS[cls] || SKILLS['phai-1']).chieu[i];
+/* cấp chiêu 4, 5 lấy từ bản lưu → thời gian duy trì (ms) */
+async function pk3BuffMs(env, uid, cls, i) {
+  let lv = 1;
+  try { const sv = await env.DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first(); const t = sv && await unpackSave(sv.data); const s = t && JSON.parse(JSON.parse(t)['chibi-rpg'] || 'null'); lv = Math.max(1, Math.min(11, Math.floor(Number(s && s['skLv' + (i + 1)])) || 1)); } catch (e) { /* không đọc được → cấp 1 */ }
+  const g = chieuOf(cls, i).giay;
+  return (g[0] + (g[1] - g[0]) * (lv - 1) / 10) * 1000;
+}
+async function pk3Cls(env, uid) { const r = await env.DB.prepare('SELECT cls FROM tk_rank WHERE user_id=?').bind(uid).first(); return (r && r.cls) || 'phai-1'; }
+
 const PK3 = { qMs: 45000, repMs: 12000, maxMs: 420000, hp0: 200, fightMs: 300000, grace: 25000, staleMs: 20000,
   /* CHỈ SỐ THẬT: máy khách chỉ báo "hệ số đòn" (hm: 1 = đòn đánh thường), máy chủ tự tính sát thương = SỨC ĐÁNH(trong bản lưu) × hm × ngẫu nhiên ±10% × chí mạng × giáp × né.
      hmHit = tối đa hệ số cho 1 mục tiêu / 1 nhịp · hmSync = tối đa mọi mục tiêu / 1 nhịp · hmSec = tối đa / 1 giây · healOncePct, healMaxPct = % máu tối đa hồi / nhịp, / cả trận */
@@ -3442,12 +4025,8 @@ const PK3 = { qMs: 45000, repMs: 12000, maxMs: 420000, hp0: 200, fightMs: 300000
   stunMax: 30, slowMax: 30, immuneMs: 2000, pullCd: 1500,
   /* PHÁI 5 · LƯỚT giải khống chế (tên cờ p4* giữ nguyên vì trùng cờ game gửi lên và cột p4t trong D1; p4 = Phái 5): p4Cd = giãn cách tối thiểu giữa 2 lần (ms, đặt ≤ thời gian hồi chiêu thật của skill), p4Imm = miễn nhiễm choáng/chậm/kéo (ms) */
   p4Cd: 8000, p4Imm: 3000, p4Cls: 'phai-5',
-  /* [v27] KHIÊN (kỹ năng 4) + SUSANO (kỹ năng 5) TRONG PK NGƯỜI THẬT — máy chủ tự tính, máy khách chỉ báo "đã bấm" (bf = 3 hoặc 4) và phải đủ giãn cách.
-     Số liệu chuẩn cho mọi phái; nội tại "Kỹ năng 4 / 5" (đọc từ BẢN LƯU, ép trần, không tin số máy khách) nhân TƯƠNG ĐỐI vào phần hiệu ứng (trừ thời gian).
-     bufShHp = % máu tối đa cộng thêm (mất khi hết khiên) · bufShCrit = điểm Bạo kích khi có khiên · bufSuAtk = hệ số tấn công · bufSuHeal = % máu tối đa hồi / giây · bufSuTake = % giảm sát thương nhận
-     bufShGap / bufSuGap = giãn cách tối thiểu giữa 2 lần bấm (ms) — đặt ≤ hồi chiêu thật sau khi trừ nội tại giảm hồi chiêu tối đa 30% (40s→28s, 80s→56s) */
-  bufShDur: 10000, bufShHp: 0.10, bufShCrit: 10, bufShGap: 26000,
-  bufSuDur: 20000, bufSuAtk: 1.10, bufSuHeal: 0.02, bufSuTake: 0.02, bufSuGap: 52000, bufHealStep: 5,
+  /* KHIÊN + SUSANO: số riêng của từng phái nằm trong bảng SKILLS. bufShGap / bufSuGap = giãn cách tối thiểu giữa 2 lần bấm (ms) */
+  bufShGap: 26000, bufSuGap: 52000, bufHealStep: 5,
   /* [v28] KỸ NĂNG 2 + KỸ NĂNG 3 TRONG PK NGƯỜI THẬT (máy khách chỉ báo bf=2; Tăng tốc dùng cờ p4 sẵn có). Nội tại "Kỹ năng 2/3" nhân tương đối.
      · GỒNG KHÍ (gogCls): gogDur ms · +20% sát thương (gogAtk) · hút gogLs (10%) sát thương gây ra thành máu · miễn khống chế suốt thời gian gồng
      · CHỮA LÀNH (healCls): hồi 220% Sức đánh (healAtk) cho bản thân + đồng đội còn sống trong bán kính allyR (toạ độ chuẩn hoá 0..1), mỗi người tối đa healCapPct % máu tối đa
@@ -3472,22 +4051,25 @@ const pk3NtParse = (t) => pk3NtSan(String(t || '').split(',').map(Number));
 function pk3Fx(nt, i) { return 1 + ((nt && nt[1 + i]) || 0) / 100; }
 /* nhân TƯƠNG ĐỐI phần hiệu ứng: f=1,10 với hệ số 1,2 → 1,12 · f=0,98 → 0,976 */
 function pk3Bf(m, f) { return 1 + (f - 1) * m; }
-const pk3ShOn = (r, now) => (r.shx || 0) > 0 && (r.sht || 0) > now;
+const pk3ShOn = (r, now) => (r.sht || 0) > now;
 const pk3SuOn = (r, now) => (r.sut || 0) > now;
 /* hệ số sát thương: attacker (tấn công Susano, bạo kích khiên) và target (giảm sát thương Susano) */
 function pk3DmgMods(att, tg, now) {
+  const su = pk3SuOn(att, now) ? chieuOf(att.cls, 4) : null, sh = pk3ShOn(att, now) ? chieuOf(att.cls, 3) : null;
+  const tsu = pk3SuOn(tg, now) ? chieuOf(tg.cls, 4) : null;
   return {
-    atk: pk3SuOn(att, now) ? pk3Bf(att.sm5 || 1, PK3.bufSuAtk) : 1,   // nhóm TẤN CÔNG (Susano) — sau này nhân thêm hệ số "giảm tấn công" của đối thủ vào đây
-    dmg: (att.gt || 0) > now ? pk3Bf(att.gm || 1, PK3.gogAtk) : 1,   // nhóm SÁT THƯƠNG (Gồng khí +20%) — tách riêng với tấn công
-    crit: pk3ShOn(att, now) ? PK3.bufShCrit * (att.shm || 1) : 0,
-    take: pk3SuOn(tg, now) ? 1 - PK3.bufSuTake * (tg.sm5 || 1) : 1,
+    atk: (su ? pk3Bf(att.sm5 || 1, su.atk) : 1) * (sh ? pk3Bf(att.shm || 1, sh.atk) : 1),   // tấn công: Susano × Khiên
+    dmg: ((att.gt || 0) > now ? pk3Bf(att.gm || 1, PK3.gogAtk) : 1) * (su ? pk3Bf(att.sm5 || 1, su.dmg) : 1),   // sát thương
+    crit: (sh ? sh.cm * (att.shm || 1) : 0) + (su ? su.cm * (att.sm5 || 1) : 0),
+    take: tsu ? 1 - (1 - tsu.take) * (tg.sm5 || 1) : 1,
   };
 }
+
 /* hồi máu Susano theo giây trôi qua (không quá bufHealStep giây / nhịp, không vượt quá lúc hết Susano) */
 function pk3HealTick(r, now) {
   if (!(r.sut > 0) || !(r.sul > 0) || r.sul >= r.sut) return null;
   const t1 = Math.min(now, r.sut), dt = Math.max(0, Math.min((t1 - r.sul) / 1000, PK3.bufHealStep));
-  return { add: r.mx * PK3.bufSuHeal * (r.sm5 || 1) * dt, sul: t1 };
+  return { add: r.mx * chieuOf(r.cls, 4).heal * (r.sm5 || 1) * dt, sul: t1 };
 }
 
 /* ═ MỨC TRẦN CHỈ SỐ (chống sửa bản lưu để thắng PK) — CHỈNH THEO CÂN BẰNG GAME CỦA BẠN ═
@@ -3547,7 +4129,12 @@ async function pk3Stats(env, uid, now) {
     const sv = await DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first();
     const t = sv && await unpackSave(sv.data);
     const s = t && JSON.parse(JSON.parse(t)['chibi-rpg'] || 'null');
-    if (!s || typeof s !== 'object') return out;
+    if (!s || typeof s !== 'object') {
+      // [NHÂN VẬT MÁY] không có bản lưu → lấy chỉ số từ tk_bot
+      const bt = await DB.prepare("SELECT t.atk FROM tk_bot t JOIN tk_accounts a ON a.username=t.name WHERE a.id=? AND a.hash='!'").bind(uid).first().catch(() => null);
+      if (bt) { out.at = Math.max(1, Number(bt.atk) || 10); out.mx = Math.max(D.hp, out.at * 15); }
+      return out;
+    }
     const num = (v, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
     const A = PKS.abs;
     const acc = await DB.prepare('SELECT created FROM tk_accounts WHERE id=?').bind(uid).first();
@@ -3709,7 +4296,15 @@ async function pk3Route(path, b, me, env) {
       if (!m.ts) { await DB.prepare('UPDATE tk_pk3m SET ts=? WHERE id=? AND ts=0').bind(now, mid).run(); m.ts = now; }
       const all = (await DB.prepare('SELECT user_id,side,hp,mx,at,cr,ar,ev,cs,ab,pr,bk,bb,dw,dwt,hl,x,y,f,a,t,im,p4t,shx,sht,shc,shm,sut,sul,suc,sm5,gt,gm,gcc,arx,art,kf,km,kr,kt,kat,ac,td FROM tk_pk3s WHERE mid=?').bind(mid).all()).results || [];
       const mine = all.find((r) => r.user_id === uid);
+      for (const r of all) r.cls = await pk3Cls(env, r.user_id);
       if (mine && b.v === 3) {
+        /* Gồng khí / Khiên / Susano: máy chủ ghi mốc hiệu lực để đòn trực tiếp tính đúng theo phái (máu do máy người chơi tự tính) */
+        if (mine.hp > 0 && (b.bf === 2 || b.bf === 3 || b.bf === 4)) {
+          const st = await pk3Stats(env, uid, now);
+          if (b.bf === 2 && mine.cls === PK3.gogCls && now - (mine.gcc || 0) >= PK3.s2Gap) await DB.prepare('UPDATE tk_pk3s SET gt=?,gm=?,gcc=? WHERE mid=? AND user_id=?').bind(now + PK3.gogDur, pk3Fx(st.nt, 1), now, mid, uid).run();
+          if (b.bf === 3 && now - (mine.shc || 0) >= PK3.bufShGap) await DB.prepare('UPDATE tk_pk3s SET sht=?,shc=?,shm=? WHERE mid=? AND user_id=?').bind(now + await pk3BuffMs(env, uid, mine.cls, 3), now, pk3Fx(st.nt, 3), mid, uid).run();
+          if (b.bf === 4 && now - (mine.suc || 0) >= PK3.bufSuGap) await DB.prepare('UPDATE tk_pk3s SET sut=?,suc=?,sm5=? WHERE mid=? AND user_id=?').bind(now + await pk3BuffMs(env, uid, mine.cls, 4), now, pk3Fx(st.nt, 4), mid, uid).run();
+        }
         /* [BƯỚC 3 · TRỰC TIẾP] máu, máu tối đa, hồi máu, khiên, Susano, khống chế, Ki… đều do MÁY NGƯỜI CHƠI tự tính. Máy chủ CHỈ GHI máu + máu tối đa để chốt thắng/thua:
            · máu tối đa kẹp ≤ 1,6 × máu tối đa theo chỉ số thật trong bản lưu (khiên +10%, giáp ảo +5% vẫn nằm trong mức này) · máu kẹp ≤ máu tối đa
            · đã ngã (hp=0) thì không thể "sống lại" (UPDATE chỉ chạy khi hp>0) */
@@ -3768,14 +4363,14 @@ async function pk3Route(path, b, me, env) {
             }
           }
           if (b.bf === 3 && now - (mine.shc || 0) >= PK3.bufShGap && !(mine.shx > 0)) {
-            const M = pk3Fx(st.nt, 3), ex = Math.round(mine.mx * PK3.bufShHp * M);   // 10% máu tối đa × hệ số nội tại (nhân tương đối)
-            await DB.prepare('UPDATE tk_pk3s SET mx=mx+?,hp=hp+?,shx=?,sht=?,shc=?,shm=? WHERE mid=? AND user_id=? AND hp>0').bind(ex, ex, ex, now + PK3.bufShDur, now, M, mid, uid).run();
-            mine.mx += ex; mine.hp += ex; mine.shx = ex; mine.sht = now + PK3.bufShDur; mine.shc = now; mine.shm = M;
+            const M = pk3Fx(st.nt, 3), ex = Math.round(mine.mx * chieuOf(mine.cls, 3).hp * M), shMs = await pk3BuffMs(env, uid, mine.cls, 3);
+            await DB.prepare('UPDATE tk_pk3s SET mx=mx+?,hp=hp+?,shx=?,sht=?,shc=?,shm=? WHERE mid=? AND user_id=? AND hp>0').bind(ex, ex, ex, now + shMs, now, M, mid, uid).run();
+            mine.mx += ex; mine.hp += ex; mine.shx = ex; mine.sht = now + shMs; mine.shc = now; mine.shm = M;
           }
           if (b.bf === 4 && now - (mine.suc || 0) >= PK3.bufSuGap) {
-            const M = pk3Fx(st.nt, 4);
-            await DB.prepare('UPDATE tk_pk3s SET sut=?,sul=?,suc=?,sm5=? WHERE mid=? AND user_id=? AND hp>0').bind(now + PK3.bufSuDur, now, now, M, mid, uid).run();
-            mine.sut = now + PK3.bufSuDur; mine.sul = now; mine.suc = now; mine.sm5 = M;
+            const M = pk3Fx(st.nt, 4), suMs = await pk3BuffMs(env, uid, mine.cls, 4);
+            await DB.prepare('UPDATE tk_pk3s SET sut=?,sul=?,suc=?,sm5=? WHERE mid=? AND user_id=? AND hp>0').bind(now + suMs, now, now, M, mid, uid).run();
+            mine.sut = now + suMs; mine.sul = now; mine.suc = now; mine.sm5 = M;
           }
         }
         // [v27] hồi máu Susano theo giây trôi qua
@@ -3809,21 +4404,23 @@ async function pk3Route(path, b, me, env) {
             const i = enNames.indexOf(String(h && h.to)); if (i < 0) continue;
             const tg = all.find((r) => r.user_id === enIds[i]); if (!tg) continue;
             const tMul = pk3DmgMods({}, tg, now).take;   // [v27] giảm sát thương Susano của người bị đánh
-            let hm = nn(h.hm, 0, PK3.hmHit);
+            let hm = nn(h.hm, 0, PK3.hmHit), isPet = false;
+            if (h.pet) { hm = 0; const pp = await petInfo(env, uid, now); if (pp && pp.dmg && petReady(uid, now) && tg.hp > 0) { petCd.set(uid, now); hm = pp.dmg; isPet = true; } }
             /* [v31] game mới gửi hệ số GỐC (nb=1) + nguồn skill (si: -1 = đánh thường, 0..4 = skill 1..5); máy chủ tự nhân NỘI TẠI từ bản lưu (không tin số máy khách). Game cũ không có nb → giữ cách cũ. */
             if (h.nb === 1 && hm > 0) {
               const si0 = Math.floor(Number(h.si)), ntq = (await pk3Stats(env, uid, now)).nt || [];
               const nm0 = si0 < 0 ? 1 + (ntq[0] || 0) / 100 : (si0 <= 4 ? pk3Fx(ntq, si0) : 1);
               hm = Math.min(hm * nm0, PK3.hmHit * 1.5);
             }
-            hm = Math.min(hm, PK3.hmSync - tot, PK3.hmSec - win);
+            if (!isPet && hm > 0) hm = pk3Allow(env, mid, uid, tg.user_id, await pk3Cls(env, uid), (await pk3Stats(env, uid, now)).nt, hm, now);
+            hm = Math.min(hm, PK3.hmSync - tot, Number(env.PK_HM_SEC || 60) - win);
             if (hm > 0 && tg.hp > 0) {
               tot += hm; win += hm;
               const n = Math.min(12, Math.max(1, Math.ceil(hm / 1.5))), per = hm / n;
               // khớp pkResolve của game: thừa Chính xác/Phá giáp/Phá đỡ so với Né/Giáp/Đỡ → cộng sát thương; né, giáp, đỡ mỗi loại tối đa 90%
               const sur = (o, d, per) => 1 + Math.floor(Math.max(0, o - d) / 10) * per / 100;
               const mulS = sur(mine.pr, tg.ev, 0.1) * sur(mine.ab, tg.ar, 0.1) * sur(mine.bb, tg.bk, 0.05);
-              const critP = Math.max(0, Math.min(100, mine.cr + aMul.crit - tg.cs)) / 100, evaP = Math.min(0.9, Math.max(0, tg.ev - mine.pr) / 100);
+              const critP = isPet ? 0 : Math.max(0, Math.min(100, mine.cr + aMul.crit - tg.cs)) / 100, evaP = isPet ? 0 : Math.min(0.9, Math.max(0, tg.ev - mine.pr) / 100);
               const red = Math.min(0.9, Math.max(0, tg.ar - mine.ab) * 0.001), blkP = Math.min(0.9, Math.max(0, tg.bk - mine.bb) / 100);
               let dmg = 0, dg = 0, ck = 0;
               for (let j = 0; j < n; j++) {
@@ -3867,7 +4464,12 @@ async function pk3Route(path, b, me, env) {
             const spend = nn(b.kc, 0, km * 1.5);
             // [v33] TÁO TRONG PK: 1 quả hồi HP (b.ah) + Ki (b.ka); giãn cách 9 giây, tối đa PK3.appleMax quả / trận, mỗi quả hồi tối đa 50% máu / Ki tối đa; chỉ khi còn sống
             const kaIn = nn(b.ka, 0, 1e12), ahIn = nn(b.ah, 0, 1e12);
-            if ((kaIn > 0 || ahIn > 0) && now - (mine.kat || 0) >= PK3.appleGap && (mine.ac | 0) < PK3.appleMax) {
+            // [CÂM LẶNG] đang bị câm lặng (tk_sil) → máy chủ không hồi máu / Ki từ táo, dù máy khách có báo (bảng chưa tạo hoặc lỗi → coi như không bị câm lặng)
+            let silApple = false;
+            try { const sr = await DB.prepare('SELECT until FROM tk_sil WHERE user_id=?').bind(uid).first(); silApple = !!(sr && sr.until > now); } catch (e) { silApple = false; }
+            let apOk = !silApple && (kaIn > 0 || ahIn > 0) && now - (mine.kat || 0) >= PK3.appleGap && (mine.ac | 0) < PK3.appleMax;
+            if (apOk) { try { apOk = await appleTakePk(env, uid); } catch (e) { apOk = true; } }   // máy chủ không còn táo của người này → không hồi; lỗi bảng → không chặn trận
+            if (apOk) {
               add += Math.min(kaIn, km * 0.5);
               if (ahIn > 0 && mine.hp > 0) {
                 const hh = Math.min(ahIn, mine.mx * 0.5);
@@ -4488,6 +5090,9 @@ async function svDrop(b, me, env) {
   const maxK = Math.floor(D.killBase + D.killRate * dt), maxB = Math.floor(D.bossBase + dt / D.bossEverySec);
   if (k > maxK) { await svFlag(env, me.id, 'drop', 'kills', maxK, k, maxK); k = maxK; }
   if (bs > maxB) { await svFlag(env, me.id, 'drop', 'boss', maxB, bs, maxB); bs = maxB; }
+  if (String(env.SV_MOB_ONLY || '1') !== '0') {   // chỉ tung đồ cho quái máy chủ đã xác nhận chết
+    const have = svKills.get(me.id) || 0; k = Math.min(k, have); svKills.set(me.id, have - k);
+  }
   await env.DB.prepare('INSERT INTO tk_svdrop(user_id,t,bt) VALUES(?,?,0) ON CONFLICT(user_id) DO UPDATE SET t=excluded.t').bind(me.id, now).run();
   const stones = {}, sao = {};
   const give = (m, id) => { m[id] = (m[id] || 0) + 1; };
@@ -5874,6 +6479,58 @@ async function oState(env, now) {
   await DB.prepare('UPDATE tk_orch_state SET slot=?,taken=0 WHERE id=1 AND slot<>?').bind(slot, slot).run();
   return await DB.prepare('SELECT lv,gold,up_until AS upUntil,slot,taken FROM tk_orch_state WHERE id=1').first();
 }
+/* ───────── [TÁO · MÁY CHỦ GIỮ] số táo thật nằm ở tk_apple; bản lưu của máy khách không được tự tăng táo ─────────
+   Thu hoạch (+), ăn táo ngoài PK (/orchard/eat), ăn táo trong PK (/pk3/sync) đều đi qua đây; /save ghi đè S.apple bằng số của máy chủ. */
+const APPLE_EAT_GAP = 9000;   // máy khách giãn 10 giây, máy chủ cho lệch 1 giây vì mạng
+let appleReady = null;
+function ensureApple(env) {
+  if (!appleReady) appleReady = env.DB.prepare('CREATE TABLE IF NOT EXISTS tk_apple(user_id INTEGER PRIMARY KEY,n INTEGER NOT NULL DEFAULT 0,eat_at INTEGER NOT NULL DEFAULT 0)').run().catch((e) => { appleReady = null; throw e; });
+  return appleReady;
+}
+// Lần đầu của mỗi người: lấy số táo trong bản lưu hiện có làm mốc (tối đa 100000), từ đó máy chủ giữ.
+async function appleRow(env, uid) {
+  await ensureApple(env);
+  const r = await env.DB.prepare('SELECT n,eat_at FROM tk_apple WHERE user_id=?').bind(uid).first();
+  if (r) return { n: r.n | 0, eat_at: r.eat_at || 0, fresh: false };
+  let n = 0;
+  try {
+    const sv = await env.DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first();
+    const t = sv && (await unpackSave(sv.data));
+    if (t) { const s = JSON.parse(JSON.parse(t)['chibi-rpg']); n = Math.max(0, Math.min(100000, Math.floor(Number(s.apple) || 0))); }
+  } catch (e) { n = 0; }
+  await env.DB.prepare('INSERT OR IGNORE INTO tk_apple(user_id,n,eat_at) VALUES(?,?,0)').bind(uid, n).run();
+  const r2 = await env.DB.prepare('SELECT n,eat_at FROM tk_apple WHERE user_id=?').bind(uid).first();
+  return { n: r2 ? r2.n | 0 : n, eat_at: r2 ? r2.eat_at || 0 : 0, fresh: true };
+}
+async function appleAdd(env, uid, g) {
+  await appleRow(env, uid);
+  await env.DB.prepare('UPDATE tk_apple SET n=n+? WHERE user_id=?').bind(Math.max(0, g | 0), uid).run();
+  const r = await env.DB.prepare('SELECT n FROM tk_apple WHERE user_id=?').bind(uid).first();
+  return r ? r.n | 0 : undefined;
+}
+// Ăn 1 quả trong PK: hết táo thật → false. Người mới được tạo mốc ngay lúc này thì không trừ (máy khách đã trừ trước khi lưu).
+async function appleTakePk(env, uid) {
+  const a = await appleRow(env, uid);
+  if (a.fresh) return true;
+  const r = await env.DB.prepare('UPDATE tk_apple SET n=n-1 WHERE user_id=? AND n>0').bind(uid).run();
+  return !!(r.meta && r.meta.changes);
+}
+// /save: số táo trong bản lưu luôn bị ép về số của máy chủ (chỉ khi người đó đã có dòng tk_apple)
+async function appleEnforce(env, uid, packed) {
+  try {
+    await ensureApple(env);
+    const r = await env.DB.prepare('SELECT n FROM tk_apple WHERE user_id=?').bind(uid).first();
+    if (!r) return packed;
+    const t = await unpackSave(packed);
+    if (!t) return packed;
+    const outer = JSON.parse(t), s = JSON.parse(outer['chibi-rpg']);
+    if ((Number(s.apple) || 0) === (r.n | 0)) return packed;
+    s.apple = r.n | 0;
+    outer['chibi-rpg'] = JSON.stringify(s);
+    return await packSave(JSON.stringify(outer));
+  } catch (e) { return packed; }
+}
+
 async function orchardRoute(path, b, me, env) {
   await ensureOrch(env);
   const DB = env.DB, now = Date.now(), uid = me.id;
@@ -5913,6 +6570,17 @@ async function orchardRoute(path, b, me, env) {
     return out({ used: add });
   }
 
+  if (path === '/orchard/eat') {   // ăn táo ngoài PK: máy chủ kiểm câm lặng + hồi chiêu + số táo rồi mới trừ
+    let sil = 0;
+    try { const sr = await DB.prepare('SELECT until FROM tk_sil WHERE user_id=?').bind(uid).first(); if (sr && sr.until > now) sil = sr.until - now; } catch (e) { sil = 0; }
+    if (sil > 0) return J({ ok: 0, err: 'sil', sil, msg: 'Bạn đang bị CÂM LẶNG — không ăn được táo' });
+    const a = await appleRow(env, uid);
+    if (now - a.eat_at < APPLE_EAT_GAP) return J({ ok: 0, err: 'cd', n: a.n, msg: 'Chưa ăn được táo, đợi chút nhé.' });
+    if (a.n <= 0) return J({ ok: 0, err: 'none', n: 0, msg: 'Hết táo! Đến Vườn Táo để thu hoạch 🍎' });
+    const r = await DB.prepare('UPDATE tk_apple SET n=n-1,eat_at=? WHERE user_id=? AND n>0 AND eat_at<=?').bind(now, uid, now - APPLE_EAT_GAP).run();
+    if (!r.meta || !r.meta.changes) return J({ ok: 0, err: 'cd', n: a.n, msg: 'Chưa ăn được táo, đợi chút nhé.' });
+    return J({ ok: 1, n: a.n - 1 });
+  }
   if (path === '/orchard/harvest') {
     if (now - myLast < O_PCD) return J({ ok: 0, err: 'cd', left: O_PCD - (now - myLast), msg: 'Bạn vừa thu hoạch, quay lại sau ít phút.' });
     const av = O_STOCK - s.taken;
@@ -5927,7 +6595,8 @@ async function orchardRoute(path, b, me, env) {
       return J({ ok: 0, err: 'empty', msg: 'Có người vừa nhận hết táo, thử lại nhé.' });
     }
     s = await oState(env, now);
-    return out({ got, myLast: now });
+    let an; try { an = await appleAdd(env, uid, got); } catch (e) { an = undefined; }   // lỗi bảng táo → máy khách cộng tại chỗ như cũ
+    return out({ got, myLast: now, n: an });
   }
   return J({ ok: 0, msg: 'Route không tồn tại.' });
 }
@@ -6074,6 +6743,7 @@ const handler = {
         const wl = {};
         d = await walletClamp(env, me.id, d, wl);
         d = await checkSave(env, me.id, d);
+        d = await appleEnforce(env, me.id, d);   // số táo do máy chủ giữ
         d = await trEnforce(env, me.id, d);   // giao dịch nào chưa nằm trong S.trDone thì máy chủ tự áp (chống không trừ đồ)
         const now = Date.now();
         await env.DB.prepare('INSERT INTO tk_saves(user_id,data,updated) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data,updated=excluded.updated').bind(me.id, d, now).run();
@@ -6365,10 +7035,12 @@ export async function pk3DirectHit(env, uid, toName, hmIn, cache) {
   const mine = await DB.prepare('SELECT ' + cols + ' FROM tk_pk3s WHERE mid=? AND user_id=?').bind(c.mid, uid).first();
   const tg = await DB.prepare('SELECT ' + cols + ' FROM tk_pk3s WHERE mid=? AND user_id=?').bind(c.mid, tuid).first();
   if (!mine || !tg || !(mine.hp > 0) || !(tg.hp > 0)) return null;
+  mine.cls = await pk3Cls(env, uid); tg.cls = await pk3Cls(env, tuid);
   // hệ số đòn: kẹp từng đòn + tổng mỗi giây (cột dw/dwt dùng chung cách tính với đường cũ). Người chơi thật ~ 40 hệ số/giây; đặt PK_HM_SEC trong biến môi trường nếu cần nới.
   const HM_SEC = Number(env.PK_HM_SEC || 45);
   let win = mine.dwt > now - 1000 ? mine.dw : 0;
   let hm = Math.min(nn(hmIn, 0, PK3.hmHit * 1.5), HM_SEC - win);
+  if (hm > 0) hm = pk3Allow(env, c.mid, uid, tuid, mine.cls, (await pk3Stats(env, uid, now)).nt, hm, now);
   if (!(hm > 0)) return null;
   win += hm;
   const aMul = pk3DmgMods(mine, {}, now), tMul = pk3DmgMods({}, tg, now).take;
@@ -6505,6 +7177,8 @@ const thsLib = (() => {
      • Nội tại (S.nt.v): CHỈ 1 dòng khác 0, mỗi dòng 1–50% (hồi chiêu tối đa 30%)             [dòng 27897]
    ═════════════════════════════════════════════════════════════════════════════ */
 
+const hmOf = (p, i, k) => SKILLS['phai-' + p].chieu[i].hm[k];
+
 const THS = {
   clones: 4,
   battleMs: 300000,                 // 5 phút một trận (BATTLE trong game)
@@ -6524,40 +7198,15 @@ const THS = {
   dotThichTtlMs: 1100,              // tung → trúng lúc 0,12s, kết thúc 0,55s
   egCdMs: 60000,                    // GIẢ ĐỊNH: Đại Bàng bật tối đa 1 lần / 60 giây (chưa đọc được hồi chiêu thật trong code) — chỉnh nếu khác
   maxEvPerSec: 14,                  // trần số sự kiện/giây (chống spam)
-  /* PHÁI 2 · HẮC DIỆM (số lấy từ code game, index.html: skCast / skillStep / hit()):
-       Skill 1 Liềm Tím : tung → 0,5s sau kéo tối đa 3 mục tiêu gần nhất, mỗi mục tiêu trúng 1 lần hệ số 2,2         [dòng 3375, 3409-3411]
-       Skill 2 Hổ       : sói bay 1,15s, mỗi mục tiêu trúng 1 lần hệ số 2,4 · +20% sát thương (NB(1,1.2)) trong 1s (tối đa 4s ở cấp cao nhất) [dòng 3385, 3426]
-       Skill 3 Phun Độc : phun trúng 1 lần hệ số 1,8 (0,5–0,98s) → bãi độc từ 0,95s đến 3,6s, mỗi 0,6s gây hệ số 0,5      [dòng 3387, 3420-3422]
-       Skill 4 Khiên    : Hắc Diệm = +10% TẤN CÔNG (×NB(3)), KHÔNG cộng bạo kích như Kiếm                                  [dòng 2674]
-       Skill 5 Susano   : +10% Tấn công (×NB(4)) — giống Kiếm; hồi chiêu SK.mx giống Kiếm: 20/20/25/40/80 */
-  /* PHÁI 3 · PHI TIÊU (số lấy từ module phái 3 trong index.html, skCast/skillStep ~dòng 6620-6646):
-       Skill 1 Liên Phi : hàng phi tiêu bay thẳng 0,95s, mỗi mục tiêu trúng 1 lần hệ số 2,4 (không giới hạn số mục tiêu)
-       Skill 2 Ưng Nộ   : KHÔNG gây sát thương · +20% tốc độ đánh (NB(1,1.2)) tối đa 20s ở cấp cao nhất → nhịp đòn thường 0,55s ÷ ASPM
-       Skill 3 Địa Tiêu : phi tiêu xoay bay 1,03s, mỗi mục tiêu trúng 1 lần hệ số 2,2 · trói chân 1s
-       Skill 4 Khiên Đất: giống Kiếm (+10% bạo kích ×NF(3)), tối đa 20s
-       Skill 5 Đại Bàng : +10% Tấn công (NB(4)) · +2% Sát thương · +10% tốc độ đánh (NB(4)), tối đa 40s, hồi chiêu 80s (KHÔNG phải Susano) */
   p3: {
     rowTtlMs: 1500,                 // Liên Phi bay T = 0,95s (+ dung sai)
     ringTtlMs: 1600,                // Địa Tiêu bay T = 1,03s (+ dung sai)
   },
-  /* PHÁI 4 · THƯƠNG (id 'phai-4' = map 'mp:phai-4'; trong code game các module ghi "PHÁI 3" vì ID đã dời lên 1 — số liệu đọc từ skCast/skillStep + module phai3-giantspear / phai3-spear / phai3-skills):
-       Skill 1 Thiên Thương: giáo vàng khổng lồ vụt xuống phía trước; ở 0,6s đánh 1 lần mọi mục tiêu trong vùng elip 140×40, hệ số 2,0 + choáng 1s; hồi chiêu 20s
-       Skill 2 Thương Trận : vòng trận vàng, giáo đâm lên ở 0,42s, 1 lần mọi mục tiêu trong vòng 100×56, hệ số 2,2 + chậm 30% 3s; hồi chiêu 20s
-       Skill 3 Lướt        : lướt 240 trong 0,22s, mỗi mục tiêu trên đường trúng 1 lần hệ số 2,0 + trói 1s; hồi chiêu 25s
-       Skill 4 Khiên       : +10% HP · +10% Tấn công (×NB(3)), KHÔNG cộng bạo kích (giống Hắc Diệm); tối đa 20s
-       Skill 5 Susano      : +10% Tấn công (×NB(4)) — như Kiếm; hồi chiêu 80s */
   sp: {
     skyTtlMs: 1500,                 // Thiên Thương: TT = 1,5s (đòn trúng ở 0,6s)
     trapTtlMs: 1700,                // Thương Trận: TT = 1,6s (đòn trúng ở 0,42s) + dung sai
     dashTtlMs: 1000,                // Lướt: T = 0,22s + dung sai
   },
-  /* PHÁI 5 · CHỮA LÀNH (id 'phai-5' = map 'mp:phai-5', module phai4-mod / phai4-susano trong game; số đọc từ skCast + skillStep):
-       Skill 1 Kiếm Khí : 6 tia hồng, MỖI TIA hệ số 2,2/6 (tổng 2,2), tia k trúng ở ~0,25+0,13k giây; mỗi tia đánh mọi mục tiêu trong ô 76×58 quanh điểm rơi → 1 mục tiêu tối đa 6 lần / lượt tung; hồi chiêu 20s
-       Skill 2 Chữa lành: KHÔNG gây sát thương (hồi máu 220% Sức đánh cho mình + đồng đội) · khoảng nghỉ chung 0,6s
-       Skill 3 Lướt     : "Tăng tốc" +30% tốc chạy, xoá khống chế, giáp ảo 5% HP · KHÔNG gây sát thương · khoảng nghỉ chung 0,35s
-       Skill 4 Khiên    : +15% HP · +5% Tấn công (__P4ATK = NB(3,1,05)); hit() vẫn cộng +10% bạo kích khi có khiên (chỉ loại trừ Hắc Diệm / phai-4 / phai-9) → làm đúng theo hit()
-       Skill 5 Susano   : +10% Tấn công như Kiếm (module phai4-susano chỉ đổi hình)
-       Khoảng nghỉ giữa 2 lần tung skill (SK.global): skill 1 = 0,8s · 2 = 0,6s · 3 = 0,35s · còn lại 1s */
   mg: {
     beamN: 6, beamHm: 2.2 / 6,
     beamTtlMs: 2000,                // KK.T = 1,7s + dung sai
@@ -6565,12 +7214,6 @@ const THS = {
     shieldAtk: 1.05,
     maxEvPerSec: 32,                // Kiếm Khí: 6 tia × 4 phân thân = 24 sự kiện trong ~0,65s + đòn thường → trần chung 14/giây sẽ từ chối nhầm
   },
-  /* PHÁI 6 · THƯƠNG NỮ THÁNH QUANG (id 'phai-6' = map 'mp:phai-6'; module phai5-phoenix / phai5-skills / phai5-susano trong game):
-       Skill 1 Phượng Hoàng: 1 tia sét vàng (DUR 3,6s chỉ đủ 1 tia): vùng 125×62 quanh điểm khoá → nổ chính hệ số 1,4 (1 lần) + 2 nhịp nổ phụ hệ số 0,4 (tổng 2,2) · giữ chân 1s · hồi chiêu 20s
-       Skill 2 Mưa Thương  : 6 ngọn thương, mỗi ngọn đánh vùng 54×34 hệ số 0,35 (1 mục tiêu có thể dính tối đa 6 ngọn) + vụ nổ cuối hệ số 0,9 (1 lần / mục tiêu) + choáng 1s · hồi chiêu 20s
-       Skill 3 Lướt        : "Tăng tốc" +20% tốc chạy + giáp ảo 5% HP · KHÔNG gây sát thương · khoảng nghỉ chung 0,35s
-       Skill 4 Khiên       : mặc định như Kiếm (+10% HP, +10% bạo kích ×NF(3), KHÔNG cộng Tấn công) — hit() chỉ loại trừ Hắc Diệm / phai-4 / phai-9
-       Skill 5 Susano      : +10% Tấn công như Kiếm (module phai5-susano chỉ đổi hình) */
   hl: {
     phxTtlMs: 4500,                 // DUR 3,6s (+ dung sai): nổ chính ở ~1,31s, nhịp phụ ở ~1,77s và ~2,23s
     phxMain: 1.4, phxTick: 0.4, phxTickMax: 2,
@@ -6579,12 +7222,6 @@ const THS = {
     global: [1, 1, 0.35, 1, 1],     // Lướt (Tăng tốc) nghỉ chung 0,35s
     maxEvPerSec: 60,                // Phượng Hoàng (12 sự kiện) chồng Mưa Thương (6 thương × 4 phân thân + nổ = 28) trong cùng 1 giây khi tung liên tiếp; tổng sát thương vẫn bị chặn bởi số lần trúng / lượt tung
   },
-  /* PHÁI 7 · CHIẾN BINH CHUỲ LỬA (id 'phai-7' = map 'mp:phai-7'; module phai6-chuy-lua / phai6-dia-chan / phai6-gai / phai6-susano-tweak trong game — số đọc từ code):
-       Skill 1 Chùy Bùng Cháy: KHÔNG tự gây sát thương · chùy cháy tối đa 6s (cấp cao nhất 12s); 3 CÚ VUNG đánh thường kế tiếp, mỗi cú CHỈ đòn trúng đầu tiên mang hệ số 1,7 (thay cho 1) + chậm 30%; hồi chiêu 20s · nghỉ chung 0,6s
-       Skill 2 Địa Chấn  : nhảy rồi đập chuỳ, nổ ở 0,76s sau khi tung, 1 lần mỗi mục tiêu trong vòng, hệ số 2,2 + choáng 1s; hồi chiêu 20s · nghỉ chung 1,2s
-       Skill 3 Gai Đất   : 7 cụm gai, mỗi cụm trúng ở 0,31–0,64s; mỗi mục tiêu CHỈ 1 lần / lượt tung (G.hs), hệ số 2,3 + chậm 30% 3s; hồi chiêu 25s · nghỉ chung 0,6s
-       Skill 4 Khiên     : mặc định như Kiếm (+10% bạo kích ×NF(3), KHÔNG cộng Tấn công) — hit() chỉ loại trừ Hắc Diệm / phai-4 / phai-9
-       Skill 5 Susano    : +5% Tấn công (hit(): mp:phai-7 → ×NB(4, 1,05), không phải 1,10) + 5% HP; hồi chiêu 80s */
   ch: {
     cbHm: 1.7, cbSwings: 3,
     cbTtlMs: 13500,                 // DUR 6s ×2 ở cấp skill cao nhất = 12s (+ dung sai)
@@ -6594,12 +7231,6 @@ const THS = {
     spikeHm: 2.3,
     global: [0.6, 1.2, 0.6, 1, 1],
   },
-  /* PHÁI 8 · CUNG THỦ GIÁP LỬA (id 'phai-8' = map 'mp:phai-8'; module phai7-mod / phai7-hoa-tien / Mưa Lửa / Hỏa Tinh trong game — số đọc từ code, đòn thường bắn xa hệ số 1 nhịp 0,55s):
-       Skill 1 Hỏa Tinh Truy Kích: 1 mũi tên chính hệ số 0,6 (dừng ở mục tiêu đầu tiên → CHỈ 1 lần / lượt tung) → nổ 4 đốm lửa tự đuổi, mỗi đốm trúng 1 lần hệ số 0,45 (tối đa 4 đốm / lượt, sống 1,7s); hồi chiêu 20s · nghỉ chung 0,6s
-       Skill 2 Mưa Lửa          : 8 mũi tên rơi ở 0,82–1,85s sau khi tung, mỗi mũi hệ số 0,275 đánh mọi mục tiêu trong bán kính 48 → 1 mục tiêu tối đa 8 mũi / lượt (đất cháy DMG_B = 0 → không có nhịp cháy); hồi chiêu 20s · nghỉ chung 0,7s
-       Skill 3 Hỏa Tiễn         : buông dây ở 0,17s, tên xuyên thấu bay 780px/s tầm 640 → mỗi mục tiêu 1 lần hệ số 2,2; hồi chiêu 25s · nghỉ chung 0,7s
-       Skill 4 Khiên            : mặc định như Kiếm (+10% bạo kích ×NF(3), KHÔNG cộng Tấn công)
-       Skill 5 Susano           : +12% Tấn công (hit(): mp:phai-8 → ×NB(4, 1,12)) + hồi 2% HP/giây; hồi chiêu 80s */
   cu: {
     mainHm: 0.6, sparkHm: 0.45, sparkMax: 4,
     fireTtlMs: 3000,                // tên chính ≤ 0,72s + đốm sống 1,7s (+ dung sai)
@@ -6610,12 +7241,6 @@ const THS = {
     global: [0.6, 0.7, 0.7, 1, 1],
     maxEvPerSec: 40,                // Mưa Lửa: 8 mũi × 4 phân thân rơi dồn trong ~1s
   },
-  /* PHÁI 9 · KIẾM SĨ GIÁP XANH LÁ CẦM ĐẠI ĐAO (id 'phai-9' = map 'mp:phai-9'; module phai8-skill1 / phai8-skill2 / phai8-skill3 / phai9-skill4 trong game — số đọc từ code, đòn thường cận chiến hệ số 1 nhịp 0,55s):
-       Skill 1 Lướt Chém : lướt 230px (0,12–0,30s) + nhát cuối, mỗi mục tiêu 1 lần hệ số 2,2 + chậm 30%; hồi chiêu 20s · nghỉ chung 0,62s
-       Skill 2 Gồng Khí  : KHÔNG gây sát thương · dồn khí 0,45s rồi +20% sát thương (SK.t.d9 → ×NB(1,1,2)) trong 8s (cấp cao nhất 16s) + tốc chạy + hút máu; hồi chiêu 20s · nghỉ chung 0,55s
-       Skill 3 Phá Địa Đao: nhảy chém, nứt đất ở ~1,06s, mỗi mục tiêu 1 lần hệ số 2,4 + choáng 1s; hồi chiêu 25s · nghỉ chung 1,75s
-       Skill 4 Khiên     : +10% HP · +10% TẤN CÔNG (×NB(3,1,1)), KHÔNG cộng bạo kích — hit() loại trừ phai-9 giống Hắc Diệm / phai-4
-       Skill 5 Susano    : +10% Tấn công (hit() không có hệ số riêng cho phai-9 → ×NB(4,1,10)); hồi chiêu 80s */
   gk: {
     slashTtlMs: 1500,               // Lướt Chém: TT = 0,62s (+ dung sai)
     slashHm: 2.2,
@@ -6624,24 +7249,12 @@ const THS = {
     buffSec: 16.45,                 // Gồng Khí: DUR 8s ×2 ở cấp skill cao nhất + 0,45s dồn khí
     global: [0.62, 0.55, 1.75, 1, 1],
   },
-  /* PHÁI 10 · PHÁP SƯ SỪNG TÍM, GẬY ĐẦU LÂU (id 'phai-10' = map 'mp:phai-10'; module phai9-skills / phai10-rieng trong game — số đọc từ code, đòn thường hệ số 1 nhịp 0,55s):
-       Skill 1 Đầu Lâu Lửa Tím: đầu lâu phóng xuyên qua mọi kẻ địch, trúng ở 0,17–0,82s, mỗi mục tiêu 1 lần hệ số 2,2 + choáng 1s; hồi chiêu 20s · nghỉ chung 0,8s
-       Skill 2 Cổng Địa Ngục  : vòng trận, đòn đầu ở 0,73s hệ số 1,9 (1 lần / mục tiêu) + đòn phụ ở 1,15s hệ số 0,5 (1 lần / mục tiêu) + chậm 30%; hồi chiêu 20s · nghỉ chung 0,8s
-       Skill 3 Ma Vực Bùng Nổ : nổ ở 0,34s, mỗi mục tiêu 1 lần hệ số 2,4 + giảm 50% hồi máu địch; hồi chiêu 25s · nghỉ chung 0,8s
-       Skill 4 Khiên          : +10% HP · +10% bạo kích (SH_CRIT = 10, ×NF(3)), KHÔNG cộng Tấn công — như Kiếm
-       Skill 5 Susano         : +10% Tấn công (SU_ATK = 1,10) + hồi 2% HP/giây; hồi chiêu 80s */
   ph: {
     skullHm: 2.2, skullTtlMs: 1500,   // Đầu Lâu: T = 1,1s (+ dung sai)
     gateHm: 1.9, gateTickHm: 0.5, gateTtlMs: 2200,   // Cổng Địa Ngục: T = 1,75s (+ dung sai)
     ventHm: 2.4, ventTtlMs: 2300,     // Ma Vực: T = 1,8s (+ dung sai)
     global: [0.8, 0.8, 0.8, 1, 1],
   },
-  /* PHÁI 11 · SÁT THỦ MÓNG VUỐT TÍM (id 'phai-11' = map 'mp:phai-11'; module phai10-skill12 / phai10-skill3 / phai11-rieng trong game — số đọc từ code, đòn thường cận chiến hệ số 1 nhịp 0,55s):
-       Skill 1 Ảnh Độn Trảm: lao 260px (0,1–0,3s), mỗi mục tiêu trên đường 1 lần hệ số 2,3; hồi chiêu 20s · nghỉ chung 0,5s
-       Skill 2 Hoán Ảnh    : hiện sau lưng địch gần nhất, nhát chém ở 0,32s: mục tiêu chính hệ số 2,4 (1 lần / lượt) + lan sang tối đa 3 địch quanh (bán kính ~100) hệ số 2,4×0,5 = 1,2; MỖI đòn +50% bạo kích (CRIT2); hồi chiêu 20s · nghỉ chung 0,5s
-       Skill 3 Ẩn Sát      : KHÔNG tự gây sát thương · tàng hình 3s, đòn ĐÁNH THƯỜNG kế tiếp (trong 11s) = cào chữ X: mục tiêu chính hệ số 2,4 + lan tối đa 3 địch quanh hệ số 2,4×0,6 = 1,44; MỖI đòn +50% bạo kích; hồi chiêu 25s · nghỉ chung 0,6s
-       Skill 4 Khiên       : +10% HP · +10% bạo kích (SH_CRIT = 10) — như Kiếm
-       Skill 5 Susano      : SU_ATK = 1 → KHÔNG cộng Tấn công (huỷ ×1,1 gốc), thay bằng +10% bạo kích (×NF(4)) + hồi 2% HP/giây, nhận thêm 2% sát thương; hồi chiêu 80s */
   as: {
     dashHm: 2.3, dashTtlMs: 1500,             // Ảnh Độn Trảm: T = 0,8s (+ dung sai)
     mainHm: 2.4,                               // dùng chung Hoán Ảnh (D2) và Ẩn Sát (CLAW)
@@ -6649,12 +7262,6 @@ const THS = {
     clawSpHm: 1.44, clawCrit: 50, clawTtlMs: 12000, clawSpreadMs: 800,   // Ẩn Sát: tàng hình 3s + ARMW 8s = 11s (+ dung sai)
     global: [0.5, 0.5, 0.6, 1, 1],
   },
-  /* PHÁI 12 · QUYỀN SƯ GĂNG LỬA (id 'phai-12' = map 'mp:phai-12'; module phai11-mod / phai11-skill1 / phai11-skill2 / phai11-skill3 trong game — số đọc từ code, đòn thường cận chiến hệ số 1 nhịp 0,55s).
-     KHÔNG có khối "riêng" cho Khiên / Susano → dùng cơ chế gốc của hit() như Kiếm (Khiên +10% HP và +10% bạo kích ×NF(3), KHÔNG cộng Tấn công; Susano +10% Tấn công ×NB(4)).
-       Skill 1 Phân Thân Quyền: gồng 0,4s rồi 3 người (nhân vật + 2 bóng) lao vào, cả 3 đấm ở ~0,5–0,65s; kẻ bị chọn + mọi kẻ đứng trong 105px quanh nó ăn 3 nắm đấm, MỖI nắm hệ số 0,8 (cách nhau 0,06s) → 1 mục tiêu tối đa 3 lần / lượt tung; hồi chiêu 20s · nghỉ chung 0,6s
-       Skill 2 Xích Long Câu : bắn xích (0,22s) → bay tới (0,5s) → gồng 0,14s → ĐẤM 1 cú hệ số 2,4 CHỈ vào mục tiêu bị câu (DMGA = 0: kẻ xung quanh không ăn sát thương) ở ~0,86s; hồi chiêu 20s · nghỉ chung 0,7s
-       Skill 3 Long Phá Địa  : đập xuống ở 0,7s, 8 rồng chui ra quét ~1,45s; mỗi mục tiêu bị rồng quét trúng ĐÚNG 1 LẦN / lượt tung (m.__p11c === G.id) hệ số 2,2 (tâm chấn IMPACT_HIT = false không gây sát thương); hồi chiêu 25s · nghỉ chung 0,8s
-       Skill 4 Khiên / Skill 5 Susano: như Kiếm (xem trên); hồi chiêu 40 / 80s */
   qs: {
     fistHm: 0.8, fistMax: 3, fistTtlMs: 2000,       // Phân Thân Quyền: đấm ở ≤0,77s (+ dung sai khung hình)
     chainHm: 2.4, chainTtlMs: 2500,                 // Xích Long Câu: cú đấm ở 0,86s, kết thúc 1,25s
@@ -6662,12 +7269,6 @@ const THS = {
     global: [0.6, 0.7, 0.8, 1, 1],
     maxEvPerSec: 40,                                // 3 nắm × 4 phân thân = 12 sự kiện dồn trong 0,12s + đòn thường + skill liền kề
   },
-  /* PHÁI 13 · BÚA SẤM SÉT (id 'phai-13' = map 'mp:phai-13'; module phai12-mod / phai12-rieng / phai12-skill1 / phai12-skill2 / phai12-skill3 trong game — số đọc từ code, đòn thường giáng búa hệ số 1 nhịp 0,55s):
-       Skill 1 Lôi Thiểm : dịch chuyển (0,48s), tại điểm đến mọi kẻ trong vòng 140 (elip ×1,5) trúng 1 lần hệ số 2,2 + trói 1s + tê liệt 2s; hồi chiêu 20s · nghỉ chung 0,5s
-       Skill 2 Thiên Lôi : giơ búa 1,45s; 3 đợt sét ở 0,85 / 1,05 / 1,25s, MỖI đợt 1 tia vào từng mục tiêu (tối đa 4 mục tiêu chọn ở đợt đầu, tia lệch nhau 0,05s) hệ số 2,4 + chậm + tê liệt → 1 mục tiêu tối đa 3 lần / lượt tung; hồi chiêu 20s · nghỉ chung 0,6s · giảm 20% sát thương nhận
-       Skill 3 Búa Sấm   : đập búa ở 0,53s, 3 tia sét vào 3 mục tiêu gần nhất (lệch nhau 0,08s) hệ số 2,2 / mục tiêu + choáng 1s; hồi chiêu 25s · nghỉ chung 0,7s
-       Skill 4 Khiên     : +10% HP · +10% TẤN CÔNG (SH_ATK = ×NB(3,1,10)), SH_CRIT = 0 (huỷ +10% bạo kích gốc) — như Hắc Diệm
-       Skill 5 Susano    : +10% HP · SU_ATK = 1,02 (tổng Tấn công chỉ ×NB(4,1,02), thay cho ×1,10 gốc) · SU_CRIT = 0 · hồi 2% HP/giây · nhận sát thương ×1,00; hồi chiêu 80s */
   bs: {
     dashHm: 2.2, dashTtlMs: 1500,                   // Lôi Thiểm: trúng ở 0,48s
     boltHm: 2.4, boltMax: 3, boltTtlMs: 2500,       // Thiên Lôi: 3 đợt (0,85–1,25s) + lệch tia ≤0,15s (+ dung sai)
@@ -6685,6 +7286,16 @@ const THS = {
     hoBuffSec: 4,                   // Hổ +20% sát thương: tối đa 4s (skDur(1,1,4) ở cấp cao nhất)
   },
 };
+/* hệ số của lõi kiểm đòn lấy từ bảng SKILLS */
+Object.assign(THS.mg, { beamHm: hmOf(5, 0, 'tia') });
+Object.assign(THS.hl, { phxMain: hmOf(6, 0, 'no'), phxTick: hmOf(6, 0, 'nhip'), rainHm: hmOf(6, 1, 'tia'), novaHm: hmOf(6, 1, 'no') });
+Object.assign(THS.ch, { cbHm: hmOf(7, 0, 'vung'), quakeHm: hmOf(7, 1, 'don'), spikeHm: hmOf(7, 2, 'don') });
+Object.assign(THS.cu, { mainHm: hmOf(8, 0, 'ten'), sparkHm: hmOf(8, 0, 'dom'), rainHm: hmOf(8, 1, 'ten'), arrowHm: hmOf(8, 2, 'don') });
+Object.assign(THS.gk, { slashHm: hmOf(9, 0, 'don'), quakeHm: hmOf(9, 2, 'don') });
+Object.assign(THS.ph, { skullHm: hmOf(10, 0, 'don'), gateHm: hmOf(10, 1, 'dau'), gateTickHm: hmOf(10, 1, 'phu'), ventHm: hmOf(10, 2, 'don') });
+Object.assign(THS.as, { dashHm: hmOf(11, 0, 'don'), mainHm: hmOf(11, 1, 'chinh'), swapSpHm: hmOf(11, 1, 'lan'), clawSpHm: hmOf(11, 2, 'lan') });
+Object.assign(THS.qs, { fistHm: hmOf(12, 0, 'nam'), chainHm: hmOf(12, 1, 'don'), quakeHm: hmOf(12, 2, 'don') });
+Object.assign(THS.bs, { dashHm: hmOf(13, 0, 'don'), boltHm: hmOf(13, 1, 'tia'), hammerHm: hmOf(13, 2, 'don') });
 
 const num = (v, d = 0) => { v = Number(v); return Number.isFinite(v) ? v : d; };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -6762,24 +7373,23 @@ function thsDamage(s, src, hm, now, rnd = Math.random) {
     if (lk && lk.i >= 0 && lk.i <= 3 && now - lk.t <= 4000 && L[lk.i] > 1) atk *= sm(L[lk.i], lk.i);
     if (s.susUntil > now && L[4] > 1) atk *= sm(L[4], 4);
   }
-  const hac = s.prof === 'hac', sh = hac || s.prof === 'sp' || s.prof === 'gk' || s.prof === 'bs';   // Khiên = +10% Tấn công (không bạo kích): Hắc Diệm + Thương (hit(): shield && (hac || mp:phai-4))
-  if (s.susUntil > now) atk *= bf(nt, 4, s.prof === 'ch' ? 1.05 : s.prof === 'cu' ? 1.12 : s.prof === 'as' ? 1 : s.prof === 'bs' ? THS.bs.susAtk : 1.1);                 // Susano (Kiếm = ×1,10)
-  if (s.egUntil > now) atk *= bf(nt, 4, 1.1);                  // Đại Bàng +10% Tấn công (EGATK)
-  if (sh && s.shieldUntil > now) atk *= bf(nt, 3, 1.1);
-  if (s.prof === 'mg' && s.shieldUntil > now) atk *= bf(nt, 3, THS.mg.shieldAtk);   // phái 5: __P4ATK = NB(3, 1,05) khi có Khiên       // Hắc Diệm: Khiên = +10% Tấn công (NB(3, shield&&hac ? 1.1 : 1))
+  const hac = s.prof === 'hac', T = (SKILLS[st.cls] || SKILLS['phai-1']).chieu;
+  if (s.susUntil > now && T[4].atk !== 1) atk *= bf(nt, 4, T[4].atk);   // Susano
+  if (s.egUntil > now) atk *= bf(nt, 4, T[4].atk);                     // phái 3: Đại Bàng
+  if (s.shieldUntil > now && T[3].atk !== 1) atk *= bf(nt, 3, T[3].atk); // Khiên
   let dm = hm * (src < 0 ? 1 + nt[0] / 100 : 1 + nt[1 + src] / 100);   // __nt.dm(HM)
   if ((hac || s.prof === 'gk') && s.dmgUntil > now) dm *= bf(nt, 1, 1.2);           // Hổ: +20% sát thương (SK.t.dmgBuff)
   if (st.buaDmgUntil > now) dm *= 1.3;                         // Bùa Sát Thương
-  if (s.egUntil > now) dm *= bf(nt, 4, 1.02);                  // Đại Bàng +2% Sát thương (EGDMG)
-  const armor = (THS.star[s.star] || THS.star[1]).L * THS.armorPerLevel;
+  if (s.egUntil > now) dm *= bf(nt, 4, T[4].dmg);              // Đại Bàng: +sát thương
+  const armor = s.armor != null ? s.armor : (THS.star[s.star] || THS.star[1]).L * THS.armorPerLevel;
   const ab = st.armorBreak;
   const sur = 1 + Math.floor(Math.max(0, ab - armor) / 10) * 0.1 / 100;            // surplusDmg(phá giáp, giáp, .1)
   const red = 1 - Math.min(0.9, Math.max(0, armor - ab) * 0.001);                  // 1 giáp = 0,1%, tối đa 90%
   const base = Math.max(1, Math.round(atk * dm * sur * red));
   let cp = st.crit;
-  if (s.shieldUntil > now && !sh) cp += 10 * (1 + num(nt[4]) / 100);               // Khiên (Kiếm): +10% bạo kích × NF(3) — Hắc Diệm không có
+  if (s.shieldUntil > now && T[3].cm) cp += T[3].cm * (1 + num(nt[4]) / 100);   // Khiên: chí mạng
   if (st.buaCritUntil > now) cp += 20;
-  if (s.prof === 'as' && s.susUntil > now) cp += 10 * (1 + num(nt[5]) / 100);   // phái 11: Susano = +10% bạo kích ×NF(4) (SU_CRIT), không cộng Tấn công
+  if (s.susUntil > now && T[4].cm) cp += T[4].cm * (1 + num(nt[5]) / 100);   // Susano: chí mạng
   cp += s.critX || 0;                                                                // Hoán Ảnh / Ẩn Sát: +50% bạo kích cho từng đòn                                              // Bùa Bạo Kích
   const crit = rnd() < Math.min(1, cp / 100);
   return { dmg: crit ? base * 2 : base, crit };
@@ -6790,6 +7400,25 @@ const rej = (s, why) => { s.stat.rej++; return { ok: false, why }; };
 
 /** Tung skill. Trả { ok, why? }. */
 function thsCast(s, i, now) {
+  const r = thsCast0(s, i, now);
+  if (r.ok) thsFixDur(s, Math.floor(num(i, -1)), now);
+  return r;
+}
+/* [SỬA] thời gian duy trì theo CẤP SKILL, đúng công thức durT() của game (trước đây luôn lấy mức cấp cao nhất) */
+function thsFixDur(s, i, now) {
+  const L = s.stats.skLv || [1, 1, 1, 1, 1];
+  const d = (j, base, mx) => { const l = L[j] || 1, T = mx ? Math.max(base, mx) : j === 3 ? Math.max(base, 20) : j === 4 ? Math.max(base, 40) : base * 2; return (l <= 1 ? base : base + (T - base) * (l - 1) / 10) * 1000; };
+  if (i === 3) s.shieldUntil = now + d(3, ...(SKILLS[s.stats.cls] || SKILLS['phai-1']).chieu[3].giay);
+  else if (i === 4) { const g = (SKILLS[s.stats.cls] || SKILLS['phai-1']).chieu[4].giay;
+    if (s.prof === 'p3') s.egUntil = now + d(4, ...g); else s.susUntil = now + d(4, ...g); }
+  else if (i === 1) {
+    if (s.prof === 'kiem') s.btUntil = now + d(1, 5);
+    else if (s.prof === 'p3') s.ebUntil = now + d(1, 10);
+    else if (s.prof === 'hac') s.dmgUntil = now + d(1, 1, 4);
+    else if (s.prof === 'gk') s.dmgUntil = now + d(1, 8) + 450;
+  }
+}
+function thsCast0(s, i, now) {
   i = Math.floor(num(i, -1));
   if (i < 0 || i > 4) return rej(s, 'slot');
   if (s.won || now - s.t0 > THS.battleMs + 30000) return rej(s, 'over');
@@ -6798,7 +7427,7 @@ function thsCast(s, i, now) {
   if (now + THS.slackMs < s.cdAt[i]) return rej(s, 'cd');
   const nt = s.stats.nt;
   const red = (i === 3 ? nt[7] : nt[6]) / 100;                  // "Hồi chiêu Khiên" / "Hồi chiêu kỹ năng"
-  s.cdAt[i] = now + THS.cd[i] * (1 - red) * 1000;
+  s.cdAt[i] = now + ((SKILLS[s.stats.cls] || SKILLS['phai-1']).chieu[i].cd) * (1 - red) * 1000;
   s.lastCast = now;
   s.gapMs = (s.prof === 'mg' ? THS.mg.global[i] : s.prof === 'hl' ? THS.hl.global[i] : s.prof === 'ch' ? THS.ch.global[i] : s.prof === 'cu' ? THS.cu.global[i] : s.prof === 'gk' ? THS.gk.global[i] : s.prof === 'ph' ? THS.ph.global[i] : s.prof === 'as' ? THS.as.global[i] : s.prof === 'qs' ? THS.qs.global[i] : s.prof === 'bs' ? THS.bs.global[i] : THS.globalCd) * 1000;
   s.stat.skill++;
@@ -6807,100 +7436,74 @@ function thsCast(s, i, now) {
     if (i === 0) s.p3.row = { t: now, hit: new Set() };
     else if (i === 1) s.ebUntil = now + THS.dur.eb * 1000;
     else if (i === 2) s.p3.ring = { t: now, hit: new Set() };
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.egUntil = now + THS.dur.sus * 1000;                    // Đại Bàng skill 5: duy trì skDur(4,20) → tối đa 40s
     return { ok: true };
   }
   if (s.prof === 'as') {
     if (i === 0) s.as.dash = { t: now, hit: new Set() };                                   // Ảnh Độn Trảm
     else if (i === 1) s.as.swap = { t: now, main: false, k0: -1, sp: new Set() };          // Hoán Ảnh
     else if (i === 2) s.as.claw = { t: now, used: false, k0: -1, tm: 0, sp: new Set() };   // Ẩn Sát: chuẩn bị đòn cào chữ X
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'qs') {
     if (i === 0) s.qs.fist = { t: now, n: [0, 0, 0, 0] };                       // Phân Thân Quyền
     else if (i === 1) s.qs.chain = { t: now, used: false };                     // Xích Long Câu
     else if (i === 2) s.qs.quake = { t: now, hit: new Set() };                  // Long Phá Địa
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'bs') {
     if (i === 0) s.bs.dash = { t: now, hit: new Set() };                        // Lôi Thiểm
     else if (i === 1) s.bs.bolt = { t: now, n: [0, 0, 0, 0] };                  // Thiên Lôi
     else if (i === 2) s.bs.hammer = { t: now, hit: new Set() };                 // Búa Sấm
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'ph') {
     if (i === 0) s.ph.skull = { t: now, hit: new Set() };                      // Đầu Lâu Lửa Tím
     else if (i === 1) s.ph.gate = { t: now, a: new Set(), b: new Set() };      // Cổng Địa Ngục
     else if (i === 2) s.ph.vent = { t: now, hit: new Set() };                  // Ma Vực Bùng Nổ
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'gk') {
     if (i === 0) s.gk.slash = { t: now, hit: new Set() };         // Lướt Chém
     else if (i === 1) s.dmgUntil = now + THS.gk.buffSec * 1000;   // Gồng Khí: +20% sát thương (không gây sát thương)
     else if (i === 2) s.gk.quake = { t: now, hit: new Set() };    // Phá Địa Đao
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'cu') {
     if (i === 0) s.cu.fire = { t: now, main: false, sp: 0 };      // Hỏa Tinh Truy Kích
     else if (i === 1) s.cu.rain = { t: now, n: [0, 0, 0, 0] };    // Mưa Lửa
     else if (i === 2) s.cu.arrow = { t: now, hit: new Set() };    // Hỏa Tiễn
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'ch') {
     if (i === 0) s.ch.cb = { t: now, n: 0 };                      // Chùy Bùng Cháy: mở 3 cú vung có hệ số 1,7
     else if (i === 1) s.ch.quake = { t: now, hit: new Set() };    // Địa Chấn
     else if (i === 2) s.ch.spike = { t: now, hit: new Set() };    // Gai Đất
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'hl') {
     if (i === 0) s.hl.phx = { t: now, main: new Set(), tick: [0, 0, 0, 0] };
     else if (i === 1) s.hl.rain = { t: now, n: [0, 0, 0, 0], nova: new Set() };
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else if (i === 4) s.susUntil = now + THS.dur.sus * 1000;       // skill 3 (Tăng tốc) không gây sát thương
     return { ok: true };
   }
   if (s.prof === 'mg') {
     if (i === 0) s.mg.kk = { t: now, n: [0, 0, 0, 0] };            // Kiếm Khí; skill 2 (Chữa lành) và 3 (Tăng tốc) không gây sát thương
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else if (i === 4) s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'sp') {
     if (i === 0) s.sp.sky = { t: now, hit: new Set() };
     else if (i === 1) s.sp.trap = { t: now, hit: new Set() };
     else if (i === 2) s.sp.dash = { t: now, hit: new Set() };
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (s.prof === 'hac') {
     if (i === 0) s.hc.scy = { t: now, hit: new Set() };
     else if (i === 1) { s.hc.wolf = { t: now, hit: new Set() }; s.dmgUntil = now + THS.hac.hoBuffSec * 1000; }
     else if (i === 2) s.hc.venom = { t: now, hit: new Set(), pool: [0, 0, 0, 0], n: [0, 0, 0, 0], first: [0, 0, 0, 0] };
-    else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-    else s.susUntil = now + THS.dur.sus * 1000;
     return { ok: true };
   }
   if (i === 0) s.cast[0] = { t: now, hit: new Set() };
   else if (i === 1) { s.btUntil = now + THS.dur.bt * 1000; s.btLast = [0, 0, 0, 0]; }
   else if (i === 2) s.cast[2] = { t: now, hit: new Set() };
-  else if (i === 3) s.shieldUntil = now + THS.dur.shield * 1000;
-  else s.susUntil = now + THS.dur.sus * 1000;
   return { ok: true };
 }
 
@@ -6915,7 +7518,7 @@ function thsEagle(s, now) {
 /** Một đòn trúng phân thân k với hệ số hm. */
 function thsHit(s, k, hm, now, rnd = Math.random) {
   k = Math.floor(num(k, -1)); hm = num(hm, -1);
-  if (k < 0 || k >= THS.clones) return rej(s, 'target');
+  if (k < 0 || k >= s.hp.length) return rej(s, 'target');
   if (s.won) return rej(s, 'over');
   if (now - s.t0 > THS.battleMs + 30000) return rej(s, 'time');
   // trần số sự kiện mỗi giây
@@ -6935,16 +7538,16 @@ function thsHit(s, k, hm, now, rnd = Math.random) {
   if (s.prof === 'p3') {
     const P = THS.p3, once = (c, ttl) => c && now - c.t <= ttl && !c.hit.has(k);
     if (near(hm, 1)) { if (!basicOk()) return rej(s, 'rate'); src = -1; }
-    else if (near(hm, 2.4)) { const c = s.p3.row; if (!once(c, P.rowTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 0; }        // Liên Phi
-    else if (near(hm, 2.2)) { const c = s.p3.ring; if (!once(c, P.ringTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 2; }     // Địa Tiêu
+    else if (near(hm, hmOf(3, 0, 'don'))) { const c = s.p3.row; if (!once(c, P.rowTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 0; }        // Liên Phi
+    else if (near(hm, hmOf(3, 2, 'don'))) { const c = s.p3.ring; if (!once(c, P.ringTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 2; }     // Địa Tiêu
     else return rej(s, 'hm');
   } else if (s.prof === 'hac') {
     const H = THS.hac, once = (c, ttl, max) => c && now - c.t <= ttl && !c.hit.has(k) && (!max || c.hit.size < max);
     if (near(hm, 1)) { if (!basicOk()) return rej(s, 'rate'); src = -1; }
-    else if (near(hm, 2.2)) { const c = s.hc.scy; if (!once(c, H.scyTtlMs, H.scyMax)) return rej(s, 'skill'); c.hit.add(k); src = 0; }     // Liềm Tím
-    else if (near(hm, 2.4)) { const c = s.hc.wolf; if (!once(c, H.wolfTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 1; }            // Hổ
-    else if (near(hm, 1.8)) { const c = s.hc.venom; if (!once(c, H.venomTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 2; }          // Phun Độc (đòn phun)
-    else if (near(hm, 0.5)) {                                                                                                              // Phun Độc (nhịp bãi độc)
+    else if (near(hm, hmOf(2, 0, 'don'))) { const c = s.hc.scy; if (!once(c, H.scyTtlMs, H.scyMax)) return rej(s, 'skill'); c.hit.add(k); src = 0; }     // Liềm Tím
+    else if (near(hm, hmOf(2, 1, 'don'))) { const c = s.hc.wolf; if (!once(c, H.wolfTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 1; }            // Hổ
+    else if (near(hm, hmOf(2, 2, 'phun'))) { const c = s.hc.venom; if (!once(c, H.venomTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 2; }          // Phun Độc (đòn phun)
+    else if (near(hm, hmOf(2, 2, 'bai'))) {                                                                                                              // Phun Độc (nhịp bãi độc)
       const c = s.hc.venom, dt = c ? now - c.t : -1;
       if (!c || dt < H.poolFromMs || dt > H.poolToMs) return rej(s, 'pool');
       if (c.n[k] > 0 && now < c.first[k] + c.n[k] * H.poolTickSec * 1000 - H.poolTickSlackMs) return rej(s, 'pool-rate');   // kiểm theo TÍCH LUỸ từ nhịp đầu (mạng trễ rồi dồn không bị chặn nhầm)
@@ -7048,22 +7651,22 @@ function thsHit(s, k, hm, now, rnd = Math.random) {
   } else if (s.prof === 'sp') {
     const Q = THS.sp, once = (c, ttl) => c && now - c.t <= ttl && !c.hit.has(k);
     if (near(hm, 1)) { if (!basicOk()) return rej(s, 'rate'); src = -1; }
-    else if (near(hm, 2)) {                                       // hệ số 2,0 dùng chung Thiên Thương (skill 1) và Lướt (skill 3): mỗi lượt tung 1 lần / mục tiêu
+    else if (near(hm, hmOf(4, 0, 'don'))) {                                       // hệ số 2,0 dùng chung Thiên Thương (skill 1) và Lướt (skill 3): mỗi lượt tung 1 lần / mục tiêu
       const a = s.sp.sky, d = s.sp.dash;
       if (once(a, Q.skyTtlMs)) { a.hit.add(k); src = 0; }
       else if (once(d, Q.dashTtlMs)) { d.hit.add(k); src = 2; }
       else return rej(s, 'skill');
     }
-    else if (near(hm, 2.2)) { const c = s.sp.trap; if (!once(c, Q.trapTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 1; }   // Thương Trận
+    else if (near(hm, hmOf(4, 1, 'don'))) { const c = s.sp.trap; if (!once(c, Q.trapTtlMs)) return rej(s, 'skill'); c.hit.add(k); src = 1; }   // Thương Trận
     else return rej(s, 'hm');
   } else if (near(hm, 1)) {                                     // đòn thường: xô nhịp 0,55s
     if (!basicOk()) return rej(s, 'rate');
     src = -1;
-  } else if (near(hm, 0.35)) {                                  // nhịp Băng Trận
+  } else if (near(hm, hmOf(1, 1, 'nhip'))) {                                  // nhịp Băng Trận
     if (now > s.btUntil + 400) return rej(s, 'bt');
     if (now < s.btLast[k] + THS.btPulseSec * 1000 - THS.btPulseSlackMs) return rej(s, 'bt-rate');
     s.btLast[k] = now; src = 1;
-  } else if (near(hm, 2)) {                                     // Đột Thích hoặc Nguyệt Ảnh: 1 lần / phân thân / lượt tung
+  } else if (near(hm, hmOf(1, 0, 'don'))) {                                     // Đột Thích hoặc Nguyệt Ảnh: 1 lần / phân thân / lượt tung
     const c0 = s.cast[0], c2 = s.cast[2];
     if (c0 && now - c0.t <= THS.dotThichTtlMs && !c0.hit.has(k)) { c0.hit.add(k); src = 0; }
     else if (c2 && now - c2.t <= THS.nguyetAnhTtlMs && !c2.hit.has(k)) { c2.hit.add(k); src = 2; }
@@ -7104,6 +7707,18 @@ return { THS, thsCloneHp, thsStats, thsIsKiem, thsProfile, thsNew, thsDamage, th
    Có phiên mô phỏng đang chạy → /reward/thhit (máy khách tự báo sát thương) bị VÔ HIỆU cho phiên đó.
    Biến môi trường TH_SIM_STRICT=1 → phái đã có mô phỏng (Kiếm, Hắc Diệm) BẮT BUỘC dùng mô phỏng (không còn đường báo cũ). Mặc định tắt: chạy thử trước, ổn mới bật. */
 const thsSessions = new Map();   // uid → { s: phiên mô phỏng, key: 'th'+giờ vào, last, flushed, timer }
+// [EXP DO MÁY CHỦ TÍNH] khớp công thức trong killMon của game: cấp · cờ · kỹ năng bang · cấp quái · bùa EXP
+async function svKillFac(env, uid) {
+  const S = await thsLoadSave(env, uid), now = Date.now();
+  let tt = 0;
+  try {
+    const m = await env.DB.prepare('SELECT guild_id FROM tk_gmem WHERE user_id=?').bind(uid).first();
+    if (m) { const g = await env.DB.prepare('SELECT state FROM tk_guilds WHERE id=?').bind(m.guild_id).first(), st = tieuStateOf(g); tt = Math.max(0, Number(st.shared && st.shared.sk && st.shared.sk.tt) || 0); }
+  } catch (e) { /* không có bang */ }
+  const b = S.bua || {}, bua = b.b_x4 > now ? 4 : b.b_x3 > now ? 3 : b.b_x2 > now ? 2 : 1;
+  const flag = S.flag == null ? 1 : (S.flag === 9 ? 1.1 : 1.05);
+  return { t: now, k: (8 + Math.max(1, Number(S.lv) || 1) * 3) * flag * (1 + 0.02 * tt) * bua };
+}
 async function thsLoadSave(env, uid) {
   try {
     const r = await env.DB.prepare('SELECT data FROM tk_saves WHERE user_id=?').bind(uid).first();

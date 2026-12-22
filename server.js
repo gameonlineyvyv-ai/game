@@ -11,7 +11,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
-import worker, { pk3DirectHit, pk3Relay, thSimHandle, thSimClose, alphaResetTick, wsOffline, wbTick, wbMine } from './worker.js';   // [BOSS THẾ GIỚI] thêm wbTick, wbMine   // [RESET ALPHA] thêm alphaResetTick
+import worker, { pk3DirectHit, pk3Relay, thSimHandle, thSimClose, alphaResetTick, wsOffline, wbTick, wbMine, islSnap, tieuTick, vtInput, vtSnap, csBotFights, csBotSync } from './worker.js';   // [BOSS THẾ GIỚI] thêm wbTick, wbMine   // [RESET ALPHA] thêm alphaResetTick
 import { makeThBridge } from './tahon_sim_ws.js';
 import { openD1 } from './d1.js';
 import { openMedia } from './r2.js';
@@ -61,6 +61,7 @@ const media = openMedia(path.join(DATA, 'media'));
 const env = { DB: db, MEDIA: media };
 /* [RESET ALPHA] sao lưu riêng trước khi reset (tên truoc-reset-*.db, KHÔNG bị xoay vòng xoá như game-*.db) */
 env.BACKUP_NOW = () => { const dir = path.join(DATA, 'backup'); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, 'truoc-reset-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12) + '.db'); drv.backup(f); return f; };
+setInterval(() => { tieuTick(env).catch((e) => console.error('[van-tieu]', e && e.message)); }, 1000).unref();
 setInterval(() => { alphaResetTick(env).catch((e) => console.error('[alpha-reset]', e && e.message)); }, 30000).unref();
 for (const k of ['ALLOWED_ORIGINS', 'ADMIN_USERS', 'RESEND_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'TURN_KEY_ID', 'TURN_API_TOKEN', 'TRADE_SERVER_APPLY', 'TIEU_STRICT', 'SV_MODE', 'SV2_MODE', 'HACK_MODE', 'TH_SIM_STRICT', 'DUEL_HM_SEC', 'PK_HM_SEC', 'AC_ENFORCE', 'AC2_ENFORCE', 'AC3_SOFT_ENFORCE']) if (process.env[k] !== undefined) env[k] = process.env[k];
 for (const k of Object.keys(process.env)) if (k.startsWith('SV_')) env[k] = process.env[k];   // mọi biến SV_* (SV_NV_TOTAL, SV_NV_KILLK, SV_GOLD_...) đều tới được worker
@@ -183,6 +184,21 @@ async function wbSendTo(ws) {
   } catch (e) { console.error('[wb→máy mới]', e && e.message); }
 }
 setInterval(() => { wbPush(); }, 2000).unref();
+/* [BOSS ĐẢO] đẩy máu chung: gửi khi đổi, và nhắc lại mỗi 5 giây cho máy mới vào */
+const islSent = new Map();
+let islBusy = false;
+setInterval(async () => {
+  if (islBusy) return; islBusy = true;
+  try {
+    for (const m of await islSnap(env)) {
+      const last = islSent.get(m.map), now = Date.now();
+      if (last && last.tot === m.tot && now - last.at < 5000) continue;
+      islSent.set(m.map, { tot: m.tot, at: now });
+      const out = JSON.stringify(m);
+      for (const ws of sockets) if (ws.readyState === 1) { try { ws.send(out); } catch (e) {} }
+    }
+  } catch (e) { console.error('[isl]', e && e.message); } finally { islBusy = false; }
+}, 500).unref();
 setTimeout(() => { wbPush(); }, 1500).unref();
 
 const rows = async (sql, ...a) => (await db.prepare(sql).bind(...a).all()).results || [];
@@ -233,7 +249,7 @@ async function pushChat(id, from) {
   else if (m.ch === 'phai') to = await set('SELECT user_id FROM tk_rank WHERE cls=?', m.cls);
   else if (m.ch === 'gan') to = await set("SELECT user_id FROM tk_pos WHERE map=? AND seen>?", m.pmap || '', Date.now() - NEAR.seenMs);
   else if (m.ch !== 'tg') return;
-  const out = JSON.stringify({ k: 'chat', t: Date.now(), m: { id: m.id, ch: m.ch, n: m.name, lv: m.lv, g: m.ch === 'tg' ? m.gname || '' : '', t: m.text, ts: m.created } });
+  const out = JSON.stringify({ k: 'chat', t: Date.now(), m: { id: m.id, ch: m.ch, n: m.name, lv: m.lv, g: m.ch === 'tg' ? m.gname || '' : '', t: m.text, ts: m.created, c: m.cls || '' } });
   for (const ws of sockets) if (ws.readyState === 1 && ws.uid !== from && (!to || to.has(ws.uid))) { try { ws.send(out); } catch (e) {} }
 }
 
@@ -293,7 +309,7 @@ function rosterFor(ws, full) {
   const list = [];
   for (const [, o] of cand.slice(0, ROS_MAX)) {
     next.set(o.nick, o.av);
-    list.push(known.get(o.nick) === o.av ? { n: o.nick, x: o.px, y: o.py } : { n: o.nick, x: o.px, y: o.py, f: 1, lv: o.plv, c: o.pc, g: o.pg || '', rd: o.prd || '', pt: o.ppt || '', pk: o.ppk || '', eq: o.peq || '' });
+    list.push(known.get(o.nick) === o.av ? { n: o.nick, x: o.px, y: o.py } : { n: o.nick, x: o.px, y: o.py, f: 1, lv: o.plv, c: o.pc, g: o.pg || '', gi: o.pgi || '', rd: o.prd || '', pt: o.ppt || '', pk: o.ppk || '', eq: o.peq || '' });
   }
   ws.known = next;
   return JSON.stringify({ k: 'roster', m: ws.map, list });
@@ -303,6 +319,224 @@ function leaveMap(ws) {
   const mp = ws.map;
   if (ws.nick) { const out = JSON.stringify({ k: 'gone', n: ws.nick, m: mp }); sameMap(ws, mp, (o) => { try { o.send(out); } catch (e) {} }); }
   mapDel(ws, mp); ws.map = '';
+}
+/* ───── [NHÂN VẬT MÁY] admin thêm/xoá; đi lại quanh điểm đã chọn ở map chính; có tên trên BXH; không vào bang ───── */
+const bots = new Map();
+let botReady = null;
+// thử 16 chỗ quanh (cx,cy), lấy chỗ cách xa các máy khác nhất (tính cả nơi chúng đang đi tới)
+function botSpot(self, cx, cy, w, h) {
+  let best = null, far = -1;
+  for (let i = 0; i < 16; i++) {
+    const x = Math.round(cx + (Math.random() - 0.5) * w), y = Math.round(cy + (Math.random() - 0.5) * h);
+    let near = 1e9;
+    for (const o of bots.values()) if (o !== self) near = Math.min(near, Math.hypot(o.px - x, o.py - y), Math.hypot(o.tx - x, o.ty - y));
+    if (near > far) { far = near; best = { x, y }; }
+  }
+  return best;
+}
+/* [VÙNG HOẠT ĐỘNG] dải đất từ tỉnh Cà Mau xuống làng ở Mũi Cà Mau (toạ độ map chính): t = 0 là tỉnh, t = 1 là làng */
+const BOT_CITY = { x: 32485, y: 144628 }, BOT_VIL = { x: 29000, y: 150110 };
+function routeSpot(self, t0, t1) {
+  const t = t0 + Math.random() * (t1 - t0);
+  return botSpot(self, BOT_CITY.x + (BOT_VIL.x - BOT_CITY.x) * t, BOT_CITY.y + (BOT_VIL.y - BOT_CITY.y) * t, 220, 160);
+}
+/* farm quái 1 lúc → đi qua đi lại → về làng nghỉ → đi farm tiếp */
+function botPlan(b, now) {
+  if (b.step === 'farm') { b.step = 'walk'; b.walks = 2 + Math.floor(Math.random() * 3); b.wait = now + 15000 + Math.random() * 20000; b.rest = 0; }
+  else if (b.step === 'walk' && b.walks > 0) { b.walks--; b.wait = now + 1000 + Math.random() * 3000; b.rest = 1; }
+  else if (b.step === 'walk') { b.step = 'home'; b.wait = now + 500; b.rest = 1; }
+  else if (b.step === 'home') { b.step = 'go'; b.wait = now + 15000 + Math.random() * 25000; b.rest = 1; }
+  else { b.step = 'farm'; b.wait = now + 500; b.rest = 1; }
+  let q;
+  if (b.step === 'home') q = routeSpot(b, 0.98, 1);
+  else if (b.step === 'walk') q = botSpot(b, b.px, b.py, 600, 300);
+  else q = routeSpot(b, 0, 0.9);   // bãi farm kế tiếp
+  b.tx = q.x; b.ty = q.y;
+}
+function botJoin(r) {
+  const at = routeSpot(null, 0, 1); r.x = at.x; r.y = at.y;
+  const b = { bot: 1, readyState: 1, send() {}, nick: r.name, pc: r.cls, plv: r.lv, sm: r.sm || 0, atk: r.atk || 10, tn: r.tn || 0, hx: r.x, hy: r.y, ox: r.x, oy: r.y, px: r.x, py: r.y, tx: r.x, ty: r.y, wait: 0, map: 'main', av: ++AVSEQ };
+  bots.set(r.name, b); mapAdd(b, 'main');
+}
+setInterval(async () => {   // lưu chỉ số đã farm và cập nhật bảng xếp hạng
+  for (const b of bots.values()) {
+    if (!b.grew || !b.uid) continue;
+    b.grew = 0;
+    try {
+      await env.DB.prepare('UPDATE tk_bot SET sm=?,atk=?,tn=? WHERE name=?').bind(b.sm, b.atk, b.tn, b.nick).run();
+      await env.DB.prepare('UPDATE tk_rank SET sm=?,updated=? WHERE user_id=?').bind(b.sm, Date.now(), b.uid).run();
+    } catch (e) { b.grew = 1; console.error('[bot]', e && e.message); }
+  }
+}, 30000).unref();
+async function botAccount(r) {   // tài khoản riêng để mời đội được; hash '!' nên không ai đăng nhập được
+  let a = await env.DB.prepare("SELECT id FROM tk_accounts WHERE username=? AND hash='!'").bind(r.name).first();
+  if (!a) {
+    await env.DB.prepare("INSERT INTO tk_accounts(username,salt,hash,created) VALUES(?,'','!',?)").bind(r.name, Date.now()).run();
+    a = await env.DB.prepare('SELECT id FROM tk_accounts WHERE username=?').bind(r.name).first();
+  }
+  await env.DB.prepare('DELETE FROM tk_rank WHERE name=? AND user_id<0').bind(r.name).run();
+  await env.DB.prepare('INSERT OR REPLACE INTO tk_rank(user_id,name,cls,sm,updated) VALUES(?,?,?,?,?)').bind(a.id, r.name, r.cls, r.sm, Date.now()).run();
+  return a.id;
+}
+setInterval(async () => {   // giữ online, tự nhận lời mời đội, đi theo đội trưởng
+  for (const b of bots.values()) {
+    try {
+      const q = (sql, ...v) => env.DB.prepare(sql).bind(...v);
+      await q('INSERT INTO tk_seen(user_id,t) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET t=excluded.t', b.uid, Date.now()).run();
+      let m = await q('SELECT pid FROM tk_ptm WHERE user_id=?', b.uid).first();
+      if (!m) {
+        const iv = await q('SELECT id,pid FROM tk_pti WHERE too=? AND st=0 AND t>? ORDER BY id DESC', b.uid, Date.now() - 60000).first();
+        const pt = iv && await q('SELECT mode FROM tk_pt WHERE id=?', iv.pid).first();
+        if (pt && (await q('SELECT COUNT(*) AS n FROM tk_ptm WHERE pid=?', iv.pid).first()).n < pt.mode) {
+          await q('INSERT OR REPLACE INTO tk_ptm(user_id,pid,t) VALUES(?,?,?)', b.uid, iv.pid, Date.now()).run();
+          await q('UPDATE tk_pti SET st=1 WHERE id=?', iv.id).run(); m = { pid: iv.pid };
+        }
+      }
+      let lead = null;
+      if (m) {
+        const ids = ((await q('SELECT user_id FROM tk_ptm WHERE pid=?', m.pid).all()).results || []).map((x) => x.user_id);
+        const botIds = new Set([...bots.values()].map((x) => x.uid)), human = ids.find((i) => !botIds.has(i));
+        if (human === undefined) { await q('DELETE FROM tk_ptm WHERE pid=?', m.pid).run(); await q('DELETE FROM tk_pt WHERE id=?', m.pid).run(); }
+        else {
+          const pt = await q('SELECT leader FROM tk_pt WHERE id=?', m.pid).first();
+          if (pt && botIds.has(pt.leader)) await q('UPDATE tk_pt SET leader=? WHERE id=?', human, m.pid).run();
+          lead = [...sockets].find((w) => w.uid === (pt && !botIds.has(pt.leader) ? pt.leader : human) && w.map === 'main');
+        }
+      }
+      if (lead && Math.hypot(lead.px - b.px, lead.py - b.py) > 220) { b.tx = Math.round(lead.px + (Math.random() - 0.5) * 200); b.ty = Math.round(lead.py + (Math.random() - 0.5) * 140); b.wait = 0; }
+      if (lead) { b.hx = lead.px; b.hy = lead.py; b.led = 1; }
+      else if (b.led) { b.hx = b.ox; b.hy = b.oy; b.tx = b.ox; b.ty = b.oy; b.led = 0; }
+    } catch (e) { console.error('[bot]', e && e.message); }
+  }
+}, 2000).unref();
+function botLoad() {
+  if (!botReady) botReady = (async () => {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS tk_bot(id INTEGER PRIMARY KEY,name TEXT UNIQUE,cls TEXT,lv INTEGER,sm INTEGER,x INTEGER,y INTEGER)').run();
+    for (const c of ['atk INTEGER', 'tn INTEGER']) { try { await env.DB.prepare('ALTER TABLE tk_bot ADD COLUMN ' + c).run(); } catch (e) {} }
+    await env.DB.prepare('UPDATE tk_bot SET atk=10,tn=0,sm=0 WHERE atk IS NULL').run();   // bỏ sức mạnh nhập tay của bản cũ
+    const r = await env.DB.prepare('SELECT * FROM tk_bot').all();
+    for (const row of r.results || []) { const uid = await botAccount(row); botJoin(row); bots.get(row.name).uid = uid; }
+  })().catch((e) => { botReady = null; console.error('[bot]', e && e.message); });
+  return botReady;
+}
+setTimeout(botLoad, 3000).unref();
+setInterval(() => {
+  const now = Date.now();
+  for (const b of bots.values()) {
+    if (b.dead) {   // đã chết: chờ đủ 10 giây rồi hồi sinh ở chỗ khác
+      if (now < b.dead) continue;
+      const q = routeSpot(b, 0.95, 1);   // hồi sinh ở làng
+      b.step = 'home'; b.rest = 1;
+      b.dead = 0; b.wait = 0; b.px = b.tx = q.x; b.py = b.ty = q.y; b.map = 'main'; b.av = ++AVSEQ; mapAdd(b, 'main');
+      continue;   // máy người chơi thấy lại nhờ ảnh chụp danh sách gửi mỗi giây
+    }
+    if (b.cs) continue;   // đang bị cừu sát: vòng csBotTick bên dưới điều khiển
+    if (b.duel) {   // đang đấu với máy khác: chỉ là hình ảnh, không cộng tiềm năng, không mất máu
+      const o = b.duel.o;
+      if (now > b.duel.end || b.led || o.led || bots.get(o.nick) !== o || !o.duel || o.duel.o !== b) { b.duel = null; b.wait = 0; b.tx = b.px; b.ty = b.py; continue; }
+      const gx = o.px + (b.px < o.px ? -70 : 70), dx = gx - b.px, dy = o.py - b.py, d = Math.hypot(dx, dy);
+      if (d > 30) { const k = Math.min(1, 30 / d); b.px = Math.round(b.px + dx * k); b.py = Math.round(b.py + dy * k);
+        const out = JSON.stringify({ k: 'pos', n: b.nick, x: b.px, y: b.py, m: 'main', lv: b.plv, c: b.pc, g: '', gi: '', rd: '', pt: '', pk: '', eq: '' });
+        nearMap(b, 'main', (w) => { try { w.send(out); } catch (e) {} });
+      } else if (now >= (b.atNext || 0)) { b.atNext = now + 600 + Math.random() * 700; b.sk = Math.floor(Math.random() * 6);
+        const at = JSON.stringify({ k: 'at', n: b.nick, m: 'main', a: 2, f: o.px < b.px ? 1 : 0, s: b.sk });
+        nearMap(b, 'main', (w) => { try { w.send(at); } catch (e) {} });
+        o.hp -= Math.max(1, Math.round(b.atk * (0.8 + Math.random() * 0.4)));
+        if (o.hp <= 0) { leaveMap(o); o.dead = now + 10000; o.duel = null; b.duel = null; b.wait = now + 2000; }
+      }
+      b.tx = b.px; b.ty = b.py;
+      continue;
+    }
+    if (now < b.wait) {   // đứng lại thì tung đòn thường + 5 skill (chỉ là hoạt ảnh)
+      if (!b.rest && now >= (b.atNext || 0)) { b.atNext = now + 700 + Math.random() * 900; b.sk = ((b.sk || 0) + 1) % 6;
+        const got = Math.max(1, Math.floor(b.atk / 4)); b.tn += got; b.sm += got; b.grew = 1;   // đúng công thức calcTN / calcSM của game
+        for (let cost = 400 + (b.atk - 10) * 40; b.tn >= cost && b.atk < 10000; cost = 400 + (b.atk - 10) * 40) { b.tn -= cost; b.atk++; }   // đủ tiềm năng thì tự cộng tấn công (giá như statCost)
+        const at = JSON.stringify({ k: 'at', n: b.nick, m: 'main', a: 2, f: b.face || 0, s: b.sk });
+        nearMap(b, 'main', (o) => { try { o.send(at); } catch (e) {} }); }
+      continue;
+    }
+    const dx = b.tx - b.px, dy = b.ty - b.py, d = Math.hypot(dx, dy);
+    if (d < 4) {
+      b.face = Math.random() < 0.5 ? 1 : 0;
+      if (b.led) { b.rest = 0; b.wait = now + 3000 + Math.random() * 9000; const q = botSpot(b, b.hx, b.hy, 360, 240); b.tx = q.x; b.ty = q.y; }
+      else botPlan(b, now);
+      continue;
+    }
+    const k = Math.min(1, 30 / d); b.px = Math.round(b.px + dx * k); b.py = Math.round(b.py + dy * k);
+    const out = JSON.stringify({ k: 'pos', n: b.nick, x: b.px, y: b.py, m: 'main', lv: b.plv, c: b.pc, g: '', gi: '', rd: '', pt: '', pk: '', eq: '' });
+    nearMap(b, 'main', (o) => { try { o.send(out); } catch (e) {} });
+  }
+}, 300).unref();
+setInterval(() => {   // khoảng 45 giây một lần: chọn 1 cặp máy ở gần nhau cho đấu đến khi 1 con chết
+  const free = [...bots.values()].filter((b) => !b.duel && !b.led && !b.dead && !b.cs);
+  if (free.length < 2) return;
+  const a = free[Math.floor(Math.random() * free.length)];
+  const c = free.filter((o) => o !== a).sort((p, q) => Math.hypot(p.px - a.px, p.py - a.py) - Math.hypot(q.px - a.px, q.py - a.py))[0];
+  if (Math.hypot(c.px - a.px, c.py - a.py) > 900) return;
+  const end = Date.now() + 90000;   // chặn trên, bình thường có con chết trước
+  for (const b of [a, c]) b.hp = Math.max(200, b.atk * 15);
+  a.duel = { o: c, end }; c.duel = { o: a, end };
+}, 45000).unref();
+/* ───── [NHÂN VẬT MÁY · CỪU SÁT] bị cừu sát là lao tới đánh trả ngay ───── */
+let csBusy = false;
+async function csBotTick() {
+  if (csBusy || !bots.size) return;
+  csBusy = true;
+  try {
+    const fights = await csBotFights(env);
+    for (const b of bots.values()) {
+      if (b.dead) continue;
+      const f = fights.find((x) => x.b === b.uid);
+      if (f && !b.cs) { b.cs = { did: f.id, a: f.a, n: 0 }; b.duel = null; b.wait = 0; }
+      const c = b.cs;
+      if (!c) continue;
+      const foe = [...sockets].find((w) => w.uid === c.a && w.map === 'main');
+      let hm = 0;
+      if (foe) {
+        const gx = foe.px + (b.px < foe.px ? -70 : 70), dx = gx - b.px, dy = foe.py - b.py, d = Math.hypot(dx, dy);
+        if (d > 30) { const k = Math.min(1, 60 / d); b.px = Math.round(b.px + dx * k); b.py = Math.round(b.py + dy * k); }
+        b.tx = b.px; b.ty = b.py;
+        const face = foe.px < b.px ? 1 : 0;
+        const out = JSON.stringify({ k: 'pos', n: b.nick, x: b.px, y: b.py, m: 'main', lv: b.plv, c: b.pc, g: '', gi: '', rd: '', pt: '', pk: '', eq: '' });
+        nearMap(b, 'main', (w) => { try { w.send(out); } catch (e) {} });
+        if (d < 110 && Date.now() >= (b.atNext || 0)) {
+          b.atNext = Date.now() + 700; c.n++; hm = 1; b.sk = ((b.sk || 0) + 1) % 6;
+          const at = JSON.stringify({ k: 'at', n: b.nick, m: 'main', a: 2, f: face, s: b.sk });
+          nearMap(b, 'main', (w) => { try { w.send(at); } catch (e) {} });
+        }
+      }
+      const r = await csBotSync(env, b.uid, { did: c.did, x: b.px, y: b.py, fl: foe && foe.px < b.px ? 1 : 0, n: c.n, hm });
+      if (!r.ok || r.st !== 'fight') {
+        b.cs = null; b.wait = Date.now() + 2000;
+        if (r.ok && r.st === 'done' && !r.win) { leaveMap(b); b.dead = Date.now() + 10000; }   // máy thua → hồi sinh sau 10 giây
+      }
+    }
+  } catch (e) { console.error('[bot-cs]', e && e.message); }
+  finally { csBusy = false; }
+}
+setInterval(csBotTick, 250).unref();
+async function botAdmin(q) {
+  await botLoad();
+  if (q.act === 'add') {
+    const name = String(q.name || '').trim().slice(0, 16), n = Math.floor(Number(q.phai));
+    if (!name || !(n >= 1 && n <= 13)) return { ok: false, err: 'Nhập tên và chọn phái' };
+    const used = await env.DB.prepare('SELECT 1 AS n FROM tk_rank WHERE name=? UNION SELECT 1 FROM tk_accounts WHERE username=?').bind(name, name).first();
+    if (used || bots.has(name)) return { ok: false, err: 'Tên đã có người dùng' };
+    const r = { name, cls: 'phai-' + n, lv: Math.min(9999, Math.max(1, Math.floor(Number(q.lv)) || 1)), sm: 0,
+      x: 0, y: 0 };
+    Object.assign(r, routeSpot(null, 0, 1));   // chỗ ngẫu nhiên từ tỉnh Cà Mau đến làng
+    await env.DB.prepare('INSERT INTO tk_bot(name,cls,lv,sm,x,y) VALUES(?,?,?,?,?,?)').bind(r.name, r.cls, r.lv, r.sm, r.x, r.y).run();
+    const uid = await botAccount(r);
+    botJoin(r); bots.get(r.name).uid = uid;
+  } else if (q.act === 'del') {
+    const b = bots.get(String(q.name || ''));
+    if (b) {
+      for (const sql of ['DELETE FROM tk_rank WHERE user_id=?', 'DELETE FROM tk_ptm WHERE user_id=?', 'DELETE FROM tk_seen WHERE user_id=?', "DELETE FROM tk_accounts WHERE id=? AND hash='!'"]) await env.DB.prepare(sql).bind(b.uid).run();
+      await env.DB.prepare('DELETE FROM tk_bot WHERE name=?').bind(b.nick).run();
+      bots.delete(b.nick); leaveMap(b);
+    }
+  }
+  return { ok: true, list: [...bots.values()].map((b) => ({ name: b.nick, cls: b.pc, lv: b.plv, sm: b.sm, atk: b.atk })) };
 }
 function relayPos(from, text) {
   if (text.length > 400 || !from.nick) return;   // [ĐỒNG BỘ NGOẠI HÌNH] tin pos giờ kèm rd/pt/pk/eq nên dài hơn
@@ -353,7 +587,7 @@ function relayPos(from, text) {
     const o = rosterFor(from, true); if (o) { try { from.send(o); } catch (e) {} }
     from.dbAt = 0;   // ghi CSDL ngay
   }
-  const out = JSON.stringify({ k: 'pos', n: from.nick, x, y, m: mp, lv: from.plv, c: from.pc, g: from.pg || '', rd: from.prd || '', pt: from.ppt || '', pk: from.ppk || '', eq: from.peq || '' });
+  const out = JSON.stringify({ k: 'pos', n: from.nick, x, y, m: mp, lv: from.plv, c: from.pc, g: from.pg || '', gi: from.pgi || '', rd: from.prd || '', pt: from.ppt || '', pk: from.ppk || '', eq: from.peq || '' });
   nearMap(from, mp, (o) => { try { o.send(out); } catch (e) {} });   // [TẦM NHÌN] chỉ người trong bán kính AOI_R
 }
 /* [MÁY CHỦ LÀ NGUỒN DUY NHẤT · KIỂU GAME LỚN] cứ 1 giây máy chủ TỰ gửi cho mỗi máy ảnh chụp đầy đủ danh sách người trong map (máy khách thay hẳn danh sách của mình bằng nó).
@@ -374,7 +608,7 @@ async function dbPos(ws) {
   const r = await resp.json().catch(() => null);
   if (body.m && r && r.ok && ws.readyState === 1) {
     if (body.m === 'main') { try { ws.send(JSON.stringify({ k: 'top', v: r.top || 0 })); } catch (e) {} }
-    try { const g = await db.prepare('SELECT g.name AS n FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=?').bind(ws.uid).first(); { const ng = g ? String(g.n) : ''; if (ng !== (ws.pg || '')) { ws.pg = ng; ws.av = ++AVSEQ; } } } catch (e) { /* chưa có bảng bang */ }
+    try { const g = await db.prepare('SELECT g.name AS n,g.icon_k AS k,g.icon_i AS i FROM tk_gmem gm JOIN tk_guilds g ON g.id=gm.guild_id WHERE gm.user_id=?').bind(ws.uid).first(); { const ng = g ? String(g.n) : ''; const ni = g ? (g.k || 'flag') + ':' + (g.i || 0) : ''; if (ng !== (ws.pg || '') || ni !== (ws.pgi || '')) { ws.pg = ng; ws.pgi = ni; ws.av = ++AVSEQ; } } } catch (e) { /* chưa có bảng bang */ }
   }
 }
 setInterval(() => {
@@ -477,6 +711,15 @@ const server = http.createServer(async (req, res) => {
           if (limited('api ' + tk, Number(process.env.API_PER_MIN ?? 900), 60000)) { req.resume(); return refuse(res, 429, 'Thao tác quá nhanh, hãy đợi giây lát'); }
         } }
       body = await readBody(req);
+      if (p === '/admin/bots') {   // [NHÂN VẬT MÁY · CHỈ ADMIN]
+        const wh = new Headers(headers); wh.set('content-length', '2');
+        const who = await worker.fetch(new Request('http://' + (req.headers.host || 'localhost') + '/admin/whoami', { method: 'POST', headers: wh, body: '{}', duplex: 'half' }), env, ctx);
+        const wj = await who.json().catch(() => null);
+        let out = { ok: false, err: 'Chỉ tài khoản quản trị mới dùng được' };
+        if (wj && wj.ok && wj.admin) { try { out = await botAdmin(JSON.parse(String(body || '{}'))); } catch (e) { out = { ok: false, err: 'Lỗi: ' + e.message }; } }
+        const oh = {}; who.headers.forEach((v, k) => { if (!/^(content-length|content-encoding|transfer-encoding)$/i.test(k)) oh[k] = v; }); oh['content-type'] = 'application/json';
+        res.writeHead(200, oh); return res.end(JSON.stringify(out));
+      }
       if (p === '/admin/online') {   // [NGƯỜI ONLINE · CHỈ ADMIN] đếm số tài khoản đang kết nối /live; kiểm quyền admin qua /admin/whoami của worker
         const wh = new Headers(headers); wh.set('content-length', '2');
         const who = await worker.fetch(new Request('http://' + (req.headers.host || 'localhost') + '/admin/whoami', { method: 'POST', headers: wh, body: '{}', duplex: 'half' }), env, ctx);
@@ -494,6 +737,11 @@ const server = http.createServer(async (req, res) => {
     const h = {}; resp.headers.forEach((v, k) => { h[k] = v; });
     if (after && resp.status === 200) { const copy = resp.clone(); setImmediate(() => after(copy).catch((e) => console.error('[wake]', e && e.message))); }
     if (req.method === 'POST' && resp.status === 200 && new URL(url).pathname === '/wb/hit') setImmediate(() => { wbPush(); });   // [BOSS THẾ GIỚI] có người vừa đánh → đẩy máu mới cho mọi máy ngay
+    if (req.method === 'POST' && resp.status === 200) {
+      const pp = new URL(url).pathname;
+      if (pp === '/pb/state' || pp === '/pb/hit') resp.clone().json().then(pbNotify).catch(() => {});
+      if (pp === '/bsk/sil' && body) resp.clone().json().then((j) => (j && j.ok ? silNotify(body) : null)).catch((e) => console.error('[sil]', e && e.message));
+    }
     if (req.method === 'POST' && resp.status === 200 && new URL(url).pathname === '/pk3/match') {
       const mh = new Headers(headers); mh.delete('content-length'); const mb = body, auth0 = req.headers.authorization;
       resp.clone().json().then(async (j) => {
@@ -521,8 +769,27 @@ const server = http.createServer(async (req, res) => {
 });
 server.keepAliveTimeout = 65000; server.headersTimeout = 70000;
 
+/* ───── [ĐẨY TIN · BOSS PHÁ HOẠI + CÂM LẶNG] có thay đổi thì máy chủ tự báo, máy khách khỏi hỏi liên tục ───── */
+let pbSig = '';
+function pbNotify(j) {
+  const b = j && j.ok && j.boss;
+  if (!b) return;
+  const sig = [b.n, b.dead ? 1 : 0, Math.floor(b.hp)].join('|');
+  if (sig === pbSig) return;
+  pbSig = sig;
+  const out = JSON.stringify({ k: 'pb', boss: b });
+  for (const ws of sockets) if (ws.readyState === 1) { try { ws.send(out); } catch (e) {} }
+}
+async function silNotify(body) {
+  const name = String(JSON.parse(body.toString('utf8')).name || '').slice(0, 20);
+  const r = await env.DB.prepare('SELECT s.user_id AS uid, s.until AS until FROM tk_sil s JOIN tk_rank r ON r.user_id=s.user_id WHERE r.name=?').bind(name).first();
+  const ms = r ? r.until - Date.now() : 0;
+  if (ms <= 0) return;
+  for (const ws of sockets) if (ws.uid === r.uid && ws.readyState === 1) { try { ws.send(JSON.stringify({ k: 'sil', ms })); } catch (e) {} }
+}
+
 /* ───── Gọi thẳng qua WebSocket (không qua HTTP): nhịp trận PK gửi/nhận ngay trên đường đã mở ───── */
-const RPC_OK = new Set(['/pk3/sync', '/duel/sync', '/cs/sync']);   // nhịp PK / cừu sát cũng đi thẳng WebSocket
+const RPC_OK = new Set(['/pk3/sync', '/duel/sync', '/cs/sync', '/wb/hit', '/pb/hit']);   // nhịp PK / cừu sát cũng đi thẳng WebSocket
 async function runRpc(ws, text) {
   let m; try { m = JSON.parse(text); } catch (e) { return; }
   if (!m || m.k !== 'rpc' || !RPC_OK.has(m.p)) return;
@@ -535,6 +802,7 @@ async function runRpc(ws, text) {
     const resp = await worker.fetch(new Request('http://localhost' + m.p, { method: 'POST', headers, body: JSON.stringify(m.b || {}) }), env, ctx);
     const r = await resp.json();
     send({ k: 'rpc', i: m.i, r });
+    if (m.p === '/pb/hit') pbNotify(r);
     if (m.p === '/pk3/sync' && r && r.ok && m.b && Array.isArray(m.b.hits)) wakeCc(ws, m.b.hits);
   } catch (e) { console.error('[rpc]', m.p, e && e.message); send({ k: 'rpc', i: m.i, r: { ok: false, err: 'Lỗi server' } }); }
 }
@@ -552,7 +820,7 @@ function relayPs(from, text) {
   for (const n of m.to.slice(0, 6)) if (typeof n === 'string' && n.length <= 60 && n !== from.nick) to.add(n);
   if (!to.size) return;
   const num = (v, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
-  const out = JSON.stringify({ k: 'ps', t: now, n: from.nick, x: num(m.x, 0, 1), y: num(m.y, 0, 1), f: m.f ? 1 : 0, a: m.a ? 1 : 0, hp: Math.round(num(m.hp, 0, 1e8)), mx: Math.round(num(m.mx, 1, 1e8)), kf: num(m.kf == null ? 1 : m.kf, 0, 1), su: Math.round(num(m.su, 0, 30000)), sw: Math.round(num(m.sw, 0, 30000)) });
+  const out = JSON.stringify({ k: 'ps', pc: pcls(m.pc), t: now, n: from.nick, x: num(m.x, 0, 1), y: num(m.y, 0, 1), f: m.f ? 1 : 0, a: m.a ? 1 : 0, hp: Math.round(num(m.hp, 0, 1e8)), mx: Math.round(num(m.mx, 1, 1e8)), kf: num(m.kf == null ? 1 : m.kf, 0, 1), su: Math.round(num(m.su, 0, 30000)), sw: Math.round(num(m.sw, 0, 30000)) });
   for (const ws of sockets) if (ws !== from && ws.readyState === 1 && to.has(ws.nick)) { try { ws.send(out); } catch (e) {} }
 }
 /* Người đánh vừa gây choáng / chậm / kéo lên ai → báo máy người đó đọc /pk3/sync NGAY (không chờ nhịp thưa của bước 2). Bước 3 sẽ chuyển hẳn hiệu ứng này sang đường trực tiếp. */
@@ -566,15 +834,193 @@ function wakeCc(from, hits) {
 
 /* ───── [ĐỒNG BỘ ĐÒN ĐÁNH / SKILL] máy khách báo { k:'at', a: hướng đánh 0 trước/1 sau/2 ngang, f: quay mặt, s: số ô skill 1-5 (0 = đánh thường) }.
    Máy chủ ép kiểu, chặn dồn dập (≥120ms/tin) rồi chỉ báo cho người cùng map trong bán kính 1400px: máy họ phát hoạt ảnh vung đòn + hiệu ứng skill của người này. Chỉ là hình ảnh, không ảnh hưởng sát thương. ───── */
+/* hướng ngắm skill: số trong [-1, 1], thiếu thì bỏ qua */
+function aimV(v) { return typeof v === 'number' && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : undefined; }
+function xy(p) { return Array.isArray(p) && p.length === 2 && p.every((q) => Number.isFinite(q) && Math.abs(q) < 10000000); }   /* [TOẠ ĐỘ MAP CHÍNH] map chính có toạ độ > 100000 nên nới giới hạn. NHẮC CLAUDE: chỉ sửa đúng chỗ được yêu cầu, không xoá/dọn code khác */
+const pcls = (v) => (typeof v === 'string' && /^phai-\d{1,2}$/.test(v) ? v : undefined);
 function relayAt(from, text) {
-  if (text.length > 120 || !from.nick || !from.map || !Number.isFinite(from.px)) return;
+  if (text.length > 800 || !from.nick) return;
   let m; try { m = JSON.parse(text); } catch (e) { return; }
   if (!m || m.k !== 'at') return;
+  const pk = Array.isArray(m.to);   // [PK 3v3] gửi theo danh sách người trong trận (đấu trường không nằm trong SHARED_MAP)
+  if (!pk && (!from.map || !Number.isFinite(from.px))) return;
   const now = Date.now();
-  if (now - (from.atAt || 0) < 120) return;
-  from.atAt = now;
-  const a = Number(m.a), s = Math.floor(Number(m.s)) || 0;
-  const out = JSON.stringify({ k: 'at', n: from.nick, m: from.map, a: a === 0 || a === 1 ? a : 2, f: m.f ? 1 : 0, s: Math.max(0, Math.min(5, s)) });
+  const a = Number(m.a), s = Math.max(0, Math.min(5, Math.floor(Number(m.s)) || 0));
+  const key = 'atAt' + s;   // đòn thường và từng skill đếm riêng, để đòn thường không chặn gói skill
+  if (now - (from[key] || 0) < 120) return;
+  from[key] = now;
+  const out = JSON.stringify({ k: 'at', n: from.nick, m: pk ? '' : from.map, pk: pk ? 1 : undefined, pc: pk ? pcls(m.pc) : undefined, a: a === 0 || a === 1 ? a : 2, f: m.f ? 1 : 0, s, ax: aimV(m.ax), ay: aimV(m.ay),
+    sd: Number.isInteger(m.sd) && m.sd > 0 && m.sd < 1000000 ? m.sd : undefined,   // hạt giống ngẫu nhiên dùng chung
+    o: xy(m.o) ? m.o : undefined, c: xy(m.c) ? m.c : undefined,
+    mo: Array.isArray(m.mo) && m.mo.length <= 8 && m.mo.every(xy) ? m.mo : undefined });
+  if (pk) {
+    const to = new Set(m.to.slice(0, 6).filter((n) => typeof n === 'string' && n.length <= 60 && n !== from.nick));
+    for (const ws of sockets) if (ws !== from && ws.readyState === 1 && to.has(ws.nick)) { try { ws.send(out); } catch (e) {} }
+    return;
+  }
+  nearMap(from, from.map, (o) => { try { o.send(out); } catch (e) {} });
+}
+
+/* [TOẠ ĐỘ SKILL · PHÁI 6] { k:'fx', a:[x,y,hướng] Phượng Hoàng, b:[[x,y] tâm + 6 thương] Mưa Thương } — chỉ là hình ảnh */
+/* [QUÁI CHUNG] Máy chủ giữ máu / chết / hồi sinh quái thường 34 tỉnh. idx = 20000 + cấp*100 + thứ tự (15 con mỗi bãi).
+   Chỉ lưu con đã bị đánh; khởi động lại máy chủ = quái đầy máu. */
+const MOB = new Map(), mobDirty = new Set(), MOB_EPOCH = Date.now(), MOB_RESPAWN = 8000;
+const mobMax = (L) => Math.round((60 + 36 * Math.pow(L, 1.75)) * (L > 20 ? 2.2 + 0.09 * (L - 20) : 1));
+const mobRow = (i) => { const q = MOB.get(i); return [i, q.hp, q.g]; };
+const mobSend = (ws, u) => { if (ws.readyState === 1) ws.send(JSON.stringify({ k: 'mob', e: MOB_EPOCH, u })); };
+/* [MÁU QUÁI CHUNG] worker tính sát thương rồi trừ thẳng vào máu chung ở đây. SV_MOB_SHARED=0 = về như cũ. */
+const MOB_SHARED = String(env.SV_MOB_SHARED || '1') !== '0';
+if (MOB_SHARED) {
+  env.MOB_GET = (i) => MOB.get(i) || { hp: mobMax(Math.floor((i - 20000) / 100)), g: 0 };
+  env.MOB_SET = (i, hp) => {
+    let q = MOB.get(i);
+    if (!q) MOB.set(i, q = { hp: mobMax(Math.floor((i - 20000) / 100)), g: 0, at: 0 });
+    q.hp = Math.max(0, Math.floor(hp));
+    if (!q.hp) q.at = Date.now() + MOB_RESPAWN;
+    mobDirty.add(i);
+  };
+}
+/* [SỔ MÁU · BƯỚC 1] chỉ ghi lại máu người chơi đổi ở dòng nào trong game, không can thiệp. Tắt: HP_LOG=0 */
+function hpLog(ws, text) {
+  if (process.env.HP_LOG === '0' || text.length > 3000 || Date.now() - (ws.hpAt || 0) < 5000) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  ws.hpAt = Date.now();
+  const rows = (Array.isArray(m.s) ? m.s.slice(0, 40) : []).filter((r) => Array.isArray(r) && /^[0-9a-z?]{1,8}$/.test(String(r[0])))
+    .map((r) => `dong ${r[0]}: +${Math.round(r[1]) || 0} -${Math.round(r[2]) || 0} (${r[3] | 0} lan)`);
+  if (rows.length) console.log(`[MAU] ${ws.nick || ws.uid} hp=${Math.round(m.hp) || 0}/${Math.round(m.max) || 0} | ${rows.join(' ; ')}`);
+}
+/* [QUÁI DI CHUYỂN · MÁY CHỦ] mặc định TẮT, bật bằng SV_MOB_MOVE=1. Máy chủ giữ vị trí, đuổi người gần nhất, quay về bãi. */
+const MPOS = new Map(), MOVE_ON = process.env.SV_MOB_MOVE === '1';
+function mobHome(ws, text) {
+  if (!MOVE_ON || text.length > 3000 || !ws.map || !Number.isFinite(ws.px) || Date.now() - (ws.mhAt || 0) < 500) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  ws.mhAt = Date.now();
+  for (const p of Array.isArray(m.a) ? m.a.slice(0, 60) : []) {
+    if (!Array.isArray(p) || !p.every(Number.isFinite)) continue;
+    const [i, x, y] = p, L = Math.floor((i - 20000) / 100);
+    if (!Number.isInteger(i) || L < 1 || L > 68 || i % 100 >= 15 || MPOS.has(i) || Math.hypot(x - ws.px, y - ws.py) > 1600) continue;
+    MPOS.set(i, { map: ws.map, hx: x, hy: y, x, y });
+  }
+}
+/* [KHỐNG CHẾ] choáng / đóng băng / trói → đứng im với mọi người; làm chậm → đi nửa tốc độ. Tối đa 8 giây mỗi lần. */
+function mobCc(ws, text) {
+  if (!MOVE_ON || text.length > 2000 || Date.now() - (ws.ccAt || 0) < 50) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  const now = ws.ccAt = Date.now(), sec = (v) => Math.max(0, Math.min(8, Number(v) || 0)) * 1000;
+  for (const p of Array.isArray(m.a) ? m.a.slice(0, 40) : []) {
+    if (!Array.isArray(p)) continue;
+    const [i, root, slow, x, y] = p, q = MPOS.get(i);
+    if (!q || ws.map !== q.map || Math.hypot(ws.px - q.x, ws.py - q.y) > 900) continue;
+    if (sec(root) && !(q.rootU > now) && Math.hypot(x - q.x, y - q.y) < 120) { q.x = x; q.y = y; }   // dừng đúng chỗ người đánh đang thấy
+    q.rootU = Math.max(q.rootU || 0, now + sec(root)); q.slowU = Math.max(q.slowU || 0, now + sec(slow));
+  }
+}
+function mobTick(now, dt) {
+  const near = new Map();
+  for (const [i, q] of MPOS) {
+    let best = null, bd = 170, seen = [];
+    for (const ws of sockets) {
+      if (ws.map !== q.map || !Number.isFinite(ws.px)) continue;
+      const d = Math.hypot(ws.px - q.x, ws.py - q.y);
+      if (d < 900) seen.push(ws);
+      if (d < bd && Math.hypot(ws.px - q.hx, ws.py - q.hy) < 260) { bd = d; best = ws; }
+    }
+    if (!seen.length) continue;
+    const dead = MOB.get(i) && !MOB.get(i).hp;
+    if (dead) { q.x = q.hx; q.y = q.hy; continue; }
+    const tx = best ? best.px : q.hx + Math.sin(now / 2000 + i) * 18, ty = best ? best.py : q.hy + Math.cos(now / 2600 + i) * 12;
+    const d = Math.hypot(tx - q.x, ty - q.y), stop = best ? 40 : 1;
+    const rooted = Math.max(0, (q.rootU || 0) - now) / 1000;
+    if (!rooted && d > stop) { const step = Math.min(d - stop, (best ? 60 : 30) * (q.slowU > now ? 0.5 : 1) * dt); q.x += (tx - q.x) / d * step; q.y += (ty - q.y) / d * step; }
+    for (const ws of seen) { let a = near.get(ws); if (!a) near.set(ws, a = []); if (a.length < 60) a.push([i, Math.round(q.x), Math.round(q.y), Math.round(rooted * 10) / 10]); }
+  }
+  for (const [ws, p] of near) if (ws.readyState === 1) ws.send(JSON.stringify({ k: 'mpos', p }));
+}
+if (MOVE_ON) setInterval(() => mobTick(Date.now(), 0.15), 150).unref();
+function mobHit(ws, text) {
+  if (text.length > 2000) return;
+  const now = Date.now();
+  if (now - (ws.mobW || 0) > 1000) { ws.mobW = now; ws.mobN = 0; }
+  if (++ws.mobN > 15) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  for (const p of Array.isArray(m.h) ? m.h.slice(0, 40) : []) {
+    if (!Array.isArray(p)) continue;
+    const [i, d, g] = p, L = Math.floor((i - 20000) / 100);
+    if (!Number.isInteger(i) || L < 1 || L > 68 || i % 100 >= 15 || !(d > 0)) continue;
+    let q = MOB.get(i);
+    if (!q) MOB.set(i, q = { hp: mobMax(L), g: 0, at: 0 });
+    if (!MOB_SHARED && q.hp > 0 && g === q.g) {   // đòn vào đời quái cũ → bỏ
+      q.hp = Math.max(0, q.hp - Math.floor(Math.min(d, mobMax(L))));
+      if (!q.hp) q.at = now + MOB_RESPAWN;
+    }
+    mobDirty.add(i);   // luôn báo lại số thật
+  }
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [i, q] of MOB) if (!q.hp && now >= q.at) { q.hp = mobMax(Math.floor((i - 20000) / 100)); q.g++; mobDirty.add(i); }
+  if (!mobDirty.size) return;
+  const u = [...mobDirty].map(mobRow); mobDirty.clear();
+  for (const ws of sockets) mobSend(ws, u);
+}, 150).unref();
+/* [VỊ TRÍ QUÁI KHI TUNG CHIÊU] người đang tung gửi vị trí quái quanh mình → chuyển cho người cùng khu vực */
+function relayMp(from, text) {
+  if (text.length > 800 || !from.nick || !from.map || !Number.isFinite(from.px)) return;
+  const now = Date.now();
+  if (now - (from.mpAt || 0) < 80) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!Array.isArray(m.p)) return;
+  from.mpAt = now;
+  const p = m.p.slice(0, 16).filter((q) => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite) && Math.hypot(q[1] - from.px, q[2] - from.py) < 1600);
+  const out = JSON.stringify({ k: 'mp', p });
+  nearMap(from, from.map, (o) => { if (o !== from) { try { o.send(out); } catch (e) {} } });
+}
+
+/* [ĐỒNG BỘ THỜI GIAN SKILL + SKILL 6] { k:'st', du:{ô skill 2-5: giây còn lại}, bs:[hiệu ứng skill Boss] } — chỉ là hình ảnh, không ảnh hưởng sát thương.
+   NHẮC CLAUDE: chỉ sửa đúng chỗ được yêu cầu, không xoá/dọn code khác */
+function relaySt(from, text) {
+  if (text.length > 900 || !from.nick) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!m || m.k !== 'st') return;
+  const pk = Array.isArray(m.to);
+  if (!pk && (!from.map || !Number.isFinite(from.px))) return;
+  const now = Date.now(), num = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : undefined);
+  let du, bs;
+  if (m.du && typeof m.du === 'object' && now - (from.duAt || 0) >= 150) {
+    du = {}; for (const s of [2, 3, 4, 5]) if (Number.isFinite(m.du[s])) du[s] = num(m.du[s], 60);
+    from.duAt = now;
+  }
+  if (Array.isArray(m.bs) && m.bs.length <= 4 && now - (from.bsAt || 0) >= 1000) {   // skill Boss hồi chiêu 30 giây
+    bs = m.bs.filter((b) => b && ['heal', 'laser', 'lock', 'arm'].includes(b.k)).map((b) => ({ k: b.k, T: num(b.T, 30000), CH: num(b.CH, 5000), sec: num(b.sec, 30), th: b.th === 'g' ? 'g' : 's',
+      ts: Array.isArray(b.ts) ? b.ts.slice(0, 3).filter((t) => Array.isArray(t) && t.length === 3 && t.every(Number.isFinite)) : [] }));
+    from.bsAt = now;
+  }
+  if (!du && !bs) return;
+  const out = JSON.stringify({ k: 'st', n: from.nick, m: pk ? '' : from.map, pk: pk ? 1 : undefined, f: m.f ? 1 : 0, du, bs: pk ? undefined : bs });
+  if (pk) return sendTo(from, m.to, out);
+  nearMap(from, from.map, (o) => { try { o.send(out); } catch (e) {} });
+}
+
+/* [PK 3v3] gửi 1 tin hình ảnh cho đúng những người trong trận */
+function sendTo(from, list, out) {
+  const to = new Set(list.slice(0, 6).filter((n) => typeof n === 'string' && n.length <= 60 && n !== from.nick));
+  for (const ws of sockets) if (ws !== from && ws.readyState === 1 && to.has(ws.nick)) { try { ws.send(out); } catch (e) {} }
+}
+function relayFx(from, text) {
+  if (text.length > 900 || !from.nick) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!m || m.k !== 'fx') return;
+  const pk = Array.isArray(m.to);
+  if (!pk && (!from.map || !Number.isFinite(from.px))) return;
+  const now = Date.now();
+  if (now - (from.fxAt || 0) < 60) return;
+  from.fxAt = now;
+  const pt = (p) => Array.isArray(p) && p.length >= 2 && p.length <= 3 && p.every((v) => Number.isFinite(v) && Math.abs(v) < 10000000);
+  const a = pt(m.a) ? m.a : undefined, b = Array.isArray(m.b) && m.b.length <= 7 && m.b.every(pt) ? m.b : undefined;
+  const c = pt(m.c) ? m.c : undefined;   // phái 7: [số cú còn lại, giây còn lại]
+  if (!a && !b && !c) return;
+  const out = JSON.stringify({ k: 'fx', n: from.nick, m: pk ? '' : from.map, pk: pk ? 1 : undefined, o: pk && xy(m.o) ? m.o : undefined, a, b, c });
+  if (pk) return sendTo(from, m.to, out);
   nearMap(from, from.map, (o) => { try { o.send(out); } catch (e) {} });
 }
 
@@ -667,6 +1113,34 @@ setInterval(() => { snap = { msgPerSec: Math.round(msgCount / 60), lagP99ms: Mat
   console.log(`[so-lieu] online=${new Set([...sockets].map((w) => w.uid)).size} msg/s=${snap.msgPerSec} trễ_p99=${snap.lagP99ms}ms RAM=${Math.round(process.memoryUsage().rss / 1048576)}MB lỗi=${errCount}`); }, 60000).unref();
 const sysAll = (msg) => { const t = JSON.stringify({ k: 'sys', msg }); for (const w of sockets) { try { w.send(t); } catch (e) {} } };
 
+/* [VẬN TIÊU · TRỰC TIẾP] máy khách gửi vị trí + đòn đánh qua /live, máy chủ tự đẩy trạng thái đoàn xe xuống */
+async function vtMsg(ws, t) {
+  const now = Date.now();
+  if (now - (ws.vtW || 0) > 1000) { ws.vtW = now; ws.vtN = 0; }
+  if (++ws.vtN > 15) return;
+  try {
+    const m = JSON.parse(t);
+    if (m.off) { ws.vt = null; return; }
+    const r = await vtInput(env, ws.uid, m);
+    if (r.ok) ws.vt = { gid: r.gid, t: now };
+    else if (r.gone && ws.readyState === 1) ws.send(JSON.stringify({ k: 'vts', gid: m.gid, ok: false, gone: true, err: r.err }));
+  } catch (e) { console.error('[van-tieu]', e && e.message); }
+}
+let vtBusy = false;
+setInterval(async () => {
+  if (vtBusy) return;
+  vtBusy = true;
+  try {
+    const rooms = new Map();
+    for (const ws of sockets) if (ws.vt && ws.readyState === 1) { if (!rooms.has(ws.vt.gid)) rooms.set(ws.vt.gid, []); rooms.get(ws.vt.gid).push(ws); }
+    for (const [gid, list] of rooms) {
+      const view = await vtSnap(env, gid, list.map((ws) => ws.uid));
+      if (view) for (const ws of list) { const o = view(ws.uid); if (o && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+    }
+  } catch (e) { console.error('[van-tieu]', e && e.message); }
+  vtBusy = false;
+}, 100).unref();
+
 const wss = new WebSocketServer({ noServer: true, maxPayload: 32768 });
 server.on('upgrade', async (req, socket, head) => {
   try {
@@ -687,17 +1161,26 @@ server.on('upgrade', async (req, socket, head) => {
       { let n = 0, oldest = null; for (const o of sockets) if (o.uid === row.user_id) { n++; if (!oldest) oldest = o; } if (n >= 4 && oldest) { sockets.delete(oldest); try { oldest.terminate(); } catch (e) {} } }   // 1 tài khoản tối đa 4 kết nối (tránh mở hàng nghìn kết nối làm cạn máy chủ)
       const firstConn = !hasSocket(row.user_id);   // [BÁO ONLINE] trước khi thêm kết nối này, người đó chưa nối máy nào
       ws.joinAt = Date.now(); ws.uid = row.user_id; ws.wk = {}; ws.nick = name; ws.alive = true; ws.tok = tok; ws.ip = clientIp(req); ws.origin = String(req.headers.origin || ''); sockets.add(ws);
+      mobSend(ws, [...MOB.keys()].map(mobRow));
       ws.on('pong', () => { ws.alive = true; });
       ws.on('message', (m) => {
         const t = String(m); msgCount++;
         if (t === 'ping') { try { ws.send('pong'); } catch (e) {} return; }
         if (t.startsWith('{"k":"rpc"')) { runRpc(ws, t); return; }
+        if (t.startsWith('{"k":"vt"')) { vtMsg(ws, t); return; }
         if (t.startsWith('{"k":"hit"')) { relayHit(ws, t); return; }
         if (t.startsWith('{"k":"hr"')) return;   // kết quả đòn do máy chủ báo, không nhận từ máy khách
         if (thBridge.onMessage(ws, t)) return;   // [TÀ HỒN · MÔ PHỎNG] máy khách báo sự kiện (tung skill / đòn trúng) — khoá k nằm cuối nên phải parse JSON
         if (t.startsWith('{"k":"cc"') || t.startsWith('{"k":"al"')) { relayDirect(ws, t); return; }
         if (t.startsWith('{"k":"ps"')) { relayPs(ws, t); return; }
         if (t.startsWith('{"k":"at"')) { relayAt(ws, t); return; }
+        if (t.startsWith('{"k":"mob"')) { mobHit(ws, t); return; }
+        if (t.startsWith('{"k":"mhome"')) { mobHome(ws, t); return; }
+        if (t.startsWith('{"k":"mcc"')) { mobCc(ws, t); return; }
+        if (t.startsWith('{"k":"hpl"')) { hpLog(ws, t); return; }
+        if (t.startsWith('{"k":"mp"')) { relayMp(ws, t); return; }
+        if (t.startsWith('{"k":"fx"')) { relayFx(ws, t); return; }
+        if (t.startsWith('{"k":"st"')) { relaySt(ws, t); return; }
         relayPos(ws, t);
       });
       ws.on('close', () => { leaveMap(ws); sockets.delete(ws); if (!hasSocket(ws.uid)) lastOff.set(ws.uid, Date.now()); thBridge.onClose(ws); dropPos(ws.uid); dropParty(ws.uid); }); ws.on('error', () => sockets.delete(ws));
