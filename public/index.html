@@ -3345,34 +3345,41 @@ function skAim(){
  if(scr){const _w=__RT.inv(vx,vy);vx=_w[0];vy=_w[1]}const m=Math.hypot(vx,vy)||1;return{x:vx/m,y:vy/m}}
 function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
 function skTake(dm){const T=SK.t;if(T.inv>0)return 0;try{if(window.__dead&&(window.__dead.is()||window.__dead.safe()))return 0}catch(e){(self.__E||Object)(e)}try{if(dm>0&&window.__bua)dm*=window.__bua.take()}catch(e){(self.__E||Object)(e)}/* GIÁP: 1 giáp giảm 0,1% sát thương nhận, tối đa 90% */const ar=Math.min(.9,Math.max(0,(S.armor||0)*(window.__cbR?window.__cbR():1)*.001));if(ar>0&&dm>0)dm=Math.max(1,dm*(1-ar));if(T.sus>0)return Math.max(1,Math.round(dm*window.__NB(4,.98)));return Math.max(0,Math.round(dm))}
+/* ===== HỘP SKILL RIÊNG TỪNG PHÁI — sửa phái nào chỉ sửa trong hộp phái đó. o4 = Khiên, o5 = Susano (mỗi phái 1 bản riêng) ===== */
+const HOP_SKILL={};
+for(let n=1;n<=13;n++)HOP_SKILL['phai-'+n]={
+ o4:{ten:'Khiên!',giay:10,hp:.10,baoKich:10,mau:'#9fd8ff'},
+ o5:{ten:'Susano!',giay:20,mau:'#9fd8ff'}};
+HOP_SKILL['phai-4'].o5.mau='#ffe28a';
+/* PHÁI 2 · ô 1: Liềm Tím */
+HOP_SKILL['phai-2'].o1=function(a,px,py,zz){
+ const __sv=__RT.fwd(a.x,a.y),__sg=Math.abs(__sv[0])>.15?(__sv[0]>0?1:-1):(Math.abs(a.x)>.15?(a.x>0?1:-1):(h.face?-1:1));
+ h.adir=2;h.aface=__sg<0;h.dir=2;h.face=__sg<0;
+ SK.scy={x:px,y:py,z:zz,ax:a.x,ay:a.y,sg:__sg,t:0,T:1.0,tg:null,fin:0};say('Liềm Tím!',px,py-78,'#c58cff')};
+/* PHÁI 2 · ô 2: Hổ */
+HOP_SKILL['phai-2'].o2=function(a,px,py,zz){
+ SK.sw={t:0,T:.55};SK.wolf={z:zz,x:px,y:py,ax:a.x,ay:a.y*.6,t:0,T:1.15,V:470,hit:new Set()};
+ SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.6});SK.t.dmgBuff=(window.__skDur?window.__skDur(1,1,4):1);say('Hổ!',px,py-78,'#9fd8ff')};
+/* PHÁI 2 · ô 3: Phun Độc */
+HOP_SKILL['phai-2'].o3=function(a,px,py,zz){
+ SK.venom={x:px,y:py,z:zz,ax:a.x,ay:a.y,fl:(Math.abs(a.x)>.2?a.x<0:!!h.face),t:0,T:4,tk:0,pool:false,hit:new Set()};say('Phun Độc!',px,py-78,'#c58cff')};
+/* PHÁI 4 · ô 3: Lướt */
+HOP_SKILL['phai-4'].o3=function(a,px,py,zz){
+ SK.dash={ax:a.x,ay:a.y,t:0,T:.22,D:240,hit:new Set()};if(SK.t.sus>0)SK.glide={t:0,T:.22};SK.fxs.push({k:'trail',x:px+a.x*120,y:py-36*(HSC/.9)+a.y*120-zz,ax:a.x,ay:a.y,t:0,T:.42});say('Lướt!',px,py-78,'#ffe28a')};
+window.HOP_SKILL=HOP_SKILL;
+/* Bộ điều phối: chỉ lấy chiêu trong hộp của đúng phái đang chơi, không có thì không mượn của ai */
 function skCast(i){
  if(i<0||i>4||!skReady(i)||SK.global>0)return;
-  /* [CHẶN DÙNG LỘN CHIÊU] tới được đây nghĩa là chiêu riêng của phái chưa sẵn sàng (ảnh chưa tải xong) → không mượn Hổ / Lướt của phái khác, không trừ hồi chiêu */
-  {const _m=/^mp:phai-(\d+)$/.exec(String(window.__CM())),_n=_m?+_m[1]:1;
-   if((i===1&&_n!==1&&_n!==2)||(i===0&&[3,5,9,10].includes(_n))||(i===2&&[3,5,10].includes(_n))){try{const P=window['__P'+_n];P&&P.load&&P.load()}catch(e){}say('Chiêu đang tải, chờ chút',h.x,h.y-78,'#ffd66f');return}}
- if(false&&window.__kiemNoSk())return;/* [SKILL 1+2 KIẾM đã làm xong] */ /* [SKILL 2 KIẾM] ô 2 được dùng lại: Kiếm Trận Băng Nguyệt */ /* phái Kiếm: skill 1-2 đã xoá (ô 3 = Nguyệt Ảnh Kiếm) */
+ const m=/^mp:phai-(\d+)$/.exec(String(window.__CM())),n=m?+m[1]:1,hop=HOP_SKILL['phai-'+n]||HOP_SKILL['phai-1'],o=hop['o'+(i+1)];
+ if(!o){try{const P=window['__P'+n];P&&P.load&&P.load()}catch(e){}say('Chiêu đang tải, chờ chút',h.x,h.y-78,'#ffd66f');return}
  if(!useStamina())return;
  const a=skAim(),px=h.x,py=h.y,zz=h.z||0;SK.cd[i]=SK.mx[i];SK.global=1;
- if(i===0||i===1){
-  h.atkT=.55;h.pend=null;
-  __RT.faceA(a)
- }
- if(i==0&&window.__hac()){/* SKILL 1 HẮC DIỆM: liềm tím phóng to dần → kéo 3 đối phương gần nhất lại gần */
-  {/* [144] liềm luôn bay NGANG theo hướng nhìn trên màn hình → nhân vật BẮT BUỘC quay ngang về đúng phía đó (trước đây nhân vật quay lưng/mặt trước trong khi liềm bay sang phải, nhìn như skill không dính với nhân vật) */
-  const __sv=__RT.fwd(a.x,a.y),__sg=Math.abs(__sv[0])>.15?(__sv[0]>0?1:-1):(Math.abs(a.x)>.15?(a.x>0?1:-1):(h.face?-1:1));
-  h.adir=2;h.aface=__sg<0;h.dir=2;h.face=__sg<0;
-  SK.scy={x:px,y:py,z:zz,ax:a.x,ay:a.y,sg:__sg,t:0,T:1.0,tg:null,fin:0};say('Liềm Tím!',px,py-78,'#c58cff')}}
- else if(i==1){
-  SK.sw={t:0,T:.55};SK.wolf={z:zz,x:px,y:py,ax:a.x,ay:a.y*.6,t:0,T:1.15,V:470,hit:new Set()};
-  SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.6});SK.t.dmgBuff=(window.__skDur?window.__skDur(1,1,4):1);say('Hổ!',px,py-78,'#9fd8ff')}
- else if(i==2&&window.__hac()){
-  SK.venom={x:px,y:py,z:zz,ax:a.x,ay:a.y,fl:(Math.abs(a.x)>.2?a.x<0:!!h.face),t:0,T:4,tk:0,pool:false,hit:new Set()};say('Phun Độc!',px,py-78,'#c58cff')}
- else if(i==2){
-  SK.dash={ax:a.x,ay:a.y,t:0,T:.22,D:240,hit:new Set()};if(SK.t.sus>0)SK.glide={t:0,T:.22};SK.fxs.push({k:'trail',x:px+a.x*120,y:py-36*(HSC/.9)+a.y*120-zz,ax:a.x,ay:a.y,t:0,T:.42});say('Lướt!',px,py-78,(String(window.__CM())==='mp:phai-4')?'#ffe28a':'#9fd8ff')}
- else if(i==3){
-  SK.flex={t:0,T:SK.t.sus>0?1:.6};SK.t.shield=(window.__skDur?window.__skDur(3,10):10);SK.t.shieldHp=Math.round(h.max*.10);SK.t.shieldCrit=10;h.max+=SK.t.shieldHp;h.hp+=SK.t.shieldHp;SK.fxs.push({k:'spike',x:px,y:py,t:0,T:.7});say('Khiên!',px,py-78,'#9fd8ff')}
- else if(i==4){
-  SK.t.sus=(window.__skDur?window.__skDur(4,20):20);SK.t.sage=0;SK.t.stomp=.5;shake=Math.max(shake,5);SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.7});say('Susano!',px,py-78,(String(window.__CM())==='mp:phai-4')?'#ffe28a':'#9fd8ff')}}
+ if(i===0||i===1){h.atkT=.55;h.pend=null;__RT.faceA(a)}
+ if(i<3)o(a,px,py,zz);
+ else if(i===3){
+  SK.flex={t:0,T:SK.t.sus>0?1:.6};SK.t.shield=(window.__skDur?window.__skDur(3,o.giay):o.giay);SK.t.shieldHp=Math.round(h.max*o.hp);SK.t.shieldCrit=o.baoKich;h.max+=SK.t.shieldHp;h.hp+=SK.t.shieldHp;SK.fxs.push({k:'spike',x:px,y:py,t:0,T:.7});say(o.ten,px,py-78,o.mau)}
+ else{
+  SK.t.sus=(window.__skDur?window.__skDur(4,o.giay):o.giay);SK.t.sage=0;SK.t.stomp=.5;shake=Math.max(shake,5);SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.7});say(o.ten,px,py-78,o.mau)}}
 function skillStep(dt,now){
  for(let i=0;i<SK.cd.length;i++)if(SK.cd[i]>0)SK.cd[i]=Math.max(0,SK.cd[i]-dt);SK.global=Math.max(0,SK.global-dt);
  const T=SK.t;T.inv=Math.max(0,T.inv-dt);const wasShield=T.shield>0;T.shield=Math.max(0,T.shield-dt);T.sus=Math.max(0,T.sus-dt);T.sage=T.sus>0?(T.sage==null?0:T.sage)+dt:null;T.dmgBuff=Math.max(0,T.dmgBuff-dt);T.d9=Math.max(0,(T.d9||0)-dt);T.ping=Math.max(0,T.ping-dt);if(wasShield&&T.shield<=0&&T.shieldHp){h.max=Math.max(S.hp||200,h.max-T.shieldHp);h.hp=Math.min(h.hp,h.max);T.shieldHp=0;T.shieldCrit=0};if(T.sus>0)h.hp=Math.min(h.max,h.hp+h.max*.02*window.__NF(4)*dt)
@@ -11017,11 +11024,13 @@ var FR=["assets/emb_498e128e5a.webp","assets/emb_eb2c5279c2.webp","assets/emb_54
    var s0,s1=null,tf=0,oy=-Hs*(vid?FFEET:FEET);
     var __k=0,flipv=false;
     if(vid){var __ak=h.atkT>0,__dd=__ak?h.adir:h.dir;__k=(__dd===1)?1:(__dd===2)?2:0;/* hướng theo nhân vật: 0 trước · 1 sau · 2 ngang */
-     var n8=performance.now()/1000,dt8=YLAST?Math.min(.05,Math.max(0,n8-YLAST)):0;YLAST=n8;
+     var Ow=window.__yawO||h;YAW=Ow.__yaw||0;YLAST=Ow.__ylast||0;/* moi nguoi mot goc xoay rieng */
+      var n8=performance.now()/1000,dt8=YLAST?Math.min(.05,Math.max(0,n8-YLAST)):0;YLAST=n8;
      var tg8=__k===0?0:(__k===2?(fl?-58:58):180)/* (SỬA) góc ngang 58° (khung 3/4) để thấy cả 2 chân; 90° thì chân sau bị chân trước + đao che mất */,d8=tg8-YAW;while(d8>180)d8-=360;while(d8<-180)d8+=360;
      if(Math.abs(d8)>=179)d8=YAW>0?-180:(YAW<0?180:d8);/* ngang phải <-> ngang trái: xoay qua mặt trước */
      var st8=540*dt8;if(Math.abs(d8)<=st8)YAW=tg8;else YAW+=(d8>0?1:-1)*st8;
      if(YAW>180)YAW-=360;else if(YAW<-180)YAW+=360;
+      Ow.__yaw=YAW;Ow.__ylast=YLAST;
      var i0=Math.max(0,Math.min(FN-1,Math.round(Math.abs(YAW)/180*(FN-1))));/* chọn khung gần nhất, KHÔNG chồng 2 khung (tránh hiện 2 thanh đao) */
      s0=fpre(i0,tw,th);s1=null;tf=0;flipv=YAW<0;
      if(WK!==tw+'x'+th){WK=tw+'x'+th;WU=0}if(WU<FN){try{fpre(WU,tw,th)}catch(e9){(self.__E||Object)(e9)}WU++}/* nạp sẵn dần từng khung → xoay không khựng */}
@@ -16832,8 +16841,8 @@ R.lift=function(p){return me(p)?0:O.lift.call(R,p)};
 R.back=function(p,x,y,f){if(!me(p))return O.back.apply(R,arguments);if(!p.nine)return;var now=performance.now(),dt=Math.min(.05,(now-p.last)/1000);p.last=now;
  var j=at(p);ghost(p,j[0],j[1],function(G){var move=!!(G[0].info()||G[2].info());G.forEach(function(g){g.step(dt,now)});
   p.jp=(move&&(G[0].info()||G[2].info()))?[h.x,h.y]:null;G.forEach(function(g){g.back(now)})});
- var n=p.sks[5];if(n){var t=(now-n.t0)/1000;if(t>=20)delete p.sks[5];else{j=at(p);ghost(p,j[0],j[1],function(){var P=1.034*HSC/.9,nk=window.__noK;window.__noK=1;
-  try{susDraw(j[0]+(n.f?1:-1)*30*P,j[1]+3-95*P/2+Math.sin(now/270)*1.6*P,P,Math.min(1,t/.8,20-t),Math.sin(now/420)*.018,!!n.f,-1,-1,-1)}finally{window.__noK=nk}})}}};
+ var n=p.sks[5];if(n){var t=(now-n.t0)/1000;if(t>=20)delete p.sks[5];else{j=at(p);ghost(p,j[0],j[1],function(){var P=1.034*HSC/.9,nk=window.__noK;window.__noK=1;window.__yawO=p;h.dir=2;h.atkT=0;
+  try{susDraw(j[0]+(n.f?1:-1)*30*P,j[1]+3-95*P/2+Math.sin(now/270)*1.6*P,P,Math.min(1,t/.8,20-t),Math.sin(now/420)*.018,!!n.f,-1,-1,-1)}finally{window.__noK=nk;window.__yawO=null}})}}};
 /* đang lướt / nhảy chém / gồng: vẽ thân bằng đúng dáng của skill */
 R.body9=function(p,x,y,f,atk,t){if(!me(p)||!p.nine)return false;var j=at(p),ok=false;
  ghost(p,j[0],j[1],function(G){if(!(G[0].busy()||G[1].busy()||G[2].busy()))return;var a=p.sks[1],el=a?(performance.now()-a.t0)/1000:9;
@@ -16859,7 +16868,7 @@ window.__R9={send:function(o,s){if(String(window.__CM())!=='mp:phai-9'||!ready()
 (function(){try{var R=window.__rfx1;if(!R)return;
 var O={is:R.is,add:R.add,lift:R.lift,back:R.back,front:R.front,body9:R.body9};
 /* tên thẻ script lệch 1 số so với phái: thẻ phai9-* là phái 10, ... phai12-* là phái 13 */
-var MODS={'phai-10':['phai10-khien','phai10-skills'],'phai-11':['phai11-khien','phai11-skill3','phai11-skill12'],
+var MODS={'phai-4':['phai4-skills','phai4-spear','phai4-giantspear'],'phai-10':['phai10-khien','phai10-skills'],'phai-11':['phai11-khien','phai11-skill3','phai11-skill12'],
  'phai-12':['phai12-khien','phai12-skill3','phai12-skill2','phai12-skill1'],'phai-13':['phai13-shield','phai13-skill3','phai13-skill2','phai13-skill1']};
 var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'];
 var CH=['skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'],FN={},ERR={};
@@ -16891,9 +16900,9 @@ function env(p){var c0=String(p.c);if(!p.env||p.env.cls!==c0){try{p.env=make(c0)
 function swap(E,fn){var keys=SHARED_KEYS.concat('__bskFX'),old=keys.map(function(k){return window[k]});keys.forEach(function(k){window[k]=E.W[k]});c.save();
  try{return fn()}catch(e){err('draw '+E.cls,e)}finally{c.restore();keys.forEach(function(k,i){window[k]=old[i]})}}
 /* [BÁM MỤC TIÊU] mục tiêu giả đi theo người/quái thật đang đứng ở chỗ đó lúc tung */
-function findLive(q,caster){var best=null,bd=60;function see(o){if(!o||o===caster)return;var d=Math.hypot(o.x-q[0],o.y-q[1]);if(d<bd){bd=d;best=o}}
+function findLive(q,caster){var best=null,bd=180;function see(o){if(!o||o===caster||o.dead)return;var d=Math.hypot(o.x-q[0],o.y-q[1]);if(d<bd){bd=d;best=o}}
  try{see(h);var P=window.__opP||{},n;for(n in P)see(P[n]);mons.forEach(see)}catch(e){err('findLive',e)}return best}
-function follow(E){E.mons.forEach(function(f){var o=f.ref;if(o){f.x=o.x;f.y=o.y}})}
+function follow(E){E.mons.forEach(function(f){var o=f.ref;if(o&&!o.dead){f.x=o.x;f.y=o.y}})}
 function fake(q){return{x:q[0],y:q[1],hp:1e9,max:1e9,cd:0,root:0,stun:0,slow:0,dead:false}}
 function armed(E){var a=E.W.__P10S3;return !!(a&&(a.arm()>0||a.st()>0))}
 /* skill 1-3 (và đòn cào ẩn thân phái 11) còn đang chạy không */
@@ -18618,6 +18627,84 @@ window.__giuHuong=function(){if(typeof h==='undefined')return null;var a=h.face,
 var R=window.__rfx1;if(!R||!R.add)return;var add=R.add;
 R.add=function(){var r=window.__giuHuong();try{return add.apply(this,arguments)}finally{r&&r()}};
 })();
+</script>
+<script id="rfx-hop-phai6">
+/* Phai 6: moi nguoi choi khac co MOT BAN CODE RIENG cho Phuong Hoang + Mua Thuong (chi hinh). Tat: xoa the nay. */
+(function(){var R=window.__rfx1;if(!R)return;
+var O={add:R.add,back:R.back,front:R.front},N=['window','h','SK','mons','shake','skCast','skillStep','skBack','skFront','skHit','say','skReady','useStamina','skAim'];
+function no(){}function yes(){return true}
+function err(e){window.__hopErr=String(e&&e.message);(self.__E||Object)(e)}
+function make(){var E={h:{x:0,y:0,z:0,face:false},SK:{cd:[0,0,0,0,0],mx:[20,20,25,40,80],t:{},fxs:[],global:0},mons:[],aim:{x:1,y:0},last:0};
+ var W={__CM:function(){return 'mp:phai-6'}},win=new Proxy(W,{get:function(t,k){return k in t?t[k]:window[k]},set:function(t,k,v){t[k]=v;return true}});
+ var f={skCast:no,skillStep:no,skBack:no,skFront:no};
+ ['phai6-phoenix','phai6-skills'].forEach(function(id){
+  var src=document.getElementById(id).textContent.replace('window.__R6P={','window.__PXG=function(){return PX};window.__R6P={');
+  var fn=Function.apply(null,N.concat(src+'\n;return{skCast:skCast,skillStep:skillStep,skBack:skBack,skFront:skFront}'));
+  f=fn(win,E.h,E.SK,E.mons,0,f.skCast,f.skillStep,f.skBack,f.skFront,no,say,yes,yes,function(){return E.aim})});
+ E.f=f;E.W=W;return E}
+function mine(p){return String(p.c||'')==='phai-6'}
+R.add=function(p,s,f,ax,ay){if(!mine(p)||(s!==1&&s!==2))return O.add.apply(this,arguments);
+ p.sks=p.sks||{};/* [SỬA] thiếu dòng này thì khung vẽ người chơi khác bỏ qua Phượng Hoàng và Mưa Thương */
+ try{var E=p.hop||(p.hop=make()),num=typeof ax==='number'&&typeof ay==='number'&&(ax||ay);
+  E.aim={x:num?ax:(f?-1:1),y:num?ay:0};E.h.x=p.x;E.h.y=p.y;E.h.face=!!f;
+  E.mons.length=0;mons.forEach(function(m){if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<900)E.mons.push(Object.assign({},m))});
+  E.SK.global=0;E.SK.cd[s-1]=0;E.f.skCast(s-1);E.t0=E.last=performance.now()}catch(e){err(e)}};
+function run(p,part){var E=p.hop;if(!E||!mine(p))return;var now=performance.now();if(now-E.t0>6000)return;
+ c.save();try{
+  var F=p.fx6,X=E.W.__PXG&&E.W.__PXG(),M=E.W.__R6M&&E.W.__R6M.aim();
+  if(F&&X&&F.a&&F.ta>=E.t0-500)X.lock[0]={x:F.a[0],y:F.a[1],dir:F.a[2]};
+  if(F&&M&&F.b&&F.tb>=E.t0-500){M.x=F.b[0][0];M.y=F.b[0][1];M.ls.forEach(function(L,i){var q=F.b[i+1];if(q){L.x=L.ix=q[0];L.y=L.iy=q[1]}})}
+  if(part==='skBack'){var dt=Math.min(.05,(now-E.last)/1000);E.last=now;E.f.skillStep(dt,now)}
+  E.f[part](now)}catch(e){err(e)}finally{c.restore()}}
+R.back=function(p){O.back.apply(this,arguments);run(p,'skBack')};
+R.front=function(p){O.front.apply(this,arguments);run(p,'skFront')};
+})();
+</script>
+<script id="rfx-hop-phai7">
+/* Phai 7: moi nguoi choi khac co MOT BAN CODE RIENG cho Chuy Bung Chay + Dia Chan + Gai Dat (chi hinh). Tat: xoa the nay. */
+(function(){var R=window.__rfx1;if(!R)return;
+var O={add:R.add,back:R.back,front:R.front},N=['window','h','SK','mons','shake','skCast','skillStep','skBack','skFront','skHit','say','hit','skReady','useStamina','skAim','tg'];
+function no(){}function yes(){return true}
+function err(e){window.__hopErr=String(e&&e.message);(self.__E||Object)(e)}
+function make(){var E={h:{x:0,y:0,z:0,face:false},SK:{cd:[0,0,0,0,0],mx:[20,20,25,40,80],t:{},fxs:[],global:0},mons:[],aim:{x:1,y:0},last:0};
+ var W={__CM:function(){return 'mp:phai-7'}},win=new Proxy(W,{get:function(t,k){return k in t?t[k]:window[k]},set:function(t,k,v){t[k]=v;return true}});
+ var f={skCast:no,skillStep:no,skBack:no,skFront:no};
+ ['phai7-gai','phai7-chuy-lua','phai7-dia-chan'].forEach(function(id){
+  var src=document.getElementById(id).textContent.replace('window.__R7G={','window.__GX=function(){return G.e};window.__R7G={');
+  var fn=Function.apply(null,N.concat(src+'\n;return{skCast:skCast,skillStep:skillStep,skBack:skBack,skFront:skFront}'));
+  f=fn(win,E.h,E.SK,E.mons,0,f.skCast,f.skillStep,f.skBack,f.skFront,no,function(){if(!E.quiet)say.apply(null,arguments)},no,yes,yes,function(){return E.aim},null)});
+ E.f=f;E.W=W;return E}
+function mine(p){return String(p.c||'')==='phai-7'}
+R.add=function(p,s,f,ax,ay){if(!mine(p)||(s<1||s>3))return O.add.apply(this,arguments);
+ if(s===2){O.add.apply(this,arguments);var n=p.sks&&p.sks[2];if(n){n.o={ck:[],db:[]};n.fx=window.__R7C.make()}}/* dong tac nhay + vung giu code cu, hieu ung cu de trong */
+ try{var E=p.hop7||(p.hop7=make());E.quiet=s===2;var num=typeof ax==='number'&&typeof ay==='number'&&(ax||ay);
+  E.aim={x:num?ax:(f?-1:1),y:num?ay:0};E.h.x=p.x;E.h.y=p.y;E.h.face=!!f;
+  E.mons.length=0;mons.forEach(function(m){if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<900)E.mons.push(Object.assign({},m))});
+  E.SK.global=0;if(s===1)E.c0=performance.now();E.SK.cd[s-1]=0;E.f.skCast(s-1);E.t0=E.last=performance.now()}catch(e){err(e)}};
+function run(p,part){var E=p.hop7;if(!E||!mine(p))return;var now=performance.now(),age=now-E.t0,F=p.fx6;if(now-(E.c0||-1e9)>14000&&age>6000)return;
+ c.save();try{
+  E.h.x=p.x;E.h.y=p.y;
+  var G=E.W.__GX&&E.W.__GX();
+  if(F&&F.b&&F.tb>=E.t0-500&&G)F.b.forEach(function(v,i){var e=G[i];if(e){e.x=v[0];e.y=v[1];e.s=Math.abs(v[2]);e.fl=v[2]<0}});
+  if(part==='skFront'&&F&&F.c&&F.tc>=(E.c0||0)&&F.c[1]<=0)E.c0=-1e9,E.t0=Math.min(E.t0,now-5000);
+  if(part==='skFront'){var dt=Math.min(.05,(now-E.last)/1000);E.last=now;E.f.skillStep(dt,now)}
+  E.f[part](now)}catch(e){err(e)}finally{c.restore()}}
+R.front=function(p){O.front.apply(this,arguments);run(p,'skFront')};
+})();
+</script>
+<script id="rfx-cach-ly">
+/* Ve chieu nguoi khac xong thi tra lai nguyen tu the, vi tri, dich di chuyen va hoi chieu cua minh. Tat: xoa the nay. */
+(function(){var R=window.__rfx1;if(!R)return;
+var K=['x','y','z','face','aface','dir','adir','atkT','pend','cd'];
+function wrap(n){var f=R[n];if(typeof f!=='function')return;R[n]=function(){
+ var a=K.map(function(k){return h[k]}),cd=SK.cd.slice(),gl=SK.global,T=SK.t,tv=Object.assign({},T),t=tg,m=mons,cm=window.__CM;
+ try{return f.apply(this,arguments)}finally{
+  K.forEach(function(k,i){h[k]=a[i]});for(var i=0;i<cd.length;i++)SK.cd[i]=cd[i];SK.global=gl;SK.t=T;Object.assign(T,tv);tg=t;mons=m;window.__CM=cm}}}
+['add','back','front','body9','lift','is'].forEach(wrap)})();
+</script>
+<script id="skill-label-theo-phai">/* [SỬA] nút skill 1-3 còn hiện tên của phái khác -> ghi đúng tên theo phái đang chơi */
+(function(){var FIX={'phai-3':{wf1:'Ưng Nộ',ar2:'Địa Tiêu'},'phai-6':{sl2:'Phượng Hoàng'},'phai-7':{sl2:'Chùy Bùng Cháy'},'phai-13':{ar2:'Búa Sấm'}};
+setInterval(function(){try{var m=FIX[S.cls];if(!m)return;for(var k in m){var e=document.querySelector('.skb[data-ik="'+k+'"] s');if(e&&e.textContent!==m[k])e.textContent=m[k]}}catch(x){}},200)})();
 </script>
 </body></html>
 
