@@ -479,7 +479,7 @@ window.__diag={show:show,text:text};
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-23-c';window.__BUILD=BUILD;
+ var BUILD='2026-12-24-b';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -19913,6 +19913,12 @@ if(window.__plLOD)return;
 var KEY='set_plFull',LS=null;try{LS=window.localStorage}catch(e){(self.__E||Object)(e)}
 var lim=10;try{var q=parseInt(LS.getItem(KEY));if(q>0)lim=q}catch(e){(self.__E||Object)(e)}
 var P={},tgt=null,rank={},rt=0,cnt=0;
+/* [TỰ GIẢM KHI GIẬT] máy chậm thì vẽ đầy đủ ít người hơn (tối thiểu 3), mượt lại thì tăng dần */
+var eff=lim,last=0,avg=17,adj=0;
+function auto(){var t=performance.now(),d=t-last;last=t;if(!(d>0&&d<250))return;
+ avg+=(d-avg)*.05;if(t-adj<1500)return;
+ var o=eff;if(avg>30)eff=Math.max(3,Math.min(eff,lim)-2);else if(avg<22)eff=eff+1;
+ eff=Math.min(eff,lim);if(o!==eff)rt=0;adj=t}
 function visible(p){try{if(window.__RT&&__RT.on&&__RT.on())return true;var cy=window.CAMY||0;return p.x>CAM-260&&p.x<CAM+W+260&&p.y>cy-200&&p.y<cy+H+360}catch(e){return true}}
 function ranking(now){
  if(now-rt<200)return;rt=now;rank={};
@@ -19921,7 +19927,7 @@ function ranking(now){
  a.sort(function(u,v){return u[1]-v[1]});
  var n=0;
  if(tgt!=null&&P[tgt]&&visible(P[tgt])){rank[tgt]=1;n++}
- for(i=0;i<a.length&&n<lim;i++){if(!rank[a[i][0]]){rank[a[i][0]]=1;n++}}
+ for(i=0;i<a.length&&n<Math.min(eff,lim);i++){if(!rank[a[i][0]]){rank[a[i][0]]=1;n++}}
 }
 function lite(p){return function(){try{
  c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(p.x,p.y+2,16,6,0,0,7);c.fill();
@@ -19931,14 +19937,14 @@ function full(p,now){return function(){try{
  if(typeof p.draw==='function')p.draw(now);else lite(p)()}catch(e){(self.__E||Object)(e)}}}
 function draw(now){
  var out=[];if(!cnt)return out;
- ranking(now);
+ auto();ranking(now);
  for(var id in P){var p=P[id];if(!visible(p))continue;
   out.push({mn:1,px:p.x,py:p.y,y:p.y,f:rank[id]?full(p,now):lite(p)})}
  return out}
 function fix(p){p.x=+p.x||0;p.y=+p.y||0;return p}
 var API={
  limit:function(){return lim},
- setLimit:function(n){n=parseInt(n);if(!(n>0))return;lim=n;rt=0;try{LS.setItem(KEY,String(n))}catch(e){(self.__E||Object)(e)}},
+ setLimit:function(n){n=parseInt(n);if(!(n>0))return;lim=n;eff=n;rt=0;try{LS.setItem(KEY,String(n))}catch(e){(self.__E||Object)(e)}},
  set:function(arr){P={};cnt=0;rt=0;(arr||[]).forEach(function(p){if(p&&p.id!=null){P[p.id]=fix(p);cnt++}})},
  upsert:function(p){if(!p||p.id==null)return;if(!P[p.id])cnt++;P[p.id]=fix(p)},
  remove:function(id){if(P[id]){delete P[id];cnt--}},
@@ -20661,7 +20667,20 @@ setTimeout(function(){try{var R=window.__RT,o=R.drawE;if(o.__p3)return;R.drawE=f
  var jp=JSON.parse;JSON.parse=function(){var t=performance.now(),r=jp.apply(this,arguments);note('đọc JSON',performance.now()-t);return r};
  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){(e.scripts||[]).forEach(function(s){if(s.duration<8)return;var k=(s.invoker||'?')+' '+(s.sourceFunctionName||'')+' @'+s.sourceCharPosition;add(k.slice(0,110),s.duration)})})}).observe({type:'long-animation-frame'})}catch(e){}
  document.addEventListener('visibilitychange',function(){prev=0});
- window.__PERF={m:function(i){var t=performance.now();
+ /* [BẮT ĐỨNG HÌNH] ghi lại khi vòng vẽ ngừng, lỗi mã, hoặc mất canvas; giữ cả sau khi tải lại */
+ var F=[],cnt=0,done=0,lastDone=performance.now(),stuck=0,step=0;
+ try{F=JSON.parse(localStorage.getItem('dogiat_log')||'[]')}catch(e){}
+ function log(x){F.push(new Date().toLocaleTimeString('vi-VN')+' '+String(x).slice(0,300));if(F.length>30)F.shift();try{si.call(localStorage,'dogiat_log',js(F))}catch(e){}}
+ log('--- mở game '+window.__BUILD+' ---');
+ window.addEventListener('error',function(e){if(e.message)log('LỖI '+e.message+' @'+e.lineno+':'+e.colno)});
+ window.addEventListener('unhandledrejection',function(e){log('LỖI promise '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});
+ var oe=self.__E;self.__E=function(e){var m='LỖI bị bỏ qua '+(e&&(e.stack||e.message)||e);if(F.join().indexOf(m.slice(0,80))<0)log(m);if(oe)return oe.apply(this,arguments)};
+ ['contextlost','contextrestored','webglcontextlost','webglcontextrestored'].forEach(function(n){document.addEventListener(n,function(e){log(n+' '+(e.target&&e.target.id||'canvas phụ'))},true)});
+ setInterval(function(){if(document.hidden){lastDone=performance.now();return}
+  var gap=performance.now()-lastDone,lost='';try{var g=document.getElementById('cv').getContext('2d');if(g.isContextLost&&g.isContextLost())lost=' · CANVAS BỊ MẤT'}catch(e){}
+  if(gap>2000&&!stuck){stuck=1;log('ĐỨNG HÌNH: vòng vẽ chưa xong khung nào '+Math.round(gap)+'ms · bắt đầu '+cnt+' · xong '+done+' · dừng sau bước '+step+' · map '+window.MAPID+lost)}
+  else if(gap<500&&stuck){stuck=0;log('chạy lại'+lost)}},500);
+ window.__PERF={m:function(i){var t=performance.now();step=i;if(i===0)cnt++;if(i===5){done++;lastDone=t}
    if(i===0){if(prev&&!document.hidden){var all=t-prev;S.khung++;
       if(all>34){S.giat++;if(all>S.max)S.max=all;var seg=[],inLoop=0,j;
        for(j=1;j<6;j++)if(T[j]>=T[0]&&T[j-1]>=T[0]){var d=T[j]-T[j-1];inLoop+=d;if(d>6)seg.push(N[j-1]+' '+Math.round(d))}
@@ -20674,7 +20693,7 @@ setTimeout(function(){try{var R=window.__RT,o=R.drawE;if(o.__p3)return;R.drawE=f
    var slow=window.__SCHED?__SCHED.slow().slice(0,6).map(function(r){return r.n+' lần, max '+Math.round(r.max)+'ms · '+r.site}):[];
    return ['ĐO GIẬT · BUILD '+window.__BUILD+' · map '+window.MAPID+' · '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio,navigator.userAgent,
     'khung '+S.khung+' · giật '+S.giat+' · tệ nhất '+Math.round(S.max)+'ms · do vòng vẽ '+S.trong+' · do ngoài vòng vẽ '+S.ngoai,
-    '--- khung giật gần nhất ---'].concat(L,['--- đoạn mã chạy lâu ---'],top,['--- hẹn giờ chậm ---'],slow).join('\n')}};
+    ].concat(['--- đứng hình / lỗi ---'],F,['--- khung giật gần nhất ---'],L,['--- đoạn mã chạy lâu ---'],top,['--- hẹn giờ chậm ---'],slow).join('\n')}};
  function ui(){var b=document.createElement('button');b.textContent='📊 Đo giật';b.style.cssText='position:fixed;left:6px;bottom:6px;z-index:2147483647;padding:5px 9px;border-radius:12px;border:1px solid #fff8;background:#000a;color:#fff;font:600 12px sans-serif';
   var box=null;b.onclick=function(e){e.stopPropagation();if(box){box.remove();box=null;return}
    box=document.createElement('textarea');box.readOnly=true;box.value=__PERF.rep();box.style.cssText='position:fixed;left:5%;top:5%;width:90%;height:80%;z-index:2147483647;background:#111;color:#cfc;font:11px monospace;-webkit-user-select:text;user-select:text';
@@ -35810,7 +35829,7 @@ window.__wbDrop=function(m,i){try{
  var RT=window.__RT,cvm=document.getElementById('cv');
  if(!RT||!RT.drawE||!RT.sortAll||!cvm){console.warn('xuyen-thau: thiếu __RT/canvas');return}
  var cc=cvm.getContext('2d');
- var XT=window.__XT={on:true,r:95,soft:.5};
+ var XT=window.__XT={on:!/[?&]xt=0/.test(location.search),r:95,soft:.5};
  try{if(localStorage.getItem('xt_on')==='0')XT.on=false;var r0=+localStorage.getItem('xt_r');if(r0>=50&&r0<=180)XT.r=r0}catch(e){}
  var sn=document.createElement('canvas'),sg=sn.getContext('2d'),mk=document.createElement('canvas'),mg=mk.getContext('2d');
  var mkW=0,mkH=0,mkS=-1;
