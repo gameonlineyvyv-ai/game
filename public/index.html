@@ -3321,6 +3321,9 @@ function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}fina
 function skTake(dm){const T=SK.t;if(T.inv>0)return 0;try{if(window.__dead&&(window.__dead.is()||window.__dead.safe()))return 0}catch(e){(self.__E||Object)(e)}try{if(dm>0&&window.__bua)dm*=window.__bua.take()}catch(e){(self.__E||Object)(e)}/* GIÁP: 1 giáp giảm 0,1% sát thương nhận, tối đa 90% */const ar=Math.min(.9,Math.max(0,(S.armor||0)*(window.__cbR?window.__cbR():1)*.001));if(ar>0&&dm>0)dm=Math.max(1,dm*(1-ar));if(T.sus>0)return Math.max(1,Math.round(dm*window.__NB(4,.98)));return Math.max(0,Math.round(dm))}
 function skCast(i){
  if(i<0||i>4||!skReady(i)||SK.global>0)return;
+  /* [CHẶN DÙNG LỘN CHIÊU] tới được đây nghĩa là chiêu riêng của phái chưa sẵn sàng (ảnh chưa tải xong) → không mượn Hổ / Lướt của phái khác, không trừ hồi chiêu */
+  {const _m=/^mp:phai-(\d+)$/.exec(String(window.__CM())),_n=_m?+_m[1]:1;
+   if((i===1&&_n!==1&&_n!==2)||(i===0&&[3,5,9,10].includes(_n))||(i===2&&[3,5,10].includes(_n))){try{const P=window['__P'+_n];P&&P.load&&P.load()}catch(e){}say('Chiêu đang tải, chờ chút',h.x,h.y-78,'#ffd66f');return}}
  if(false&&window.__kiemNoSk())return;/* [SKILL 1+2 KIẾM đã làm xong] */ /* [SKILL 2 KIẾM] ô 2 được dùng lại: Kiếm Trận Băng Nguyệt */ /* phái Kiếm: skill 1-2 đã xoá (ô 3 = Nguyệt Ảnh Kiếm) */
  if(!useStamina())return;
  const a=skAim(),px=h.x,py=h.y,zz=h.z||0;SK.cd[i]=SK.mx[i];SK.global=1;
@@ -8170,7 +8173,8 @@ function armSplit(key,a2,s2){
   SKA['p4'+k]={u:SKA[k].u,w:SKA[k].w,h:SKA[k].h};SKI['p4'+k]=pinkMap(im);SKA['p5'+k]={u:SKA[k].u,w:SKA[k].w,h:SKA[k].h};SKI['p5'+k]=pinkMap(im,YF);SKA['p6'+k]={u:SKA[k].u,w:SKA[k].w,h:SKA[k].h};SKI['p6'+k]=pinkMap(im,BRF);SKA['p7'+k]={u:SKA[k].u,w:SKA[k].w,h:SKA[k].h};SKI['p7'+k]=pinkMap(im,RDF)})}catch(e){(self.__E||Object)(e)}},400);
  var _ski4=skImg;
  skImg=function(k){if(isPS()&&k==='spike'){var t=SKI[curP()+k];if(t&&t.complete&&t.naturalWidth){var a=Array.prototype.slice.call(arguments);a[0]=curP()+k;return _ski4.apply(this,a)}}return _ski4.apply(this,arguments)};
- function drawShield4(now){var T=SK.t;if(!(T.shield>0))return;
+ window.__P4SH=function(n){return drawShield4(n)};
+  function drawShield4(now){var T=SK.t;if(!(T.shield>0))return;
   var k='orb'+((now/90|0)%6),o=SKI[curP()+k],d=SKA[k],lf=0;if(!o||!o.naturalWidth){o=SKI[k];lf=1}if(!o||!d||!o.naturalWidth){procOrb(now);return}
   var D2=104*(HSC/.9)*(T.ping>0?1.08:1),bl=T.shield<1?(Math.sin(now/70)>0?1:.35):1,s0=D2/Math.max(d.w,d.h),oy=h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9);
   c.save();if(lf)c.filter=curF();c.globalAlpha=bl;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(o,h.x-d.w*s0/2,oy-d.h*s0/2,d.w*s0,d.h*s0);
@@ -18558,6 +18562,19 @@ setInterval(function(){var e=+window.__EGATK||1;if(e>1&&lastE<=1)Q.push({t:Date.
    if(isFinite(x1)&&isFinite(y1)&&Math.hypot(x1-x0,y1-y0)<600)(function f(){var k=Math.min(1,(performance.now()-t0)/300),e=1-Math.pow(1-k,3);h.x=x0+(x1-x0)*e;h.y=y0+(y1-y0)*e;tg={x:h.x,y:h.y};
     if(window.__stunP){window.__stunP.x=h.x;window.__stunP.y=h.y}   /* đang choáng vẫn bị kéo được */
     if(k<1)requestAnimationFrame(f)})()}});
+})();
+</script>
+<script id="rfx-chu-nhan">
+/* [HIỆU ỨNG THEO ĐÚNG PHÁI CHỦ NHÂN] khi vẽ skill / khiên của người khác, lấy phái của HỌ chứ không lấy phái của người đang xem */
+(function(){
+ function wrapR(){var R=window.__rfx1;if(!R)return;['add','back','front','body9'].forEach(function(k){var f=R[k];if(!f||f.__chu)return;
+  var g=function(p){var c=String((p&&p.c)||'');if(!/^phai-\d+$/.test(c))return f.apply(this,arguments);
+   var cm=window.__CM,hac=window.__hac,id=c==='phai-1'?'main':'mp:'+c;window.__CM=function(){return id};window.__hac=function(){return c==='phai-2'};
+   try{return f.apply(this,arguments)}finally{window.__CM=cm;window.__hac=hac}};
+  g.__chu=1;R[k]=g})}
+ function wrapS(){var P=window.__P3S;if(!P||!P.shield||P.shield.__chu)return;var f=P.shield;
+  var g=function(now){if(window.__P4SH&&/^mp:phai-[5-8]$/.test(String(window.__CM())))return window.__P4SH(now);return f.apply(this,arguments)};g.__chu=1;P.shield=g}
+ setInterval(function(){wrapR();wrapS()},500);
 })();
 </script>
 </body></html>
