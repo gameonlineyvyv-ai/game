@@ -24,6 +24,8 @@ function alloc(w,h){var p=pages[pages.length-1];
  if(!p){if(pages.length>=MAX)return null;var cv=document.createElement('canvas');cv.width=cv.height=S;var g=cv.getContext('2d',localStorage.getItem('cpuCanvas')==='1'?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';p={cv:cv,g:g,x:0,y:0,h:0};pages.push(p);st.pages=pages.length}
  var r={p:p,x:p.x+1,y:p.y+1,w:w,h:h};p.x+=w+2;p.h=Math.max(p.h,h+2);return r}
 P.drawImage=function(im,a,b,c,d,e,f,g,h){
+ /* [SỬA ĐỨNG HÌNH] canvas đệm rộng/cao = 0 thì bỏ qua, không để ném lỗi làm hỏng cả khung */
+ if(im&&(im.width===0||im.height===0)&&typeof HTMLCanvasElement!=='undefined'&&im instanceof HTMLCanvasElement)return;
  var n=arguments.length;
  if(this.canvas.id!=='cv'||!(im instanceof HTMLImageElement)||!im.complete||!im.naturalWidth)return draw.apply(this,arguments);
  var sx=0,sy=0,sw=im.naturalWidth,sh=im.naturalHeight,dx,dy,dw,dh;
@@ -479,7 +481,7 @@ window.__diag={show:show,text:text};
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-24-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-24-d';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -35448,7 +35450,7 @@ window.__bspPct=function(){try{return Math.min(5,1+Math.floor(((S&&S.sm)||0)/5e9
 window.__bskSilence=function(sec){window.__bskSilT=Date.now()+Math.max(0,+sec||0)*1000};
 function silenced(){return Date.now()<(window.__bskSilT||0)}
 var silT=0;function silMsg(){var n=Date.now();if(n-silT<1200)return;silT=n;tip('Bạn đang bị CÂM LẶNG — không dùng được kỹ năng / ăn táo','#ff9c9c')}
-try{var _eat0=eat,eatBusy=0;/* táo ăn thành công → báo Ki cho trận PK (máy chủ ép trần) */var _eat=function(){var a0=S.apple|0,r=_eat0.apply(this,arguments);try{if((S.apple|0)<a0){var kv=0;try{kv=heal(curLv())}catch(e){(self.__E||Object)(e)}window.__pkKiApple&&window.__pkKiApple(kv)}}catch(e){(self.__E||Object)(e)}return r};eat=function(){if(!online())return _eat.apply(this,arguments);if(silenced()){silMsg();return}if(eatBusy)return;eatBusy=1;var self=this,ar=arguments;net('/bsk/eat').then(function(r){eatBusy=0;if(r&&r.ok===false&&r.err){window.__bskSilT=Date.now()+(r.sil|0);silMsg();return}_eat.apply(self,ar)},function(){eatBusy=0;_eat.apply(self,ar)})}}catch(e){(self.__E||Object)(e)}
+/* [SỬA eat is not defined] bỏ lớp bọc eat() cũ (không chạy được vì eat nằm ở khối khác); eat() đã tự kiểm câm lặng và tự báo Ki khi PK */
 try{var _sc=skCast;skCast=function(i){if(silenced()){silMsg();return}return _sc.apply(this,arguments)}}catch(e){(self.__E||Object)(e)}
 document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&e.target.closest('.appleb');if(b&&silenced()){e.preventDefault();e.stopImmediatePropagation();silMsg()}},true);
 window.addEventListener('keydown',function(e){if(e.key==='6'&&silenced()){e.stopImmediatePropagation();silMsg()}},true);
