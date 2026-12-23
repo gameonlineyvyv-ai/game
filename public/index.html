@@ -3345,41 +3345,34 @@ function skAim(){
  if(scr){const _w=__RT.inv(vx,vy);vx=_w[0];vy=_w[1]}const m=Math.hypot(vx,vy)||1;return{x:vx/m,y:vy/m}}
 function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
 function skTake(dm){const T=SK.t;if(T.inv>0)return 0;try{if(window.__dead&&(window.__dead.is()||window.__dead.safe()))return 0}catch(e){(self.__E||Object)(e)}try{if(dm>0&&window.__bua)dm*=window.__bua.take()}catch(e){(self.__E||Object)(e)}/* GIÁP: 1 giáp giảm 0,1% sát thương nhận, tối đa 90% */const ar=Math.min(.9,Math.max(0,(S.armor||0)*(window.__cbR?window.__cbR():1)*.001));if(ar>0&&dm>0)dm=Math.max(1,dm*(1-ar));if(T.sus>0)return Math.max(1,Math.round(dm*window.__NB(4,.98)));return Math.max(0,Math.round(dm))}
-/* ===== HỘP SKILL RIÊNG TỪNG PHÁI — sửa phái nào chỉ sửa trong hộp phái đó. o4 = Khiên, o5 = Susano (mỗi phái 1 bản riêng) ===== */
-const HOP_SKILL={};
-for(let n=1;n<=13;n++)HOP_SKILL['phai-'+n]={
- o4:{ten:'Khiên!',giay:10,hp:.10,baoKich:10,mau:'#9fd8ff'},
- o5:{ten:'Susano!',giay:20,mau:'#9fd8ff'}};
-HOP_SKILL['phai-4'].o5.mau='#ffe28a';
-/* PHÁI 2 · ô 1: Liềm Tím */
-HOP_SKILL['phai-2'].o1=function(a,px,py,zz){
- const __sv=__RT.fwd(a.x,a.y),__sg=Math.abs(__sv[0])>.15?(__sv[0]>0?1:-1):(Math.abs(a.x)>.15?(a.x>0?1:-1):(h.face?-1:1));
- h.adir=2;h.aface=__sg<0;h.dir=2;h.face=__sg<0;
- SK.scy={x:px,y:py,z:zz,ax:a.x,ay:a.y,sg:__sg,t:0,T:1.0,tg:null,fin:0};say('Liềm Tím!',px,py-78,'#c58cff')};
-/* PHÁI 2 · ô 2: Hổ */
-HOP_SKILL['phai-2'].o2=function(a,px,py,zz){
- SK.sw={t:0,T:.55};SK.wolf={z:zz,x:px,y:py,ax:a.x,ay:a.y*.6,t:0,T:1.15,V:470,hit:new Set()};
- SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.6});SK.t.dmgBuff=(window.__skDur?window.__skDur(1,1,4):1);say('Hổ!',px,py-78,'#9fd8ff')};
-/* PHÁI 2 · ô 3: Phun Độc */
-HOP_SKILL['phai-2'].o3=function(a,px,py,zz){
- SK.venom={x:px,y:py,z:zz,ax:a.x,ay:a.y,fl:(Math.abs(a.x)>.2?a.x<0:!!h.face),t:0,T:4,tk:0,pool:false,hit:new Set()};say('Phun Độc!',px,py-78,'#c58cff')};
-/* PHÁI 4 · ô 3: Lướt */
-HOP_SKILL['phai-4'].o3=function(a,px,py,zz){
- SK.dash={ax:a.x,ay:a.y,t:0,T:.22,D:240,hit:new Set()};if(SK.t.sus>0)SK.glide={t:0,T:.22};SK.fxs.push({k:'trail',x:px+a.x*120,y:py-36*(HSC/.9)+a.y*120-zz,ax:a.x,ay:a.y,t:0,T:.42});say('Lướt!',px,py-78,'#ffe28a')};
-window.HOP_SKILL=HOP_SKILL;
-/* Bộ điều phối: chỉ lấy chiêu trong hộp của đúng phái đang chơi, không có thì không mượn của ai */
 function skCast(i){
  if(i<0||i>4||!skReady(i)||SK.global>0)return;
- const m=/^mp:phai-(\d+)$/.exec(String(window.__CM())),n=m?+m[1]:1,hop=HOP_SKILL['phai-'+n]||HOP_SKILL['phai-1'],o=hop['o'+(i+1)];
- if(!o){try{const P=window['__P'+n];P&&P.load&&P.load()}catch(e){}say('Chiêu đang tải, chờ chút',h.x,h.y-78,'#ffd66f');return}
+  /* [CHẶN DÙNG LỘN CHIÊU] tới được đây nghĩa là chiêu riêng của phái chưa sẵn sàng (ảnh chưa tải xong) → không mượn Hổ / Lướt của phái khác, không trừ hồi chiêu */
+  {const _m=/^mp:phai-(\d+)$/.exec(String(window.__CM())),_n=_m?+_m[1]:1;
+   if(i<3&&_n!==2&&!(_n===4&&i===2))/* [KHÔNG MƯỢN CHIÊU] */{try{const P=window['__P'+_n];P&&P.load&&P.load()}catch(e){}say('Chiêu đang tải, chờ chút',h.x,h.y-78,'#ffd66f');return}}
+ if(false&&window.__kiemNoSk())return;/* [SKILL 1+2 KIẾM đã làm xong] */ /* [SKILL 2 KIẾM] ô 2 được dùng lại: Kiếm Trận Băng Nguyệt */ /* phái Kiếm: skill 1-2 đã xoá (ô 3 = Nguyệt Ảnh Kiếm) */
  if(!useStamina())return;
  const a=skAim(),px=h.x,py=h.y,zz=h.z||0;SK.cd[i]=SK.mx[i];SK.global=1;
- if(i===0||i===1){h.atkT=.55;h.pend=null;__RT.faceA(a)}
- if(i<3)o(a,px,py,zz);
- else if(i===3){
-  SK.flex={t:0,T:SK.t.sus>0?1:.6};SK.t.shield=(window.__skDur?window.__skDur(3,o.giay):o.giay);SK.t.shieldHp=Math.round(h.max*o.hp);SK.t.shieldCrit=o.baoKich;h.max+=SK.t.shieldHp;h.hp+=SK.t.shieldHp;SK.fxs.push({k:'spike',x:px,y:py,t:0,T:.7});say(o.ten,px,py-78,o.mau)}
- else{
-  SK.t.sus=(window.__skDur?window.__skDur(4,o.giay):o.giay);SK.t.sage=0;SK.t.stomp=.5;shake=Math.max(shake,5);SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.7});say(o.ten,px,py-78,o.mau)}}
+ if(i===0||i===1){
+  h.atkT=.55;h.pend=null;
+  __RT.faceA(a)
+ }
+ if(i==0&&window.__hac()){/* SKILL 1 HẮC DIỆM: liềm tím phóng to dần → kéo 3 đối phương gần nhất lại gần */
+  {/* [144] liềm luôn bay NGANG theo hướng nhìn trên màn hình → nhân vật BẮT BUỘC quay ngang về đúng phía đó (trước đây nhân vật quay lưng/mặt trước trong khi liềm bay sang phải, nhìn như skill không dính với nhân vật) */
+  const __sv=__RT.fwd(a.x,a.y),__sg=Math.abs(__sv[0])>.15?(__sv[0]>0?1:-1):(Math.abs(a.x)>.15?(a.x>0?1:-1):(h.face?-1:1));
+  h.adir=2;h.aface=__sg<0;h.dir=2;h.face=__sg<0;
+  SK.scy={x:px,y:py,z:zz,ax:a.x,ay:a.y,sg:__sg,t:0,T:1.0,tg:null,fin:0};say('Liềm Tím!',px,py-78,'#c58cff')}}
+ else if(i==1){
+  SK.sw={t:0,T:.55};SK.wolf={z:zz,x:px,y:py,ax:a.x,ay:a.y*.6,t:0,T:1.15,V:470,hit:new Set()};
+  SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.6});SK.t.dmgBuff=(window.__skDur?window.__skDur(1,1,4):1);say('Hổ!',px,py-78,'#9fd8ff')}
+ else if(i==2&&window.__hac()){
+  SK.venom={x:px,y:py,z:zz,ax:a.x,ay:a.y,fl:(Math.abs(a.x)>.2?a.x<0:!!h.face),t:0,T:4,tk:0,pool:false,hit:new Set()};say('Phun Độc!',px,py-78,'#c58cff')}
+ else if(i==2){
+  SK.dash={ax:a.x,ay:a.y,t:0,T:.22,D:240,hit:new Set()};if(SK.t.sus>0)SK.glide={t:0,T:.22};SK.fxs.push({k:'trail',x:px+a.x*120,y:py-36*(HSC/.9)+a.y*120-zz,ax:a.x,ay:a.y,t:0,T:.42});say('Lướt!',px,py-78,(String(window.__CM())==='mp:phai-4')?'#ffe28a':'#9fd8ff')}
+ else if(i==3){
+  SK.flex={t:0,T:SK.t.sus>0?1:.6};SK.t.shield=(window.__skDur?window.__skDur(3,10):10);SK.t.shieldHp=Math.round(h.max*.10);SK.t.shieldCrit=10;h.max+=SK.t.shieldHp;h.hp+=SK.t.shieldHp;SK.fxs.push({k:'spike',x:px,y:py,t:0,T:.7});say('Khiên!',px,py-78,'#9fd8ff')}
+ else if(i==4){
+  SK.t.sus=(window.__skDur?window.__skDur(4,20):20);SK.t.sage=0;SK.t.stomp=.5;shake=Math.max(shake,5);SK.fxs.push({k:'swirl',g:1,x:px,y:py,t:0,T:.7});say('Susano!',px,py-78,(String(window.__CM())==='mp:phai-4')?'#ffe28a':'#9fd8ff')}}
 function skillStep(dt,now){
  for(let i=0;i<SK.cd.length;i++)if(SK.cd[i]>0)SK.cd[i]=Math.max(0,SK.cd[i]-dt);SK.global=Math.max(0,SK.global-dt);
  const T=SK.t;T.inv=Math.max(0,T.inv-dt);const wasShield=T.shield>0;T.shield=Math.max(0,T.shield-dt);T.sus=Math.max(0,T.sus-dt);T.sage=T.sus>0?(T.sage==null?0:T.sage)+dt:null;T.dmgBuff=Math.max(0,T.dmgBuff-dt);T.d9=Math.max(0,(T.d9||0)-dt);T.ping=Math.max(0,T.ping-dt);if(wasShield&&T.shield<=0&&T.shieldHp){h.max=Math.max(S.hp||200,h.max-T.shieldHp);h.hp=Math.min(h.hp,h.max);T.shieldHp=0;T.shieldCrit=0};if(T.sus>0)h.hp=Math.min(h.max,h.hp+h.max*.02*window.__NF(4)*dt)
@@ -7196,7 +7189,8 @@ function armSplit(key,a2,s2){
   PTS={head:partOf(s0,head,tw,th),chest:partOf(s0,chest,tw,th),arm:partOf(s0,arm,tw,th),spear:partOf(s0,spear,tw,th)};PTK=key;return PTS}
  function partDraw(img,px,py,ang,sy,dw,dh,oy){var X=(px-.5)*dw,Y=oy+py*dh;c.save();c.translate(X,Y);if(ang)c.rotate(ang);if(sy!==1)c.scale(1,sy);c.translate(-X,-Y);c.drawImage(img,-dw/2,oy,dw,dh);c.restore()}
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!((FORCE||isP3())&&ready()))return _sd.apply(this,arguments);
+  if(!(FORCE||isP3()))return _sd.apply(this,arguments);
+   if(!ready())return;
   x+=(fl?1:-1)*45*sc;/* dich Susano ra xa nhan vat de khong bi che */
   var T=performance.now()/1000;y-=(Math.sin(T*1000/270)*1.6+Math.sin(T*1000/610)*.6)*sc;rot=0;/* bu do nhun/lac cua noi dung goc: than dung yen */
   var Hs=243*sc,Ws=Hs*D.w/D.h,by=y+47.5*sc+4*sc-9*sc,a=Math.max(0,Math.min(1,al));/* (SUA) nang Susano len 1 chut */
@@ -8113,7 +8107,7 @@ function armSplit(key,a2,s2){
  var _old=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
   if(window.__hac&&window.__hac())return _old.apply(this,arguments);
-  if(String(window.__CM())==='mp:phai-4'&&window.__P3S&&window.__P3S.ready())return _old.apply(this,arguments);
+  if(String(window.__CM())==='mp:phai-4')return _old.apply(this,arguments);
   if(ok<N)return _old.apply(this,arguments);
   return newSus(x,y,sc,al,rot,fl,p,fxp,glp)};
  window.__SUSVID={ready:function(){return ok>=N}};
@@ -8145,7 +8139,8 @@ function armSplit(key,a2,s2){
   c.restore()}
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP4()&&ok>=N))return _prev.apply(this,arguments);
+  if(!isP4())return _prev.apply(this,arguments);
+   if(!(ok>=N))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*45*sc;/* dịch ra xa nhân vật để không bị che */
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -8533,7 +8528,8 @@ window.__P5R={
  for(var i2=0;i2<8;i2++)FT.push({x:.12+Math.random()*.76,o:Math.random(),s:.7+Math.random()*.7,w:Math.random()*6.28});
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP5()&&ok))return _prev.apply(this,arguments);
+  if(!isP5())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*45*sc;/* dịch ra xa nhân vật để không bị che */
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -9795,7 +9791,8 @@ window.__P5R={
  
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP6()&&ok))return _prev.apply(this,arguments);
+  if(!isP6())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*72*sc;/* dịch ra xa nhân vật để không bị che */
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -11015,7 +11012,8 @@ var FR=["assets/emb_498e128e5a.webp","assets/emb_eb2c5279c2.webp","assets/emb_54
  
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP8()&&ok))return _prev.apply(this,arguments);
+  if(!isP8())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*45*sc;
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -12187,7 +12185,8 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
  for(var i2=0;i2<10;i2++)FT.push({x:.12+Math.random()*.76,o:Math.random(),s:.7+Math.random()*.7,w:Math.random()*6.28});
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP9()&&ok))return _prev.apply(this,arguments);
+  if(!isP9())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*45*sc;
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -12309,7 +12308,8 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   }catch(e){try{c.restore()}catch(e2){(self.__E||Object)(e2)}c.drawImage(s0,ox,oy,Wd,Hd)}}
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP9()&&ok))return _prev.apply(this,arguments);
+  if(!isP9())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*45*sc;
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -12433,7 +12433,8 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
   }catch(e){try{c.restore()}catch(e2){(self.__E||Object)(e2)}c.drawImage(s0,ox,oy,Wd,Hd)}}
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP11()&&ok))return _prev.apply(this,arguments);
+  if(!isP11())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*45*sc;
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -14696,7 +14697,8 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
   }catch(e){try{c.restore()}catch(e2){(self.__E||Object)(e2)}c.drawImage(s0,ox,oy,Wd,Hd)}}
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP12()&&ok))return _prev.apply(this,arguments);
+  if(!isP12())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*80*sc;/* (SỬA) Phái 12 Susano: độ lệch 80 (24→58→100→80) để búa không bị che mà không quá xa */
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
@@ -18644,7 +18646,7 @@ function make(){var E={h:{x:0,y:0,z:0,face:false},SK:{cd:[0,0,0,0,0],mx:[20,20,2
  E.f=f;E.W=W;return E}
 function mine(p){return String(p.c||'')==='phai-6'}
 R.add=function(p,s,f,ax,ay){if(!mine(p)||(s!==1&&s!==2))return O.add.apply(this,arguments);
- p.sks=p.sks||{};/* [SỬA] thiếu dòng này thì khung vẽ người chơi khác bỏ qua Phượng Hoàng và Mưa Thương */
+ p.sks=p.sks||{};/* [SỬA] để khung vẽ không bỏ qua Phượng Hoàng của người khác */
  try{var E=p.hop||(p.hop=make()),num=typeof ax==='number'&&typeof ay==='number'&&(ax||ay);
   E.aim={x:num?ax:(f?-1:1),y:num?ay:0};E.h.x=p.x;E.h.y=p.y;E.h.face=!!f;
   E.mons.length=0;mons.forEach(function(m){if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<900)E.mons.push(Object.assign({},m))});
@@ -19103,7 +19105,8 @@ window.__R7J={
  
  var _prev=susDraw;
  susDraw=function(x,y,sc,al,rot,fl,p,fxp,glp){
-  if(!(isP7()&&ok))return _prev.apply(this,arguments);
+  if(!isP7())return _prev.apply(this,arguments);
+   if(!(ok))return;/* [KHÔNG MƯỢN HÌNH] ảnh chưa tải thì chờ */
   try{
    x+=(fl?1:-1)*80*sc;/* dịch ra xa nhân vật để không bị che */
    var T=performance.now()/1000,a=Math.max(0,Math.min(1,al));
