@@ -3980,19 +3980,17 @@ window.__hac=function(){try{return S.cls==='phai-2'||(!/^phai-\d+$/.test(S.cls)&
 SKA.h_scy={u:'assets/emb_b6da99410c.webp',w:680,h:300};SKA.hi_sl2={u:'assets/emb_68f9482388.webp',w:160,h:160};
 const SKI={};for(const k in SKA){const im=new Image();im.src=SKA[k].u;SKI[k]=im}
 const SK={cd:[0,0,0,0,0],mx:[20,20,25,40,80],t:{inv:0,shield:0,sus:0,stomp:0,ping:0,dmgBuff:0,shieldHp:0,shieldCrit:0},dash:null,wolf:null,wave:null,dual:null,fxs:[],side:null,ui:[],global:0};/* [v17] Hắc Diệm skill 1 Liềm Tím hồi chiêu 20 giây */
-/* [TÁCH TRẠNG THÁI] mỗi phái một bộ hồi chiêu / khiên / buff / hiệu ứng riêng */
-(function(){var K=['cd','global','t','fxs','dash','wolf','wave','dual','side','sw','ox','flex','glide','roots','venom','pt','dtv','ng','scy'];
-var goc={};K.forEach(function(k){goc[k]=SK[k]});var mau=JSON.stringify(goc),kho={},ht=null,cu=null;
-function moi(){var o=JSON.parse(mau);K.forEach(function(k){if(!(k in o))o[k]=undefined});return o}
-function lay(){var p='';try{p=String(S.cls||'')}catch(e){}
- if(!p)return cu||(cu=goc);
- if(p===ht)return cu;
- var now=Date.now(),b;
- if(ht===null){b=cu||goc}else{kho[ht].luc=now;b=kho[p];
-  if(b){var troi=(now-b.luc)/1000,m=moi();m.cd=b.o.cd.map(function(v){return Math.max(0,v-troi)});b=m}else b=moi();
-  try{ATK.R=84;delete ATK.AR;window.__HITP=0;__SKC.i=-1}catch(e){}}
- ht=p;cu=b;kho[p]={o:b,luc:now};return b}
-K.forEach(function(k){Object.defineProperty(SK,k,{enumerable:true,get:function(){return lay()[k]},set:function(v){lay()[k]=v}})})})();
+/* [TÁCH TRẠNG THÁI] chỉ đổi bộ khi chiêu của CHÍNH MÌNH chạy, không đổi lúc vẽ người khác */
+var __doiPhai=(function(){var K=['cd','global','t','fxs','dash','wolf','wave','dual','side','sw','ox','flex','glide','roots','venom','pt','dtv','ng','scy'];
+var mau={};K.forEach(function(k){mau[k]=SK[k]});mau=JSON.stringify(mau);var kho={},ht=null;
+return function(){var p='';try{p=S.cls||''}catch(e){}
+ if(!p||p===ht)return;
+ if(ht===null){ht=p;return}
+ var now=Date.now(),cu={luc:now},b=kho[p];kho[ht]=cu;
+ K.forEach(function(k){cu[k]=SK[k]});
+ var m=JSON.parse(mau);K.forEach(function(k){SK[k]=m[k]});
+ if(b){var troi=(now-b.luc)/1000;SK.cd=b.cd.map(function(v){return Math.max(0,v-troi)})}
+ ht=p}})();
 const SKC={};
 function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
  if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
@@ -4020,31 +4018,31 @@ function skAim(){
  if(scr){const _w=__RT.inv(vx,vy);vx=_w[0];vy=_w[1]}const m=Math.hypot(vx,vy)||1;return{x:vx/m,y:vy/m}}
 function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
 function skTake(dm){const T=SK.t;if(T.inv>0)return 0;try{if(window.__dead&&(window.__dead.is()||window.__dead.safe()))return 0}catch(e){(self.__E||Object)(e)}try{if(dm>0&&window.__bua)dm*=window.__bua.take()}catch(e){(self.__E||Object)(e)}/* GIÁP: 1 giáp giảm 0,1% sát thương nhận, tối đa 90% */const ar=Math.min(.9,Math.max(0,(S.armor||0)*(window.__cbR?window.__cbR():1)*.001));if(ar>0&&dm>0)dm=Math.max(1,dm*(1-ar));if(T.sus>0)return Math.max(1,Math.round(dm*(window.__p45().susTake<1?window.__NB(4,window.__p45().susTake):window.__p45().susTake)));return Math.max(0,Math.round(dm))}
-function skCast(i){}/* đã xoá bản chung cũ, mỗi phái có hàm riêng */
+function skCast(i){
+ if(i<0||i>4||!skReady(i)||SK.global>0)return;
+  var m=/^mp:phai-(\d+)$/.exec(String(window.__CM()));window.__NUT[m?+m[1]:1](i)}
 
-
-
-function skillStep(dt,now){}/* đã xoá bản chung cũ, mỗi phái có hàm riêng */
-
-
-
-
-
-
-
-
-
+function skillStep(dt,now){
+ for(let i=0;i<SK.cd.length;i++)if(SK.cd[i]>0)SK.cd[i]=Math.max(0,SK.cd[i]-dt);SK.global=Math.max(0,SK.global-dt);
+ const T=SK.t;T.inv=Math.max(0,T.inv-dt);const wasShield=T.shield>0;T.shield=Math.max(0,T.shield-dt);T.sus=Math.max(0,T.sus-dt);T.sage=T.sus>0?(T.sage==null?0:T.sage)+dt:null;T.dmgBuff=Math.max(0,T.dmgBuff-dt);T.d9=Math.max(0,(T.d9||0)-dt);T.ping=Math.max(0,T.ping-dt);if(wasShield&&T.shield<=0&&T.shieldHp){h.max=Math.max(S.hp||200,h.max-T.shieldHp);h.hp=Math.min(h.hp,h.max);T.shieldHp=0;T.shieldCrit=0};{const hc=window.__p45().hoiChieu;for(let k=0;k<5;k++)SK.mx[k]=hc[k]}if(T.sus>0)h.hp=Math.min(h.max,h.hp+h.max*window.__p45().susHoi*window.__NF(4)*dt)
+ if(SK.roots)SK.roots=SK.roots.filter(r=>(r.t+=dt)<r.T);
+ mons.forEach(m=>{if(m.stun>0)m.stun=Math.max(0,m.stun-dt);if(m.para>0)m.para=Math.max(0,m.para-dt);if(m.slow>0)m.slow=Math.max(0,m.slow-dt);if(m.slow4>0)m.slow4=Math.max(0,m.slow4-dt)});
+ if(SK.sw)SK.sw.t+=dt;
+ if(SK.glide){SK.glide.t+=dt;if(SK.glide.t>=SK.glide.T)SK.glide=null}
+ if(SK.flex){SK.flex.t+=dt;if(SK.flex.t>=SK.flex.T)SK.flex=null}
+ SK.fxs=SK.fxs.filter(f=>(f.t+=dt)<f.T);
+ skUI()}
 var SUSD={"B": "", "U": "", "F": "", "S": ""};
 var SUSL={};['B','U','F','S'].forEach(k=>{const im=new Image();im.src=SUSD[k];SUSL[k]=im});
 var SA={a1:0,a2:0,a3:0,v2:0,v3:0,hist:[]};
 const SS=[195,200],SE=[186,238],SW=[178,274],ST=[15,500],SM=[95,392];
-
-
-
-
-
-
-
+function susScript(p){const D=Math.PI/180,sm=x=>x*x*(3-2*x);
+ if(p<0)return 0;
+ if(p<.3)return -170*D*sm(p/.3);
+ if(p<.38)return (-170-6*(p-.3)/.08)*D;
+ if(p<.6){const q=(p-.38)/.22;return (-176+141*Math.pow(q,1.7))*D}
+ const q=Math.min(1,(p-.6)/.4);return -35*D*(1-sm(q))}
+function susSpring(x,v,tg,dt,k,cz){let n=Math.max(1,Math.ceil(dt/.008)),h2=dt/n;for(let i=0;i<n;i++){v+=(k*(tg-x)-cz*v)*h2;x+=v*h2}return [x,v]}
 var FIRE_AMP=1,FIRE_EMBERS=34;
 var __fe=null;
 function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
@@ -4072,75 +4070,75 @@ function susDraw(){var m=String(window.__CM());if(m==='main')m='mp:phai-1';var f
 ;
 
 function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
+function vnDraw(now,front){const v=SK.venom;if(!v)return;
+ const t=v.t,g=vnGeo(v),z=v.z||0;
+ if(!front){
+  const pa=t<1.5?Math.min(1,t/.25)*(t>1.2?(1.5-t)/.3:1):0;
+  if(pa>.01){c.save();c.translate(g.bx,g.by+2);c.scale(1,.34);const R=48,gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,'rgba(20,4,40,'+.9*pa+')');gr.addColorStop(.65,'rgba(110,40,200,'+.7*pa+')');gr.addColorStop(1,'rgba(170,100,255,0)');c.fillStyle=gr;c.beginPath();c.arc(0,0,R,0,7);c.fill();c.restore()}
+  if(v.pool){const q=t-v.pt,fd=t>v.T-.6?Math.max(0,(v.T-t)/.6):1,R=84*vnEz(Math.min(1,q/.35));
+   if(R>1&&fd>.01){c.save();c.translate(v.px,v.py+2);c.save();c.scale(1,.4);
+    const gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,'rgba(24,6,48,'+.92*fd+')');gr.addColorStop(.55,'rgba(96,34,176,'+.8*fd+')');gr.addColorStop(.85,'rgba(160,90,255,'+.45*fd+')');gr.addColorStop(1,'rgba(190,140,255,0)');
+    c.fillStyle=gr;c.beginPath();c.arc(0,0,R,0,7);c.fill();
+    c.lineWidth=2.5;c.strokeStyle='rgba(215,170,255,'+.55*fd+')';c.beginPath();c.arc(0,0,R*.86,0,7);c.stroke();
+    const rp=((now/900)%1);c.strokeStyle='rgba(235,205,255,'+.5*(1-rp)*fd+')';c.beginPath();c.arc(0,0,R*(.3+.6*rp),0,7);c.stroke();
+    c.restore();
+    for(let i=0;i<8;i++){const ph=((now/700)+i*.37)%1,an=i*2.4,rr=R*(.15+.62*(((i*53)%7)/7)),bx=Math.cos(an)*rr,by=Math.sin(an)*rr*.4-ph*12;
+     c.globalAlpha=(1-ph)*.85*fd;c.strokeStyle='#e3c4ff';c.lineWidth=1.4;c.beginPath();c.arc(bx,by,1.5+3*ph,0,7);c.stroke()}
+    c.globalAlpha=1;c.restore()}}
+  return}
+ const k=vnEz(t/.5);let al=k;if(t>1.1)al*=Math.max(0,(1.5-t)/.4);
+ if(al>.01){let sc=.55+.45*k;if(t>.5&&t<.85)sc*=1+.05*Math.sin((t-.5)*30)*(1-(t-.5)/.35);
+  {const HK=.68;/* (SUA) thu nho dau ran phun doc con 68%, giu nguyen phan chan/co o vi tri cu */skImg('h_vh',g.bx,g.by-z-62*sc+(1-k)*40+65*sc*(1-HK),sc*HK,al,0,!v.fl)}}
+ if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
+  skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 /* [HIỆU ỨNG GIỮ ĐÚNG PHÁI] mục nào do người khác tạo thì vẽ bằng ảnh phái của họ */
-
-function skBack(now){}/* đã xoá bản chung cũ, mỗi phái có hàm riêng */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function skFront(now){}/* đã xoá bản chung cũ, mỗi phái có hàm riêng */
-
-
-
-
-
-
-
-
-
-
-
+function fxChu(list){return{forEach:function(cb){list.forEach(function(f){if(!f.cm)return cb(f);var cm=window.__CM,hc=window.__hac;window.__CM=function(){return f.cm};window.__hac=function(){return f.hc};try{cb(f)}finally{window.__CM=cm;window.__hac=hc}})}}}
+function skBack(now){
+ const T=SK.t;
+ if(SK.venom)vnDraw(now,false);
+ if(T.sus>0){const ag=T.sage==null?9:T.sage,rk=Math.max(0,Math.min(1,(ag-.12)/.88)),rs=rk*rk*(3-2*rk),al=(T.sus<1?.7+.3*Math.abs(Math.sin(now/90)):1)*rs;
+  const PSs=(1.034)*(HSC/.9),fl=!!h.face,dtS=Math.min(.05,(now-(SK.pt||now))/1000);SK.pt=now;
+  const tox=(fl?1:-1)*(/^mp:phai-/.test(String(window.__CM()))?30:75);/* phái Kiếm: dịch Susano ra xa nhân vật như các phái khác (30+45) để không bị che */SK.ox=SK.ox==null?tox:SK.ox+(tox-SK.ox)*(1-Math.exp(-dtS*9));
+  const sc=PSs,hh=95*sc;
+  const fy=Math.sin(now/270)*1.6+Math.sin(now/610)*.6,fr=Math.sin(now/420)*.018;
+  SK.dtv=dtS;let sp=-1;if(SK.sw&&SK.sw.t<SK.sw.T)sp=SK.sw.t/SK.sw.T;
+   if(ag<1.3)window.__p45().loeS5(ag,h.x+SK.ox*PSs,h.y-(h.z||0)-48*PSs,h.y+4,true);
+  window.__noK=1;try{susDraw(h.x+SK.ox*PSs,h.y-(h.z||0)+3-hh/2+fy*PSs,sc,al,fr,fl,-1,-1,-1)}finally{window.__noK=0}}else{SK.ox=null;SK.pt=null}
+ fxChu(SK.fxs).forEach(f=>{if(!f.g)return;const p=f.t/f.T,al=skA(p);
+  if(f.k=='rune')skImg('rune',f.x,f.y-2,f.big?.95:.62,al,p*2,false,1,.42);
+  else if(f.k=='swirl')window.__p45().xoayS5(f,p,al)})}
+function scyDraw(s){/* LIỀM TÍM: cán liềm THẲNG từ tay, phóng to dần ra phía trước (không xoay) → rút về kéo 3 mục tiêu → mờ dần */
+ const HS=HSC/.9,t=s.t,ax=s.ax,ay=s.ay,sgn=s.sg||1,an=Math.max(-.12,Math.min(.12,Math.atan2(ay,Math.max(.3,Math.abs(ax)))*.3)),dx=sgn*Math.cos(an),dy=Math.sin(an),fl=sgn>0,/* cán nằm NGANG theo hướng mặt (nghiêng tối đa ~7°), không chéo lên trời */
+  rot=fl?Math.atan2(-dy,dx):Math.atan2(-dy,-dx),
+  g=Math.min(1,t/.5),ge=1-Math.pow(1-g,2),u=Math.max(0,Math.min(1,(t-.5)/.3)),ue=u*u*(3-2*u),f=Math.max(0,Math.min(1,(t-.8)/.2));
+ const sc=(.12+.88*ge)*(1-.7*ue),al=Math.min(1,t/.1)*(1-f);
+ const W=680*sc*HS,px=h.x+dx*8,py=h.y-48*HS-(h.z||0)+dy*8;/* điểm đuôi cán = bàn tay */
+ const cx=px+dx*W/2,cy=py+dy*W/2,hx=px+dx*W*.85,hy=py+dy*W*.85;/* tâm ảnh · điểm móc ở lưỡi */
+ c.save();c.globalCompositeOperation='lighter';
+ {const R=.55*W,gr=c.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'rgba(190,110,255,'+(.4*al)+')');gr.addColorStop(.5,'rgba(130,50,230,'+(.18*al)+')');gr.addColorStop(1,'rgba(90,20,200,0)');c.fillStyle=gr;c.beginPath();c.arc(cx,cy,R,0,7);c.fill()}
+ c.restore();
+ skImg('h_scy',cx,cy,sc,al,rot||1e-6,fl);
+ if(t>=.5&&t<.95){const ca=t<.8?1:1-(t-.8)/.15,ls=[];
+  (s.tg||[]).forEach(q=>{if(mons.includes(q.m))ls.push(q.m)});(s.simTg||[]).forEach(q=>{if(q.q.hp==null||q.q.hp>0)ls.push(q.q)});
+  c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+  ls.forEach(m=>{const mx=m.x,my=m.y-30*HS-(m.z||0),px2=(hx+mx)/2,py2=(hy+my)/2+10*Math.sin(t*32);
+   c.strokeStyle='rgba(150,70,255,'+(.8*ca)+')';c.lineWidth=5*HS;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo(px2,py2,mx,my);c.stroke();
+   c.strokeStyle='rgba(255,235,255,'+(.9*ca)+')';c.lineWidth=1.8*HS;c.stroke();
+   const rr=(14+40*Math.min(1,(t-.5)/.12))*HS;c.strokeStyle='rgba(200,130,255,'+(.8*ca)+')';c.lineWidth=3*HS;c.beginPath();c.ellipse(mx,m.y-6*HS,rr,rr*.4,0,0,7);c.stroke()});
+  c.restore()}}
+function skFront(now){
+ const T=SK.t;
+ fxChu(SK.fxs).forEach(f=>{if(f.g)return;const p=f.t/f.T;
+  if(f.k=='trail')skImg('ar2',f.x,f.y,window.__hac()?.9:.62,skA(p),Math.atan2(f.ay,f.ax),false,window.__hac()?1:1.9);
+  else if(f.k=='spike')skImg('spike',f.x,f.y-30*(HSC/.9),1,skA(p),0,false,1,.6+.4*Math.min(1,p*4))});
+ const wv=SK.wave;
+ var _rf=window.__P45['phai-2'];if(window.__hac()||SK.venom)_rf.veRieng(now);
+ const w=SK.wolf;
+ if(w){const al=w.t>w.T-.25?(w.T-w.t)/.25:1;skImg((w.t*8|0)%2?'wf2':'wf1',w.x,w.y-(window.__hac()?16:36)-(w.z||0),window.__hac()?.9+.1*Math.sin(w.t*30):.8,al,0,w.ax<0)}
+ if(T.shield>0&&window.__p45().veKhien){window.__p45().veKhien(now)}else if(T.shield>0){const k='orb'+((now/90|0)%6),d=SKA[k],D=104*(T.ping>0?1.08:1),blink=T.shield<1?(Math.sin(now/70)>0?1:.35):1;
+  const oy=h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9);c.save();c.globalAlpha=0;c.restore();
+  skImg(k,h.x,oy,D/Math.max(d.w,d.h),blink)}}
 (function(){
  const st=document.createElement('style');
  st.textContent='.skb{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,50,110,.55) no-repeat center 38%/78% auto;box-shadow:0 2px 8px rgba(0,0,0,.35);color:#fff;font:700 9px "Trebuchet MS",sans-serif;padding:0;touch-action:none;overflow:hidden;z-index:4;-webkit-tap-highlight-color:transparent}'+
@@ -4192,10 +4190,10 @@ requestAnimationFrame(loop);
 var __HOP=Object.create(null),__GOC={skCast:skCast,skillStep:skillStep,skBack:skBack,skFront:skFront};
 function __hop(p){return __HOP[p]||(__HOP[p]={})}
 function __hopTruoc(p,n){return __hop(p)[n]||(n==='skillStep'?function(){}:__GOC[n])}
-function __goiHop(n){return function(){var b=__HOP[String(window.__CM())];return((b&&b[n])||__GOC[n]).apply(this,arguments)}}
+function __goiHop(n){return function(){if(n==='skCast')__doiPhai();var b=__HOP[String(window.__CM())];return((b&&b[n])||__GOC[n]).apply(this,arguments)}}
 skCast=__goiHop('skCast');skBack=__goiHop('skBack');skFront=__goiHop('skFront');
 var __LOI=Object.create(null);
-skillStep=function(dt,now){(__LOI[String(window.__CM())]||__GOC.skillStep).apply(this,arguments);for(var p in __HOP){var f=__HOP[p].skillStep;if(f)try{f.apply(this,arguments)}catch(e){console.warn('hop',p,e)}}};
+skillStep=function(dt,now){__doiPhai();(__LOI[String(window.__CM())]||__GOC.skillStep).apply(this,arguments);for(var p in __HOP){var f=__HOP[p].skillStep;if(f)try{f.apply(this,arguments)}catch(e){console.warn('hop',p,e)}}};
 __hop('mp:phai-2').skillStep=function(dt){window.__P45['phai-2'].tinh(dt)};
 __hop('mp:phai-4').skillStep=function(dt){window.__P45['phai-4'].tinh(dt)};
 </script>
@@ -4462,20 +4460,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p1=skImg;window.skFire_p1=skFire;window.skA_p1=skA;window.vnDraw_p1=vnDraw;window.susDraw_p1=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('main');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['main']=skillStep;
 })();
 </script>
@@ -4588,20 +4572,6 @@ function scyDraw(s){/* LIỀM TÍM: cán liềm THẲNG từ tay, phóng to dầ
    const rr=(14+40*Math.min(1,(t-.5)/.12))*HS;c.strokeStyle='rgba(200,130,255,'+(.8*ca)+')';c.lineWidth=3*HS;c.beginPath();c.ellipse(mx,m.y-6*HS,rr,rr*.4,0,0,7);c.stroke()});
   c.restore()}}
 window.skImg_p2=skImg;window.skFire_p2=skFire;window.skA_p2=skA;window.vnDraw_p2=vnDraw;window.scyDraw_p2=scyDraw;window.susDraw_p2=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-2');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-2']=skillStep;
 })();
 </script>
@@ -4695,20 +4665,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p3=skImg;window.skFire_p3=skFire;window.skA_p3=skA;window.vnDraw_p3=vnDraw;window.susDraw_p3=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-3');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-3']=skillStep;
 })();
 </script>
@@ -4802,20 +4758,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p4=skImg;window.skFire_p4=skFire;window.skA_p4=skA;window.vnDraw_p4=vnDraw;window.susDraw_p4=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-4');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-4']=skillStep;
 })();
 </script>
@@ -4909,20 +4851,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p5=skImg;window.skFire_p5=skFire;window.skA_p5=skA;window.vnDraw_p5=vnDraw;window.susDraw_p5=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-5');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-5']=skillStep;
 })();
 </script>
@@ -5016,20 +4944,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p6=skImg;window.skFire_p6=skFire;window.skA_p6=skA;window.vnDraw_p6=vnDraw;window.susDraw_p6=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-6');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-6']=skillStep;
 })();
 </script>
@@ -5123,20 +5037,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p7=skImg;window.skFire_p7=skFire;window.skA_p7=skA;window.vnDraw_p7=vnDraw;window.susDraw_p7=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-7');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-7']=skillStep;
 })();
 </script>
@@ -5230,20 +5130,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p8=skImg;window.skFire_p8=skFire;window.skA_p8=skA;window.vnDraw_p8=vnDraw;window.susDraw_p8=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-8');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-8']=skillStep;
 })();
 </script>
@@ -5337,20 +5223,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p9=skImg;window.skFire_p9=skFire;window.skA_p9=skA;window.vnDraw_p9=vnDraw;window.susDraw_p9=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-9');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-9']=skillStep;
 })();
 </script>
@@ -5444,20 +5316,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p10=skImg;window.skFire_p10=skFire;window.skA_p10=skA;window.vnDraw_p10=vnDraw;window.susDraw_p10=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-10');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-10']=skillStep;
 })();
 </script>
@@ -5551,20 +5409,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p11=skImg;window.skFire_p11=skFire;window.skA_p11=skA;window.vnDraw_p11=vnDraw;window.susDraw_p11=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-11');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-11']=skillStep;
 })();
 </script>
@@ -5658,20 +5502,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p12=skImg;window.skFire_p12=skFire;window.skA_p12=skA;window.vnDraw_p12=vnDraw;window.susDraw_p12=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-12');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-12']=skillStep;
 })();
 </script>
@@ -5765,20 +5595,6 @@ function vnDraw(now,front){const v=SK.venom;if(!v)return;
  if(t>=.5&&t<1.15){const e=Math.min(1,(t-.5)/.45),fa=t>.95?Math.max(0,1-(t-.95)/.2):1,L=v.ax<0,d=60+210*e;
   skImg('h_vs',g.mx+v.ax*d,g.by-45-z+v.ay*d,1,fa,Math.atan2(v.ay,Math.abs(v.ax)),L,1,1)}}
 window.skImg_p13=skImg;window.skFire_p13=skFire;window.skA_p13=skA;window.vnDraw_p13=vnDraw;window.susDraw_p13=susDraw;
-/* [TÁCH HỘP] bản riêng của phái này, sửa không ảnh hưởng phái khác */
-function skReady(i){return SK.cd[i]<=0}
-function skHit(m,mult){if(!mons.includes(m))return;HM=mult;try{hit(m,false)}finally{HM=1}}
-function vnGeo(v){const bx=v.x+v.ax*46,by=v.y+v.ay*30;return{bx:bx,by:by,mx:bx+(v.fl?-53:53)}}
-function vnEz(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
-const SKC=Object.create(null);/* bộ nhớ ảnh riêng của phái */
-function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
- if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
- const im=SKI[k];let cur=im,cw=im.naturalWidth,ch=im.naturalHeight;
- while(cw/2>=tw&&ch/2>=th){const n=document.createElement('canvas');n.width=Math.max(tw,Math.floor(cw/2));n.height=Math.max(th,Math.floor(ch/2));const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n;cw=n.width;ch=n.height}
- const o=document.createElement('canvas');o.width=tw;o.height=th;const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cur,0,0,tw,th);
- let r=o;try{r=sharpenCanvas(o,.8)}catch(e){(self.__E||Object)(e)}
- return SKC[key]=r}
-function __fireNoise(t){return .5+.5*Math.sin(t*13.1)*Math.sin(t*7.7+1.3)*.6+.2*Math.sin(t*29.3+.4)}
 var H=__hop('mp:phai-13');H.skCast=skCast;H.skBack=skBack;H.skFront=skFront;__LOI['mp:phai-13']=skillStep;
 })();
 </script>
