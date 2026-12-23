@@ -3980,17 +3980,6 @@ window.__hac=function(){try{return S.cls==='phai-2'||(!/^phai-\d+$/.test(S.cls)&
 SKA.h_scy={u:'assets/emb_b6da99410c.webp',w:680,h:300};SKA.hi_sl2={u:'assets/emb_68f9482388.webp',w:160,h:160};
 const SKI={};for(const k in SKA){const im=new Image();im.src=SKA[k].u;SKI[k]=im}
 const SK={cd:[0,0,0,0,0],mx:[20,20,25,40,80],t:{inv:0,shield:0,sus:0,stomp:0,ping:0,dmgBuff:0,shieldHp:0,shieldCrit:0},dash:null,wolf:null,wave:null,dual:null,fxs:[],side:null,ui:[],global:0};/* [v17] Hắc Diệm skill 1 Liềm Tím hồi chiêu 20 giây */
-/* [TÁCH TRẠNG THÁI] chỉ đổi bộ khi chiêu của CHÍNH MÌNH chạy, không đổi lúc vẽ người khác */
-var __doiPhai=(function(){var K=['cd','global','t','fxs','dash','wolf','wave','dual','side','sw','ox','flex','glide','roots','venom','pt','dtv','ng','scy'];
-var mau={};K.forEach(function(k){mau[k]=SK[k]});mau=JSON.stringify(mau);var kho={},ht=null;
-return function(){var p='';try{p=S.cls||''}catch(e){}
- if(!p||p===ht)return;
- if(ht===null){ht=p;return}
- var now=Date.now(),cu={luc:now},b=kho[p];kho[ht]=cu;
- K.forEach(function(k){cu[k]=SK[k]});
- var m=JSON.parse(mau);K.forEach(function(k){SK[k]=m[k]});
- if(b){var troi=(now-b.luc)/1000;SK.cd=b.cd.map(function(v){return Math.max(0,v-troi)})}
- ht=p}})();
 const SKC={};
 function skPre(k,tw,th){const key=k+'|'+tw+'x'+th;if(SKC[key])return SKC[key];
  if(Object.keys(SKC).length>160)for(const q in SKC)delete SKC[q];
@@ -4190,10 +4179,10 @@ requestAnimationFrame(loop);
 var __HOP=Object.create(null),__GOC={skCast:skCast,skillStep:skillStep,skBack:skBack,skFront:skFront};
 function __hop(p){return __HOP[p]||(__HOP[p]={})}
 function __hopTruoc(p,n){return __hop(p)[n]||(n==='skillStep'?function(){}:__GOC[n])}
-function __goiHop(n){return function(){if(n==='skCast')__doiPhai();var b=__HOP[String(window.__CM())];return((b&&b[n])||__GOC[n]).apply(this,arguments)}}
+function __goiHop(n){return function(){var b=__HOP[String(window.__CM())];return((b&&b[n])||__GOC[n]).apply(this,arguments)}}
 skCast=__goiHop('skCast');skBack=__goiHop('skBack');skFront=__goiHop('skFront');
 var __LOI=Object.create(null);
-skillStep=function(dt,now){__doiPhai();(__LOI[String(window.__CM())]||__GOC.skillStep).apply(this,arguments);for(var p in __HOP){var f=__HOP[p].skillStep;if(f)try{f.apply(this,arguments)}catch(e){console.warn('hop',p,e)}}};
+skillStep=function(dt,now){(__LOI[String(window.__CM())]||__GOC.skillStep).apply(this,arguments);for(var p in __HOP){var f=__HOP[p].skillStep;if(f)try{f.apply(this,arguments)}catch(e){console.warn('hop',p,e)}}};
 __hop('mp:phai-2').skillStep=function(dt){window.__P45['phai-2'].tinh(dt)};
 __hop('mp:phai-4').skillStep=function(dt){window.__P45['phai-4'].tinh(dt)};
 </script>
