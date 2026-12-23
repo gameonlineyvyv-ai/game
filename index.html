@@ -20652,7 +20652,7 @@ setTimeout(function(){try{var R=window.__RT,o=R.drawE;if(o.__p3)return;R.drawE=f
    Ghi lại từng khung hình bị chậm >34ms: chậm ở phần nào của vòng vẽ, hay chậm ở ngoài vòng vẽ (hẹn giờ, mạng, lưu game, trình duyệt). */
 (function(){try{
  var q=/[?&]dogiat=([01])/.exec(location.search);if(q)localStorage.setItem('dogiat',q[1]);
- if(localStorage.getItem('dogiat')!=='1')return;
+ if(localStorage.getItem('dogiat')==='0')return;
  var N=['logic','nền','vật thể','hiệu ứng','giao diện'],T=[],prev=0,L=[],S={khung:0,giat:0,max:0,trong:0,ngoai:0},ev=[],by={},p3={};
  function note(k,d){if(d>4)ev.push(k+' '+Math.round(d))}
  function add(k,d){var o=by[k]||(by[k]={n:0,sum:0,max:0});o.n++;o.sum+=d;if(d>o.max)o.max=d}
