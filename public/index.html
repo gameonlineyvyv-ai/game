@@ -3714,7 +3714,7 @@ function skillStep(dt,now){
  window.__P45['phai-4'].tinh(dt);
  window.__P45['phai-2'].tinh(dt);
  if(SK.roots)SK.roots=SK.roots.filter(r=>(r.t+=dt)<r.T);
- mons.forEach(m=>{if(m.slow>0)m.slow=Math.max(0,m.slow-dt);if(m.slow4>0)m.slow4=Math.max(0,m.slow4-dt)});
+ mons.forEach(m=>{if(m.stun>0)m.stun=Math.max(0,m.stun-dt);if(m.slow>0)m.slow=Math.max(0,m.slow-dt);if(m.slow4>0)m.slow4=Math.max(0,m.slow4-dt)});
  if(SK.sw)SK.sw.t+=dt;
  if(SK.glide){SK.glide.t+=dt;if(SK.glide.t>=SK.glide.T)SK.glide=null}
  if(SK.flex){SK.flex.t+=dt;if(SK.flex.t>=SK.flex.T)SK.flex=null}
@@ -16609,22 +16609,30 @@ window.__VT_TOPDRAW=function(c,ph,kq,i){if(i!==2)return __dr2(c,ph,kq,i);var sr=
 <script id="ve-nguoi-khac-that">
 (function(){
 var KS=['x','y','z','vz','fly','atkT','hitT','dir','adir','face','aface','pend','dist'];
+/* [SỬA XOAY] mỗi người khác có bộ nhớ xoay riêng, không dùng chung với nhân vật mình. NHẮC: chỉ sửa đúng chỗ, không xoá/dọn code khác */
+var AK=['cf','cand','candT','ct','pf','lt','lt0','lt3','fk','ff','fxt','pk','rt'],AN={};
 window.__drawOther=function(o,now){
  if(window.__odBusy||typeof h==='undefined'||typeof S==='undefined'||typeof window.heroDraw!=='function')return false;
+ if(!/^phai-\d+$/.test(o.cls||''))return false;/* [SỬA LẪN PHÁI] chưa biết phái người kia thì KHÔNG mượn phái của mình để vẽ. NHẮC: không xoá/dọn code khác */
  var sv={},i,ok=false,sn=S.name,sg=S.guild,smt=S.mt,red=window.__csRed,al=c.globalAlpha,srl=window.__rideLift;
  for(i=0;i<KS.length;i++)sv[KS[i]]=h[KS[i]];
  window.__odBusy=1;c.save();
+ var cm_,hac_;
+ var av={},own_=o.src||AN[o.cls]||(AN[o.cls]={}),as=own_.__anim||(own_.__anim={});/* [SỬA XOAY] cất của mình, nạp của người kia */
+ for(i=0;i<AK.length;i++){av[AK[i]]=h[AK[i]];h[AK[i]]=as[AK[i]]}
  var sc=S.cls,ar=typeof ATK!=='undefined'?[ATK.R,ATK.AR]:null,di=c.drawImage,own=Object.prototype.hasOwnProperty.call(c,'drawImage'),n=0;
  try{
   c.drawImage=function(){n++;return di.apply(this,arguments)};
   if(/^phai-\d+$/.test(o.cls||''))S.cls=o.cls;/* vẽ đúng phái của người kia */
+  /* [SỬA LẪN PHÁI] ở map phái, __CM trả về phái của map chứ không theo S.cls → ép theo phái người kia khi vẽ, xong trả lại. NHẮC: không xoá/dọn code khác */
+  if(/^phai-\d+$/.test(o.cls||'')){cm_=window.__CM;hac_=window.__hac;window.__CM=function(){return o.cls==='phai-1'?'main':'mp:'+o.cls};window.__hac=function(){return o.cls==='phai-2'}}
   h.x=o.x;h.y=o.y;h.dist=o.dist||0;/* nhịp bước theo quãng đường của chính người kia */h.z=0;h.vz=0;h.fly=0;h.atkT=o.atk||0;h.hitT=0;h.pend=null;
   h.dir=o.mv?2:0;h.face=!!o.face;
   /* [HƯỚNG ĐÁNH] chia theo 2 đường chéo: mục tiêu phía trên → khung sau, phía dưới → khung trước, trái/phải → khung ngang */
   {var tx=o.tx,ty=o.ty,sr=o.src;
    if(tx==null&&o.atk>0){var bd=600,near=function(q){if(!q)return;var d=Math.hypot(q.x-o.x,q.y-o.y);if(d>10&&d<bd){bd=d;tx=q.x;ty=q.y}};
     near({x:sv.x,y:sv.y});try{for(var nm in window.__opP)near(window.__opP[nm])}catch(e){}try{mons.forEach(near)}catch(e){}}
-   if(tx!=null){var v=[tx-o.x,ty-o.y];try{v=__RT.fwd(v[0],v[1])}catch(e){}
+   if(tx!=null&&(o.atk>0||(sr&&sr.at&&now-sr.at.t<600))){/* [SỬA XOAY] chỉ quay về đối thủ khi đang đánh / vừa tung chiêu */var v=[tx-o.x,ty-o.y];try{v=__RT.fwd(v[0],v[1])}catch(e){}
     if(Math.abs(v[1])>Math.abs(v[0]))h.dir=v[1]>0?0:1;else{h.dir=2;h.face=v[0]<0}
     if(sr)sr.__hd={d:h.dir,f:h.face,t:now}}
    else if(!o.mv&&sr&&sr.__hd&&now-sr.__hd.t<2000){h.dir=sr.__hd.d;h.face=sr.__hd.f}}
@@ -16634,11 +16642,11 @@ window.__drawOther=function(o,now){
   ok=n>0
    window.__odErr=ok?'':'phai '+(o.cls||sc)+': ham ve khong ra anh';
  }catch(e){ok=false;window.__odErr='phai '+(o.cls||sc)+': '+e.message}
- finally{S.cls=sc;if(ar){ATK.R=ar[0];ATK.AR=ar[1]}if(own)c.drawImage=di;else delete c.drawImage;for(i=0;i<KS.length;i++)h[KS[i]]=sv[KS[i]];S.name=sn;S.guild=sg;S.mt=smt;window.__csRed=red;window.__rideLift=srl;try{c.restore()}catch(e){}c.globalAlpha=al;window.__odBusy=0}
+ finally{for(i=0;i<AK.length;i++){as[AK[i]]=h[AK[i]];h[AK[i]]=av[AK[i]]}/* [SỬA XOAY] trả lại của mình */if(cm_){window.__CM=cm_;window.__hac=hac_}/* [SỬA LẪN PHÁI] */S.cls=sc;if(ar){ATK.R=ar[0];ATK.AR=ar[1]}if(own)c.drawImage=di;else delete c.drawImage;for(i=0;i<KS.length;i++)h[KS[i]]=sv[KS[i]];S.name=sn;S.guild=sg;S.mt=smt;window.__csRed=red;window.__rideLift=srl;try{c.restore()}catch(e){}c.globalAlpha=al;window.__odBusy=0}
  return ok};
 var ST={};
 window.__drawStill=function(cls,x,y,face){try{
- if(!/^phai-\d+$/.test(cls||''))cls=S.cls||'phai-1';
+ if(!/^phai-\d+$/.test(cls||''))return false;/* [SỬA LẪN PHÁI] chưa biết phái thì không lấy phái của mình. NHẮC: không xoá/dọn code khác */
  var P=window['__P'+cls.slice(5)],im=null;if(P&&P.load)P.load();
  var fr=P&&P.FR&&P.FR.front;if(fr&&fr.im&&(fr.im.naturalWidth||fr.im.width))im=fr.im;
  if(!im){var u=window.__mpPortrait&&window.__mpPortrait(cls);if(u){if(!ST[u]){ST[u]=new Image();ST[u].src=u}if(ST[u].naturalWidth)im=ST[u]}}
@@ -34297,7 +34305,7 @@ function mine(){if(!(h.hp>0))return;var n=performance.now(),S_=window.__sim,T=SK
  row(h.x,h.y-(h.z||0)-108*PS()-24,L)}
 function foes(){mons.forEach(function(m){if(!m||m.dead)return;var L=[];
  if(m.stun>0)L.push('stun');if(m.root>.3)L.push('root');if(m.slow>0||m.slow4>0)L.push('slow');if(m.para>0)L.push('para');if(m.healCut>0)L.push('heal');
- row(m.x,m.y-78,L)})}
+ var p=window.__RT.map(m.x,m.y);row(p[0],p[1]-78,L)})}
 window.__stIco=function(p){try{if(!(p.nt>performance.now()-100)||p.deadUntil>performance.now())return;var L=[],s=p.sks||{};
  if(p.shUntil>performance.now()||s[4])L.push('shield');if(s[5])L.push('sus');row(p.nx,p.ny-24,L)}catch(e){(window.__E||Object)(e)}};
 var f=skFront;skFront=function(now){var r=f.apply(this,arguments);try{foes();mine()}catch(e){}return r};
