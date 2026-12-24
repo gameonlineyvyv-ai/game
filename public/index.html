@@ -19278,7 +19278,7 @@ function drawP0(p,t){
  try{r1=!!(window.__rfx1&&window.__rfx1.is(p)&&p.sks);if(r1){window.__rfx1.back(p,x,y,face);lift=window.__rfx1.lift(p)}}catch(e){(self.__E||Object)(e)}/* [SKILL THẬT PHÁI 1] nửa sau của skill (Susano, trận băng, trăng) vẽ TRƯỚC thân người */
  if((r1&&window.__rfx1.body9&&window.__rfx1.body9(p,x,y,face,atk,t))||window.__drawOther&&window.__drawOther({x:x,y:y-lift,face:face,atk:atk,mv:p.mv&&!atk,dist:p.dist,name:'',src:p,cls:p.c,ride:p.rd||null},t)){if(r1){try{window.__rfx1.front(p,x,y,face)}catch(e){(self.__E||Object)(e)}}else if(a&&!(window.__rfx1&&window.__rfx1.is(p)))remoteFx(p,x,y,a,el);try{if(p.pt&&window.__petOther)window.__petOther(p,x,y,t)}catch(e){(self.__E||Object)(e)}/* [ĐỒNG BỘ THÚ CƯNG] */
   var ny=y-lift-108*1.034*(typeof HSC==='number'?HSC:.45)-4-(p.rd?18:0);p.nx=x;p.ny=ny;p.nt=performance.now();/* [SỬA PK] nhớ chỗ tên để nhãn PK xếp trên đầu */c.save();lbl(p.n,x,ny);gIco(p,x,ny);c.restore();
-   if(p.bmax>0&&performance.now()-(p.bhpT||0)<2500){/* thanh máu đỏ khi đang PK */var bw=40,bk=Math.max(0,Math.min(1,p.bhp/p.bmax));__hpJ(x-bw/2,ny+3,bw,6,bk,'red',p)}
+   var pk=performance.now()-(p.pkT||0)<300;if(pk||p.bmax>0&&performance.now()-(p.bhpT||0)<2500){/* thanh máu đỏ khi đang PK */var bw=40,bk=pk?p.pkF:Math.max(0,Math.min(1,p.bhp/p.bmax));__hpJ(x-bw/2,ny+3,bw,6,bk,'red',p)}
   if(p.g){c.save();c.font='bold 9px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.fillStyle='#ffd35a';c.strokeText(p.g,x,ny-13);c.fillText(p.g,x,ny-13);c.restore()}
   return}
  if(window.__drawStill&&window.__drawStill(p.c,x,y,(p.dir||1)<0)){p.nx=x;p.ny=y-108*1.034*(typeof HSC==='number'?HSC:.45)-4;p.nt=performance.now();lbl(p.n,x,p.ny);return}
@@ -24423,7 +24423,7 @@ function blk(e){if(!st||bypass)return;if(dlg&&dlg.contains(e.target))return;try{
  if(e.type==='pointerdown'||e.type==='mousedown'||e.type==='touchstart'||e.type==='keydown')show()}
 ['pointerdown','pointermove','mousedown','mousemove','touchstart','touchmove','click','keydown'].forEach(function(n){window.addEventListener(n,blk,{capture:true,passive:false})});
 (function(){var _hd=window.heroDraw;if(typeof _hd!=='function')return;
- window.heroDraw=function(){if(!st)return _hd.apply(this,arguments);c.save();try{c.filter='grayscale(1) brightness(.35)'}catch(e){(self.__E||Object)(e)}try{return _hd.apply(this,arguments)}finally{c.restore()}}})();
+ window.heroDraw=function(){if(!st||window.__odBusy)return _hd.apply(this,arguments);c.save();try{c.filter='grayscale(1) brightness(.35)'}catch(e){(self.__E||Object)(e)}try{return _hd.apply(this,arguments)}finally{c.restore()}}})();
 (function(){var _s=window.say;if(typeof _s!=='function')return;
  window.say=function(t){if((st||performance.now()<safe)&&(t==='CHẶN!'||t==='NÉ!'))return;return _s.apply(this,arguments)}})();
 setInterval(function(){try{if(h.hp>0)ready=true;if(st){closeOv();upd()}}catch(e){(self.__E||Object)(e)}},250);
@@ -32622,35 +32622,14 @@ function fin(d,out,why){
   try{save()}catch(x){(self.__E||Object)(x)}try{if(typeof ui==='function')ui()}catch(x){(self.__E||Object)(x)}
   sys((why||('Bạn thua '+name))+' · mất '+fmt(bet)+' vàng');sayMap('💀 Thua PK −'+fmt(bet)+' 🪙','#ff8c96');bn('💀 '+esc(why||('Bạn thua '+name+' · mất '+fmt(bet)+' 🪙')),6000)}
  setTimeout(function(){try{var i=mons.indexOf(e);if(i>=0)mons.splice(i,1)}catch(x){(self.__E||Object)(x)}},out==='w'?1800:2500)}
-function drawPk(m,t){
- var x=m.x,y=m.y,dead=!!m.dead;
- c.save();
- var __real=(window.__DUEL_ONLINE!==false);/* [SỬA] game 100% online: đối thủ thật đã được vẽ bởi drawP → KHÔNG BAO GIỜ vẽ bóng ảo/phân thân (kể cả xác nằm sau trận) */
- if(!__real){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,17,5.5,0,0,7);c.fill()}
- c.textAlign='center';c.textBaseline='alphabetic';c.font='46px "Segoe UI Emoji","Apple Color Emoji",serif';
- var __mv=m.__ox!=null&&Math.hypot(x-m.__ox,y-m.__oy)>.4;m.__ox=x;m.__oy=y;
- if(__real){}
- else if(!dead&&window.__drawOther&&window.__drawOther({x:x,y:y,face:h.x<x,mv:__mv,name:'',red:1,cls:((window.__opP||{})[m.name]||{}).c},t)){}/* [SỬA] đối thủ hiện bằng nhân vật thật */
- else if(!dead&&window.__drawStill&&window.__drawStill(((window.__opP||{})[m.name]||{}).c,x,y,h.x<x)){}
- else if(dead){try{c.filter='grayscale(1) brightness(.55)'}catch(e){(self.__E||Object)(e)}c.translate(x,y-6);c.rotate(1.35);c.fillText(m.pkav,0,0)}
- else c.fillText(m.pkav,x,y-10+Math.sin(t/170+m.ph)*-2);
- c.restore();
- if(dead)return;
- if(__real&&!(window.__opP&&window.__opP[m.name])){if(m.cs)csHeroTag();return}/* [SỬA] đối thủ không có mặt trong map → không vẽ nhãn/thanh máu lơ lửng không có người */
- c.save();c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
- if(__real){/* [SỬA PK] đối thủ thật đã có TÊN + LÃNH ĐỊA vẽ trên đầu → nhãn SM + thanh máu xếp hẳn lên TRÊN cùng, không đè */
-  var __o=(window.__opP||{})[m.name]||{},__A=108*1.034*((typeof HSC==='number'&&HSC>0)?HSC:.45),__nx=m.x,__ny=m.y-__A-4;
-  
-  if(__o.x!=null){__nx=__o.x;__ny=__o.y-__A-4-(__o.rd?18:0);m.x=__o.x;m.y=__o.y}
-  var __b=__ny-(__o.g?24:13),__sm=(m.sm&&m.sm!==10000)?' · SM '+fmt(m.sm):'',__tx=(m.cs?'🔥 Cừu sát':'⚔️ PK')+__sm,__tw=c.measureText(__tx).width+12;
-  /* [SỬA] bỏ khung chữ Cừu sát / SM, chỉ giữ thanh máu */
-  if(m.slT&&performance.now()-m.slT<280){var __pr=(performance.now()-m.slT)/280,__dr=(h.x>m.x)?1:-1;c.save();c.globalAlpha=1-__pr;c.strokeStyle='#fff';c.lineWidth=5;c.shadowColor='#ff5a5a';c.shadowBlur=10;c.beginPath();var __a0=-1.2+__pr*2.2,__a1=__a0+.9;c.arc(__nx+__dr*24,m.y-38,30,__dr>0?__a0:Math.PI-__a1,__dr>0?__a1:Math.PI-__a0);c.stroke();c.restore()}
-  __hpJ(__nx-23,__b-10,46,7,m.vhp/m.vmax,'red',m);if(m.cs)csHeroTag();
-  c.restore();return}
- var tx=(m.cs?'🔥 ':'')+m.name+' · SM '+fmt(m.sm),tw=c.measureText(tx).width+12;
-  if(m.slT&&performance.now()-m.slT<280){var pr=(performance.now()-m.slT)/280,dr=(h.x>x)?1:-1;c.save();c.globalAlpha=1-pr;c.strokeStyle='#fff';c.lineWidth=5;c.shadowColor='#ff5a5a';c.shadowBlur=10;c.beginPath();var a0=-1.2+pr*2.2,a1=a0+.9;c.arc(x+dr*24,y-38,30,dr>0?a0:Math.PI-a1,dr>0?a1:Math.PI-a0);c.stroke();c.restore()}
- __hpJ(x-23,y-68,46,7,m.vhp/m.vmax,'red',m);if(m.cs)csHeroTag();
- c.restore()}
+function drawPk(m,t){/* đối thủ thật do drawP vẽ; hàm này chỉ cập nhật thanh máu, đòn đánh và thanh máu của mình khi cừu sát */
+ if(m.dead)return;
+ var o=window.__opP&&window.__opP[m.name];
+ if(!o){if(m.cs)csHeroTag();return}
+ if(o.x!=null){m.x=o.x;m.y=o.y}
+ if(m.slT&&m.__slU!==m.slT){m.__slU=m.slT;if(o.x!=null&&(!o.at||performance.now()-o.at.t>900))o.at={t:performance.now(),s:0,f:h.x<o.x?1:0}}
+ o.pkF=Math.max(0,Math.min(1,m.vhp/m.vmax));o.pkT=performance.now();
+ if(m.cs)csHeroTag()}
 (function(){var o=window.slime;if(typeof o==='function'&&!o.__pk){var f=function(m,t){if(m&&m.pk){drawPk(m,t);return}return o.apply(this,arguments)};f.__pk=1;window.slime=f}})();
 window.__pkFoe=function(){try{var f=(D&&D.st==='fight'&&D.pk&&!D.pk.dead&&D.pk)||(C&&C.pk&&!C.pk.dead&&C.pk)||null;return f}catch(e){return null}};/* [MỚI] đối thủ PK hiện tại (để nút Đánh tự chạy tới) */
 function send(m){
@@ -32684,7 +32663,7 @@ function showInvite(iv){
 if(!SIM){var _di=0;setInterval(function(){var ok=window.__live&&window.__live.ok;if(ok&&!_di)idle();_di=ok?1:0;},1500);setTimeout(idle,5000);try{window.__live&&(window.__live.on('duel',function(){idle();try{if(D&&D.chk)D.chk()}catch(e){(self.__E||Object)(e)}}),window.__live.on('open',function(){try{if(D&&D.chk)D.chk()}catch(e){(self.__E||Object)(e)}}))}catch(e){(self.__E||Object)(e)}}
 /* [SỬA] thoát app = mất kết nối tạm thời: máy chủ tự xử theo thời gian chờ, client KHÔNG tự báo thua khi pagehide */
 var CS_FEE=10000,CS_MAX=120,csSeen={},csIdleBusy=0,csIdleAgain=0;
-function csHeroTag(){try{var hs=(typeof HSC==='number'&&HSC>0)?HSC:1,x=h.x,y=h.y-112*hs-24;y=h.y-(window.__heroDY||108*1.034*hs+4)-26;/* [SỬA PK] xếp phía trên TÊN mình (trước đây thanh máu đè lên tên) */c.save();if(performance.now()-(window.__csHurt||0)<260){c.fillStyle='rgba(255,40,40,.28)';c.beginPath();c.arc(h.x,h.y-48*hs,34*hs,0,7);c.fill()}c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
+function csHeroTag(){try{var hs=(typeof HSC==='number'&&HSC>0)?HSC:1,x=h.x,y=h.y-112*hs-24;y=h.y-(window.__rideLift||0)-108*1.034*hs-30;/* [SỬA] thanh máu của mình bám cố định theo chân nhân vật *//* [SỬA PK] xếp phía trên TÊN mình (trước đây thanh máu đè lên tên) */c.save();if(performance.now()-(window.__csHurt||0)<260){c.fillStyle='rgba(255,40,40,.28)';c.beginPath();c.arc(h.x,h.y-48*hs,34*hs,0,7);c.fill()}c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
   var r=Math.max(0,Math.min(1,(h.hp||0)/(h.max||S.hp||1)));__hpJ(x-23,y+5,46,7,r,'red',h);c.restore()}catch(e){(self.__E||Object)(e)}}
 function csHud(){}/* bỏ ô Cừu sát trên đầu màn hình: chỉ giữ tên và thanh máu */
 function csEnd(msg,col,out,srv){var cc=C;if(!cc||!cc.pk)return;clearInterval(cc.iv);C=null;window.__csRed=0;var e=cc.pk;e.atk=0;e.cd=1e9;e.dead=1;e.vhp=Math.max(0,e.vhp);
