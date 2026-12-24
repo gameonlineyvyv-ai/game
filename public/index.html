@@ -32591,7 +32591,7 @@ function tick(dt){
  if(!D||D.st!=='fight')return;var e=D.pk;
  if(e.dead)return;
  if(mons.indexOf(e)<0){return endPk('l','Bạn rời khỏi trận PK nên thua cược')}/* đổi map / bỏ chạy */
- var dl=D.last-e.hp;if(dl>0){if(D.real){D.da+=dl;e.vhp-=D.om>0?dl*e.vmax/D.om:dl}else e.vhp-=dl}e.hp=e.max;D.last=e.max;
+ var dl=D.last-e.hp;if(dl>0){if(D.real)D.da+=dl;else e.vhp-=dl/* [SỬA] đấu thật: thanh máu chỉ theo số máy chủ */}e.hp=e.max;D.last=e.max;
  if(h.hp<=0){return endPk('l')}
  if(D.real){duelSync(dt,e);if(!D||D.st!=='fight')return}else if(e.vhp<=0){e.vhp=0;return endPk('w')}
  var q=Math.hypot(h.x-e.x,h.y-e.y);
@@ -32662,7 +32662,7 @@ function showInvite(iv){
 if(!SIM){var _di=0;setInterval(function(){var ok=window.__live&&window.__live.ok;if(ok&&!_di)idle();_di=ok?1:0;},1500);setTimeout(idle,5000);try{window.__live&&(window.__live.on('duel',function(){idle();try{if(D&&D.chk)D.chk()}catch(e){(self.__E||Object)(e)}}),window.__live.on('open',function(){try{if(D&&D.chk)D.chk()}catch(e){(self.__E||Object)(e)}}))}catch(e){(self.__E||Object)(e)}}
 /* [SỬA] thoát app = mất kết nối tạm thời: máy chủ tự xử theo thời gian chờ, client KHÔNG tự báo thua khi pagehide */
 var CS_FEE=10000,CS_MAX=120,csSeen={},csIdleBusy=0,csIdleAgain=0;
-function csHeroTag(){try{var hs=(typeof HSC==='number'&&HSC>0)?HSC:1,x=h.x,y=h.y-112*hs-24;y=h.y-(window.__rideLift||0)-108*1.034*hs-30;/* [SỬA] thanh máu của mình bám cố định theo chân nhân vật *//* [SỬA PK] xếp phía trên TÊN mình (trước đây thanh máu đè lên tên) */c.save();if(performance.now()-(window.__csHurt||0)<260){c.fillStyle='rgba(255,40,40,.28)';c.beginPath();c.arc(h.x,h.y-48*hs,34*hs,0,7);c.fill()}c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
+function csHeroTag(){try{var hs=(typeof HSC==='number'&&HSC>0)?HSC:1,x=h.x,y=h.y-112*hs-24;y=h.y-(window.__rideLift||0)-108*1.034*hs-30;/* [SỬA] thanh máu của mình bám cố định theo chân nhân vật *//* [SỬA PK] xếp phía trên TÊN mình (trước đây thanh máu đè lên tên) */c.save();c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
   var r=Math.max(0,Math.min(1,(h.hp||0)/(h.max||S.hp||1)));__hpJ(x-23,y+5,46,7,r,'red',h);c.restore()}catch(e){(self.__E||Object)(e)}}
 /* [SỬA] thanh máu của mình vẽ ngay sau nhân vật của mình, không vẽ ké theo lượt vẽ đối thủ nữa */
 (function(){var d=window.heroDraw;if(typeof d!=='function')return;var f=function(){var r=d.apply(this,arguments);if(window.__csRed&&!window.__odBusy)csHeroTag();return r};try{window.__cpf&&window.__cpf(d,f)}catch(e){(self.__E||Object)(e)}window.heroDraw=f})();
@@ -32679,7 +32679,7 @@ function csRun(name,np,did,inc){
  C.iv=setInterval(function(){var cc=C;if(!cc||cc.pk!==e)return;
   if(mons.indexOf(e)<0)return csEnd('Bạn rời khỏi khu vực nên cừu sát kết thúc','#d9c8ff','l');
   var real=!!(cc.did&&!SIM),nowT=performance.now();
-  var dl=cc.last-e.hp;if(dl>0){e.vhp-=dl;if(real){cc.dm+=dl/Math.max(1,(h.atk||S.atk||10));/* [MÁY CHỦ TỰ TÍNH] cộng HỆ SỐ ĐÒN (sát thương ÷ sức đánh), không còn cộng tỉ lệ máu đối thủ */if(nowT-cc.lan>350){cc.an++;cc.lan=nowT}}}e.hp=e.max;cc.last=e.max;
+  var dl=cc.last-e.hp;if(dl>0){if(!real)e.vhp-=dl;/* [SỬA] không trừ tạm */if(real){cc.dm+=dl/Math.max(1,(h.atk||S.atk||10));/* [MÁY CHỦ TỰ TÍNH] cộng HỆ SỐ ĐÒN (sát thương ÷ sức đánh), không còn cộng tỉ lệ máu đối thủ */if(nowT-cc.lan>350){cc.an++;cc.lan=nowT}}}e.hp=e.max;cc.last=e.max;
   if(real){
    var at=h.atkT||0;if(at>0&&cc.pat<=0){cc.an++;cc.lan=nowT}cc.pat=at;
    var o=(window.__opP||{})[cc.name];if(o){e.x=o.x;e.y=o.y}
