@@ -32625,11 +32625,10 @@ function fin(d,out,why){
 function drawPk(m,t){/* đối thủ thật do drawP vẽ; hàm này chỉ cập nhật thanh máu, đòn đánh và thanh máu của mình khi cừu sát */
  if(m.dead)return;
  var o=window.__opP&&window.__opP[m.name];
- if(!o){if(m.cs)csHeroTag();return}
+ if(!o)return;
  if(o.x!=null){m.x=o.x;m.y=o.y}
  if(m.slT&&m.__slU!==m.slT){m.__slU=m.slT;if(o.x!=null&&(!o.at||performance.now()-o.at.t>900))o.at={t:performance.now(),s:0,f:h.x<o.x?1:0}}
- o.pkF=Math.max(0,Math.min(1,m.vhp/m.vmax));o.pkT=performance.now();
- if(m.cs)csHeroTag()}
+ o.pkF=Math.max(0,Math.min(1,m.vhp/m.vmax));o.pkT=performance.now()}
 (function(){var o=window.slime;if(typeof o==='function'&&!o.__pk){var f=function(m,t){if(m&&m.pk){drawPk(m,t);return}return o.apply(this,arguments)};f.__pk=1;window.slime=f}})();
 window.__pkFoe=function(){try{var f=(D&&D.st==='fight'&&D.pk&&!D.pk.dead&&D.pk)||(C&&C.pk&&!C.pk.dead&&C.pk)||null;return f}catch(e){return null}};/* [MỚI] đối thủ PK hiện tại (để nút Đánh tự chạy tới) */
 function send(m){
@@ -32665,6 +32664,8 @@ if(!SIM){var _di=0;setInterval(function(){var ok=window.__live&&window.__live.ok
 var CS_FEE=10000,CS_MAX=120,csSeen={},csIdleBusy=0,csIdleAgain=0;
 function csHeroTag(){try{var hs=(typeof HSC==='number'&&HSC>0)?HSC:1,x=h.x,y=h.y-112*hs-24;y=h.y-(window.__rideLift||0)-108*1.034*hs-30;/* [SỬA] thanh máu của mình bám cố định theo chân nhân vật *//* [SỬA PK] xếp phía trên TÊN mình (trước đây thanh máu đè lên tên) */c.save();if(performance.now()-(window.__csHurt||0)<260){c.fillStyle='rgba(255,40,40,.28)';c.beginPath();c.arc(h.x,h.y-48*hs,34*hs,0,7);c.fill()}c.textAlign='center';c.font='bold 11px "Trebuchet MS",sans-serif';
   var r=Math.max(0,Math.min(1,(h.hp||0)/(h.max||S.hp||1)));__hpJ(x-23,y+5,46,7,r,'red',h);c.restore()}catch(e){(self.__E||Object)(e)}}
+/* [SỬA] thanh máu của mình vẽ ngay sau nhân vật của mình, không vẽ ké theo lượt vẽ đối thủ nữa */
+(function(){var d=window.heroDraw;if(typeof d!=='function')return;var f=function(){var r=d.apply(this,arguments);if(window.__csRed&&!window.__odBusy)csHeroTag();return r};try{window.__cpf&&window.__cpf(d,f)}catch(e){(self.__E||Object)(e)}window.heroDraw=f})();
 function csHud(){}/* bỏ ô Cừu sát trên đầu màn hình: chỉ giữ tên và thanh máu */
 function csEnd(msg,col,out,srv){var cc=C;if(!cc||!cc.pk)return;clearInterval(cc.iv);C=null;window.__csRed=0;var e=cc.pk;e.atk=0;e.cd=1e9;e.dead=1;e.vhp=Math.max(0,e.vhp);
  if(cc.did&&!SIM&&!srv){try{dapi('/cs/end',{did:cc.did,out:out||'v'}).catch(function(){})}catch(x){(self.__E||Object)(x)}}
