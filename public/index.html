@@ -16668,8 +16668,8 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
     c.globalAlpha=al*.55;c.strokeStyle='rgba(40,150,255,1)';c.lineWidth=3;path(q);
     c.globalAlpha=al*.95;c.strokeStyle='rgba(235,250,255,1)';c.lineWidth=1.1;path(q)}}
   c.restore()}
- function drawShield(now,loc){var T=SK.t;if(!(T.shield>0))return;
-  var D2=104*(HSC/.9)*(T.ping>0?1.08:1),bl=T.shield<1?(Math.sin(now/70)>0?1:.35):1,cx=loc?0:h.x,cy=loc?0:h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9);
+ function drawShield(now){/* vẽ tại gốc toạ độ: nơi gọi đã translate tới thân nhân vật */var T=SK.t;if(!(T.shield>0))return;
+  var D2=104*(HSC/.9)*(T.ping>0?1.08:1),bl=T.shield<1?(Math.sin(now/70)>0?1:.35):1,cx=0,cy=0;
   if(RC){var hh=D2*RC.height/RC.width;
    c.save();c.globalAlpha=bl;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(RC,cx-D2/2,cy-hh/2,D2,hh);
    c.globalCompositeOperation='lighter';c.globalAlpha=bl*(.18+.1*Math.sin(now/90));c.drawImage(RC,cx-D2/2,cy-hh/2,D2,hh);c.restore()}
@@ -16680,14 +16680,7 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
  __hop('mp:phai-13').skFront=function(now){
   var T0=SK.t,s0=T0.shield,r,on=isP12();if(on)T0.shield=0;/* tắt khiên mặc định ở phái 12 */
   try{r=_sf.apply(this,arguments)}finally{T0.shield=s0}
-  if(on){var oc=c,g=null;
-   try{var cvH=document.getElementById('cvHero'),cvM=document.getElementById('cv');
-    if(0&&cvH&&cvM){/* [SỬA LỆCH KHIÊN] bỏ vẽ sang lớp cvHero */var lw=window.LW||innerWidth,lh=window.LH||innerHeight,d=Math.min(window.devicePixelRatio||1,3);d=Math.min(d,Math.sqrt(4.5e6/(lw*lh)));
-     if(d>cvM.width/lw+.12){
-      var cyy=h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9);
-      c.save();c.translate(h.x,cyy);var m=c.getTransform();c.restore();
-      var R=cvH.width/cvM.width;g=cvH.getContext('2d');g.save();g.setTransform(m.a*R,m.b*R,m.c*R,m.d*R,m.e*R,m.f*R);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=1;g.globalCompositeOperation='source-over'}}}catch(e){if(g){try{g.restore()}catch(e2){(self.__E||Object)(e2)}}g=null}
-   try{if(g){c=g;drawShield(now,1)}else if(SK.t.shield>0){c.save();c.translate(h.x,h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9));try{drawShield(now,1)}finally{c.restore()}}}catch(e){try{c.restore()}catch(e2){(self.__E||Object)(e2)}}finally{c=oc;if(g){try{g.restore()}catch(e3){(self.__E||Object)(e3)}}}}return r};
+  if(on&&SK.t.shield>0){try{c.save();c.translate(h.x,h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9));try{drawShield(now)}finally{c.restore()}}catch(e){(self.__E||Object)(e)}}return r};
  var ICO=null;
  function mkIcon(){if(ICO)return ICO;if(!ok||!RC)return null;
   try{var S=128,cn=document.createElement('canvas');cn.width=cn.height=S;var x=cn.getContext('2d');
@@ -18634,7 +18627,7 @@ window.__R9={send:function(o,s){if(String(window.__CM())!=='mp:phai-9'||!ready()
 var O={is:R.is,add:R.add,lift:R.lift,back:R.back,front:R.front,body9:R.body9};
 /* tên thẻ script lệch 1 số so với phái: thẻ phai9-* là phái 10, ... phai12-* là phái 13 */
 var MODS={'phai-4':['phai4-skills','phai4-spear','phai4-giantspear']};
-var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'];
+var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say','__hop','__hopTruoc','__hopAnh'];
 var CH=['skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'],FN={},ERR={};
 var SHARED_KEYS=['__P12S1','__P12S2','__P12S3'];
 function sayP4(t,x,y,col){if(col==='#9fd8ff')col='#ffe28a';say(t,x,y,col)}
@@ -18655,10 +18648,13 @@ function make(cls){
  var doc={createElement:function(n){return document.createElement(n)},getElementById:function(){return null},querySelectorAll:function(){return[]}};
  var RT={faceA:function(a){if(!a)return;var side=Math.abs(a.x)>=Math.abs(a.y);H.dir=H.adir=side?2:(a.y>0?0:1);if(side)H.face=H.aface=a.x<0},fwd:function(x,y){return[x,y]}};
  var f={skCast:noop,skillStep:noop,skFront:noop,skBack:noop,hit:noop,skTake:noop,skImg:skImg_p4,say:sayP4};
+ /* [SỬA LỆCH KHIÊN] thẻ chiêu chạy cho người khác phải ghi vào hộp RIÊNG, không được đè __hop của chính mình */
+ var HB={},hop=function(k){return HB[k]||(HB[k]={})},hopT=function(k,n){return hop(k)[n]||f[n]};
  MODS[cls].forEach(function(id){var fn=compile(id);if(!fn)return;
   var out=fn.call(window,H,E.SK,{name:'',crit:0,atk:10},E.mons,{x:0,y:0},0,1,{buf:0,hold:false},[[],[],[],[],[]],win,doc,noop,noop,RT,noop,noop,noop,
-   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say);
+   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say,hop,hopT,noop);
   CH.forEach(function(n){f[n]=out[n]})});
+ var B=HB['mp:'+cls]||{};['skCast','skillStep','skFront','skBack'].forEach(function(n){if(B[n])f[n]=B[n]});
  E.f=f;return E}
 function env(p){var c0=String(p.c);if(!p.env||p.env.cls!==c0){try{p.env=make(c0)}catch(e){err('make '+c0,e);p.env=null}}return p.env}
 /* mượn trạng thái skill của người kia cho hàm vẽ thân (phái 13 đọc window.__P12S*), vẽ xong trả lại */
@@ -18741,7 +18737,7 @@ var L=window.__live;if(L&&L.send){var _send=L.send;L.send=function(o){
 var O={is:R.is,add:R.add,lift:R.lift,back:R.back,front:R.front,body9:R.body9};
 /* tên thẻ script lệch 1 số so với phái: thẻ phai9-* là phái 10, ... phai12-* là phái 13 */
 var MODS={'phai-10':['phai10-khien','phai10-skills']};
-var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'];
+var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say','__hop','__hopTruoc','__hopAnh'];
 var CH=['skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'],FN={},ERR={};
 var SHARED_KEYS=['__P12S1','__P12S2','__P12S3'];
 function sayP10(t,x,y,col){if(col==='#9fd8ff')col='#d6a8ff';say(t,x,y,col)}
@@ -18762,10 +18758,13 @@ function make(cls){
  var doc={createElement:function(n){return document.createElement(n)},getElementById:function(){return null},querySelectorAll:function(){return[]}};
  var RT={faceA:function(a){if(!a)return;var side=Math.abs(a.x)>=Math.abs(a.y);H.dir=H.adir=side?2:(a.y>0?0:1);if(side)H.face=H.aface=a.x<0},fwd:function(x,y){return[x,y]}};
  var f={skCast:noop,skillStep:noop,skFront:noop,skBack:noop,hit:noop,skTake:noop,skImg:skImg_p10,say:sayP10};
+ /* [SỬA LỆCH KHIÊN] thẻ chiêu chạy cho người khác phải ghi vào hộp RIÊNG, không được đè __hop của chính mình */
+ var HB={},hop=function(k){return HB[k]||(HB[k]={})},hopT=function(k,n){return hop(k)[n]||f[n]};
  MODS[cls].forEach(function(id){var fn=compile(id);if(!fn)return;
   var out=fn.call(window,H,E.SK,{name:'',crit:0,atk:10},E.mons,{x:0,y:0},0,1,{buf:0,hold:false},[[],[],[],[],[]],win,doc,noop,noop,RT,noop,noop,noop,
-   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say);
+   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say,hop,hopT,noop);
   CH.forEach(function(n){f[n]=out[n]})});
+ var B=HB['mp:'+cls]||{};['skCast','skillStep','skFront','skBack'].forEach(function(n){if(B[n])f[n]=B[n]});
  E.f=f;return E}
 function env(p){var c0=String(p.c);if(!p.env||p.env.cls!==c0){try{p.env=make(c0)}catch(e){err('make '+c0,e);p.env=null}}return p.env}
 /* mượn trạng thái skill của người kia cho hàm vẽ thân (phái 13 đọc window.__P12S*), vẽ xong trả lại */
@@ -18848,7 +18847,7 @@ var L=window.__live;if(L&&L.send){var _send=L.send;L.send=function(o){
 var O={is:R.is,add:R.add,lift:R.lift,back:R.back,front:R.front,body9:R.body9};
 /* tên thẻ script lệch 1 số so với phái: thẻ phai9-* là phái 10, ... phai12-* là phái 13 */
 var MODS={'phai-11':['phai11-khien','phai11-skill3','phai11-skill12']};
-var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'];
+var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say','__hop','__hopTruoc','__hopAnh'];
 var CH=['skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'],FN={},ERR={};
 var SHARED_KEYS=['__P12S1','__P12S2','__P12S3'];
 function sayP11(t,x,y,col){if(col==='#9fd8ff')col='#d6a8ff';say(t,x,y,col)}
@@ -18869,10 +18868,13 @@ function make(cls){
  var doc={createElement:function(n){return document.createElement(n)},getElementById:function(){return null},querySelectorAll:function(){return[]}};
  var RT={faceA:function(a){if(!a)return;var side=Math.abs(a.x)>=Math.abs(a.y);H.dir=H.adir=side?2:(a.y>0?0:1);if(side)H.face=H.aface=a.x<0},fwd:function(x,y){return[x,y]}};
  var f={skCast:noop,skillStep:noop,skFront:noop,skBack:noop,hit:noop,skTake:noop,skImg:skImg_p11,say:sayP11};
+ /* [SỬA LỆCH KHIÊN] thẻ chiêu chạy cho người khác phải ghi vào hộp RIÊNG, không được đè __hop của chính mình */
+ var HB={},hop=function(k){return HB[k]||(HB[k]={})},hopT=function(k,n){return hop(k)[n]||f[n]};
  MODS[cls].forEach(function(id){var fn=compile(id);if(!fn)return;
   var out=fn.call(window,H,E.SK,{name:'',crit:0,atk:10},E.mons,{x:0,y:0},0,1,{buf:0,hold:false},[[],[],[],[],[]],win,doc,noop,noop,RT,noop,noop,noop,
-   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say);
+   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say,hop,hopT,noop);
   CH.forEach(function(n){f[n]=out[n]})});
+ var B=HB['mp:'+cls]||{};['skCast','skillStep','skFront','skBack'].forEach(function(n){if(B[n])f[n]=B[n]});
  E.f=f;return E}
 function env(p){var c0=String(p.c);if(!p.env||p.env.cls!==c0){try{p.env=make(c0)}catch(e){err('make '+c0,e);p.env=null}}return p.env}
 /* mượn trạng thái skill của người kia cho hàm vẽ thân (phái 13 đọc window.__P12S*), vẽ xong trả lại */
@@ -18955,7 +18957,7 @@ var L=window.__live;if(L&&L.send){var _send=L.send;L.send=function(o){
 var O={is:R.is,add:R.add,lift:R.lift,back:R.back,front:R.front,body9:R.body9};
 /* tên thẻ script lệch 1 số so với phái: thẻ phai9-* là phái 10, ... phai12-* là phái 13 */
 var MODS={'phai-12':['phai12-khien','phai12-skill3','phai12-skill2','phai12-skill1']};
-var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'];
+var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say','__hop','__hopTruoc','__hopAnh'];
 var CH=['skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'],FN={},ERR={};
 var SHARED_KEYS=['__P12S1','__P12S2','__P12S3'];
 function sayP12(t,x,y,col){if(col==='#9fd8ff')col='#ffc27a';say(t,x,y,col)}
@@ -18976,10 +18978,13 @@ function make(cls){
  var doc={createElement:function(n){return document.createElement(n)},getElementById:function(){return null},querySelectorAll:function(){return[]}};
  var RT={faceA:function(a){if(!a)return;var side=Math.abs(a.x)>=Math.abs(a.y);H.dir=H.adir=side?2:(a.y>0?0:1);if(side)H.face=H.aface=a.x<0},fwd:function(x,y){return[x,y]}};
  var f={skCast:noop,skillStep:noop,skFront:noop,skBack:noop,hit:noop,skTake:noop,skImg:skImg_p12,say:sayP12};
+ /* [SỬA LỆCH KHIÊN] thẻ chiêu chạy cho người khác phải ghi vào hộp RIÊNG, không được đè __hop của chính mình */
+ var HB={},hop=function(k){return HB[k]||(HB[k]={})},hopT=function(k,n){return hop(k)[n]||f[n]};
  MODS[cls].forEach(function(id){var fn=compile(id);if(!fn)return;
   var out=fn.call(window,H,E.SK,{name:'',crit:0,atk:10},E.mons,{x:0,y:0},0,1,{buf:0,hold:false},[[],[],[],[],[]],win,doc,noop,noop,RT,noop,noop,noop,
-   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say);
+   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say,hop,hopT,noop);
   CH.forEach(function(n){f[n]=out[n]})});
+ var B=HB['mp:'+cls]||{};['skCast','skillStep','skFront','skBack'].forEach(function(n){if(B[n])f[n]=B[n]});
  E.f=f;return E}
 function env(p){var c0=String(p.c);if(!p.env||p.env.cls!==c0){try{p.env=make(c0)}catch(e){err('make '+c0,e);p.env=null}}return p.env}
 /* mượn trạng thái skill của người kia cho hàm vẽ thân (phái 13 đọc window.__P12S*), vẽ xong trả lại */
@@ -19062,7 +19067,7 @@ var L=window.__live;if(L&&L.send){var _send=L.send;L.send=function(o){
 var O={is:R.is,add:R.add,lift:R.lift,back:R.back,front:R.front,body9:R.body9};
 /* tên thẻ script lệch 1 số so với phái: thẻ phai9-* là phái 10, ... phai12-* là phái 13 */
 var MODS={'phai-13':['phai13-shield','phai13-skill3','phai13-skill2','phai13-skill1']};
-var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'];
+var NAMES=['h','SK','S','mons','tg','shake','HM','ATK','SN','window','document','setInterval','__phaiPoll','__RT','lbl','save','atkStart','useStamina','skReady','skAim','skHit','skCast','skillStep','skFront','skBack','hit','skTake','skImg','say','__hop','__hopTruoc','__hopAnh'];
 var CH=['skCast','skillStep','skFront','skBack','hit','skTake','skImg','say'],FN={},ERR={};
 var SHARED_KEYS=['__P12S1','__P12S2','__P12S3'];
 function sayP13(t,x,y,col){if(col==='#9fd8ff')col='#a0d8ff';say(t,x,y,col)}
@@ -19083,10 +19088,13 @@ function make(cls){
  var doc={createElement:function(n){return document.createElement(n)},getElementById:function(){return null},querySelectorAll:function(){return[]}};
  var RT={faceA:function(a){if(!a)return;var side=Math.abs(a.x)>=Math.abs(a.y);H.dir=H.adir=side?2:(a.y>0?0:1);if(side)H.face=H.aface=a.x<0},fwd:function(x,y){return[x,y]}};
  var f={skCast:noop,skillStep:noop,skFront:noop,skBack:noop,hit:noop,skTake:noop,skImg:skImg_p13,say:sayP13};
+ /* [SỬA LỆCH KHIÊN] thẻ chiêu chạy cho người khác phải ghi vào hộp RIÊNG, không được đè __hop của chính mình */
+ var HB={},hop=function(k){return HB[k]||(HB[k]={})},hopT=function(k,n){return hop(k)[n]||f[n]};
  MODS[cls].forEach(function(id){var fn=compile(id);if(!fn)return;
   var out=fn.call(window,H,E.SK,{name:'',crit:0,atk:10},E.mons,{x:0,y:0},0,1,{buf:0,hold:false},[[],[],[],[],[]],win,doc,noop,noop,RT,noop,noop,noop,
-   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say);
+   function(){return true},function(){return true},function(){return E.aim},noop,f.skCast,f.skillStep,f.skFront,f.skBack,f.hit,f.skTake,f.skImg,f.say,hop,hopT,noop);
   CH.forEach(function(n){f[n]=out[n]})});
+ var B=HB['mp:'+cls]||{};['skCast','skillStep','skFront','skBack'].forEach(function(n){if(B[n])f[n]=B[n]});
  E.f=f;return E}
 function env(p){var c0=String(p.c);if(!p.env||p.env.cls!==c0){try{p.env=make(c0)}catch(e){err('make '+c0,e);p.env=null}}return p.env}
 /* mượn trạng thái skill của người kia cho hàm vẽ thân (phái 13 đọc window.__P12S*), vẽ xong trả lại */
