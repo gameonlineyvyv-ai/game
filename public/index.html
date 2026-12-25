@@ -3322,6 +3322,8 @@ cv.addEventListener('pointerdown',e=>{if(JC.mode=='float')jdown(e,true)});
 window.addEventListener('pointermove',e=>{if(JOY.on&&e.pointerId===JOY.id){if(e.cancelable)e.preventDefault();jset(e)}},{passive:false});
 ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,jend));
 window.addEventListener('blur',()=>jend());
+/* [SỬA KẸT CẦN] không còn ngón nào trên màn hình thì chắc chắn thả cần */['touchend','touchcancel'].forEach(t=>window.addEventListener(t,e=>{if(!e.touches.length)jend()},true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)jend()});
 // dự phòng cho cảm ứng (một số trình duyệt điện thoại không gửi pointer events đầy đủ)
 const TA=t=>({pointerId:'t'+t.identifier,clientX:t.clientX,clientY:t.clientY,target:jb});
 function tfind(e){if(!JOY.on||String(JOY.id)[0]!=='t')return null;for(const t of e.changedTouches)if('t'+t.identifier===JOY.id)return t;return null}
@@ -3580,7 +3582,7 @@ function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);w
  if((vx||vy)&&__RT.on()){const _w=__RT.inv(vx,vy);vx=_w[0];vy=_w[1]}/* v84: chuẩn hoá hướng về vector đơn vị trong thế giới game -> tốc độ không phụ thuộc góc camera; lưu lại để bước đi dùng đúng hướng này */{const _m=Math.hypot(vx,vy);if(_m>1e-6){vx/=_m;vy/=_m;window.__mvU={x:vx,y:vy}}else window.__mvU=null}if(vx||vy)tg={x:Math.max(8,Math.min(WW-8,h.x+vx*60)),y:Math.max(GYMIN(),Math.min(GYM,h.y+vy*60))};else if(!JOY.on&&(kx===0&&ky===0)&&KEYS.__was){tg={x:h.x,y:h.y}}KEYS.__was=!!(kx||ky)&&!JOY.on};
  const dt0=Math.min((now-last)/1000||0,.05);last=now;gfxGuard(dt0,now);DTS=dt0;const dt=dt0;/* [MƯỢT v77] dùng dt thật (đã kẹp 0.05) thay vì dt làm mịn */
  autoStep(dt);let dx=tg.x-h.x,dy=tg.y-h.y,d=Math.hypot(dx,dy);if(h.lockT>0&&!h.fly)d=0;/* [v104] đang khựng sau đòn đánh thường */window.__MV=d>4||!!window.__coast;/* [MƯỢT v79] đang đi thì KHÔNG làm tròn camera theo điểm ảnh (làm tròn khi camera chạy = nhân vật rung ±0.5px + nền cuộn bước 3-4px không đều); đứng yên thì làm tròn lại cho nét */
- if(d>4){const SPD=150*(performance.now()<(window.__oslowU||0)?window.__oslowF:1)*(window.__bua?window.__bua.spd():1)*(window.__SPDM||1)*(window.__mtSpd?window.__mtSpd():1)/* [SỬA] bỏ khoá cứng: nhân thêm hệ số % tốc chạy window.__SPDM (Ưng Nộ, Đại Bàng, Lướt...). NHẮC: chỉ sửa đúng chỗ được yêu cầu, KHÔNG xoá/viết lại/dọn code khác */;const __ox=h.x,__oy=h.y;const _U=window.__mvU,_ux=_U?_U.x:dx/d,_uy=_U?_U.y:dy/d;/* v84: GHIM 150 theo cái MẮT THẤY TRÊN MÀN HÌNH. Khi xoay/nghiêng camera, mặt đất bị giãn/nén theo hướng nên cùng tốc độ thật nhìn lại nhanh chậm khác nhau; bù lại đúng hệ số đó (tối đa 2.5 lần để không vù vù khi nghiêng quá thấp) */const _sf=Math.min(__RT.sf(_ux,_uy),2.5),__spv=(h.__sp=Math.min(1,Math.max(.3,h.__sp||0)+dt/.12)),_stp=_U?SPD*__spv*dt*_sf:Math.min(SPD*__spv*dt*_sf,d);window.__lastU=_U?{x:_ux,y:_uy,f:_sf}:null;window.__coast=false;/* [MƯỢT v81] tăng tốc ~0.12s khi bắt đầu đi */h.x+=_ux*_stp;h.y+=_uy*_stp;if(window.__dolaBlock)window.__dolaBlock(__ox,__oy);h.dist=(h.dist||0)+SPD*__spv*dt}else{/* [MƯỢT v81] thả phím/joystick: giảm tốc ~0.1s (trượt thêm vài px) thay vì dừng cái rụp */var __c=window.__lastU;if(__c&&(h.__sp||0)>.02){h.__sp=Math.max(0,h.__sp-dt/.10);var SPD2=150*(window.__bua?window.__bua.spd():1)*(window.__SPDM||1)*(window.__mtSpd?window.__mtSpd():1),st2=SPD2*h.__sp*dt*__c.f,ox2=h.x,oy2=h.y;h.x+=__c.x*st2;h.y+=__c.y*st2;if(window.__dolaBlock)window.__dolaBlock(ox2,oy2);h.dist=(h.dist||0)+SPD2*h.__sp*dt;tg={x:h.x,y:h.y};window.__coast=true}else{h.__sp=0;window.__lastU=null;window.__coast=false}}
+ if(d>4){const SPD=150*(performance.now()<(window.__oslowU||0)?window.__oslowF:1)*(window.__bua?window.__bua.spd():1)*(window.__SPDM||1)*(window.__mtSpd?window.__mtSpd():1)/* [SỬA] bỏ khoá cứng: nhân thêm hệ số % tốc chạy window.__SPDM (Ưng Nộ, Đại Bàng, Lướt...). NHẮC: chỉ sửa đúng chỗ được yêu cầu, KHÔNG xoá/viết lại/dọn code khác */;const __ox=h.x,__oy=h.y;const _U=window.__mvU,_ux=_U?_U.x:dx/d,_uy=_U?_U.y:dy/d;/* v84: GHIM 150 theo cái MẮT THẤY TRÊN MÀN HÌNH. Khi xoay/nghiêng camera, mặt đất bị giãn/nén theo hướng nên cùng tốc độ thật nhìn lại nhanh chậm khác nhau; bù lại đúng hệ số đó (tối đa 2.5 lần để không vù vù khi nghiêng quá thấp) */const _sf=Math.min(__RT.sf(_ux,_uy),2.5),__spv=(h.__sp=Math.min(1,Math.max(.3,h.__sp||0)+dt/.12)),_stp=_U?SPD*__spv*dt*_sf:Math.min(SPD*__spv*dt*_sf,d);window.__lastU=_U?{x:_ux,y:_uy,f:_sf}:null;window.__coast=false;/* [MƯỢT v81] tăng tốc ~0.12s khi bắt đầu đi */h.x+=_ux*_stp;h.y+=_uy*_stp;if(window.__dolaBlock)window.__dolaBlock(__ox,__oy);h.dist=(h.dist||0)+SPD*__spv*dt}else{/* [SỬA TRƯỢT] thả phím/joystick là đứng ngay */h.__sp=0;window.__lastU=null;window.__coast=false}
  h.y=Math.max(GYMIN(),Math.min(GYM,h.y));h.x=Math.max(8,Math.min(WW-8,h.x));
  ctrlGuard(dt);
  skillStep(dt,now);flyStep(dt,d>4);
@@ -18768,9 +18770,17 @@ var SHARED=/^(main|mp:act-[a-z0-9]{1,8}|mp:phai-([1-9]|1[0-3]))$/;/* [MỤC 7] m
 function mapNow(){return String(window.__REALMAP||window.MAPID||'')}
 function hue(s){var x=0;s=String(s||'');for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return x%360}
 function sync(){}/* [MÁY CHỦ LÀ NGUỒN DUY NHẤT] danh sách người chơi do máy chủ gửi qua /live */
-function step(p){var dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
- if(d>260){p.x=p.tx;p.y=p.ty;d=0}else if(d>.5){var k=Math.min(1,.08+d*.0006);p.x+=dx*k;p.y+=dy*k;p.dist=(p.dist||0)+Math.hypot(dx*k,dy*k)}
- p.mv=d>3;if(Math.abs(dx)>2)p.dir=dx>0?1:-1}
+/* [NỘI SUY CÓ BỘ ĐỆM · KIỂU GAME LỚN] vẽ người khác chậm TRE ms, đi đều theo thời gian giữa 2 vị trí đã nhận (không phụ thuộc số khung hình) */
+var TRE=220;
+function step(p){var now=performance.now(),B=p.buf||(p.buf=[{t:now,x:p.x,y:p.y}]),L=B[B.length-1];
+  if(p.tx!==L.x||p.ty!==L.y){
+    if(Math.hypot(p.tx-L.x,p.ty-L.y)>260){B.length=0;B.push({t:now-TRE,x:p.tx,y:p.ty});p.x=p.tx;p.y=p.ty}/* dịch chuyển xa: nhảy thẳng */
+    else{if(now-L.t>300)B.push({t:now-150,x:L.x,y:L.y});/* vừa đứng yên lâu: bắt đầu đi từ đây, không nhảy cóc */
+      B.push({t:now,x:p.tx,y:p.ty})}}
+  var rt=now-TRE;while(B.length>2&&B[1].t<=rt)B.shift();
+  var A=B[0],N=B[1]||A,u=N.t>A.t?Math.max(0,Math.min(1,(rt-A.t)/(N.t-A.t))):1,x=A.x+(N.x-A.x)*u,y=A.y+(N.y-A.y)*u,mx=x-p.x,d=Math.hypot(mx,y-p.y);
+  p.x=x;p.y=y;if(d>.05){p.dist=(p.dist||0)+d;p.mvT=now}
+  p.mv=now-(p.mvT||-1e9)<100;if(Math.abs(mx)>.3)p.dir=mx>0?1:-1}
 
 function remoteFx(p,x,y,a,el){if(!a.s||el>.9)return;var k=el/.9,d=a.f?-1:1,n=parseInt(String(p.c||'').slice(5),10)||1,H=(n*47)%360,R=(typeof HSC==='number'?HSC:.45)/.45,i,q;
  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-k;c.lineCap='round';c.strokeStyle='hsl('+H+',95%,60%)';c.fillStyle='hsl('+H+',95%,70%)';c.lineWidth=4*R;
@@ -35702,7 +35712,15 @@ function mine(){window.__stMine=[];if(!(h.hp>0)){toi.__giu=null;gui([]);return}v
  L=on(toi,L);window.__stMine=L;gui(L);row(h.x,h.y-(h.z||0)-108*PS()-24,L)}
 function foes(){mons.forEach(function(m){if(!m)return;if(m.dead||m.hp<=0){m.__giu=null;return}var L=[];
  if(m.stun>0||m.__stunU>performance.now())L.push('stun');if(m.root>0&&!(m.__stunU>performance.now()))L.push('root');if(m.slow>0||m.slow4>0)L.push('slow');if(m.para>0)L.push('para');if(m.healCut>0)L.push('heal');
- L=on(m,L);var p=window.__RT.map(m.x,m.y);row(p[0],p[1]-(m.boss?150:100),L)})}
+  var pk=laNguoi(m);if(pk)nguoi(m.name,L);
+ L=on(m,L);var p=window.__RT.map(m.x,m.y);row(p[0],p[1]-(m.boss?150:pk?114:100),L)})}
+/* [SỬA KÝ HIỆU PK] đối thủ cừu sát / thách đấu / vận tiêu là NGƯỜI nhưng nằm trong mons: m.stun/m.slow bị xoá ngay sau khi gửi,
+   nên phải lấy khống chế mình đã gây (AP) + khiên, buff do máy người đó gửi (__opP) */
+function laNguoi(m){return !!(m&&m.name&&((m.pk===1&&!m.__pkp)||(m.vtB&&m.pl)))}
+function nguoi(ten,L){var n=performance.now(),p=(window.__opP||{})[ten],s=(p&&p.sks)||{},mien=false;
+  if(p){if(!p.shOff&&(p.shUntil>n||s[4]))L.push('shield');if(s[5]||p.susT>n)L.push('sus');
+    if(p.ic&&n-p.icT<2500){L.push.apply(L,p.ic);mien=p.ic.indexOf('imm')>=0}}
+  var a=AP[ten];if(a&&!mien)for(var k in a)if(k.slice(0,2)!=='t_'&&a[k]>n&&(!p||p.ic===undefined||n-a['t_'+k]<600))L.push(k)}
 var AP={};
 window.__stApplied=function(name,o){var n=performance.now(),a=AP[name]||(AP[name]={});[['stun',o.st],['slow',o.sl],['para',o.pa],['heal',o.hc]].forEach(function(e){if(e[1]>0){a[e[0]]=Math.max(a[e[0]]||0,n+e[1]*1000);a['t_'+e[0]]=n}})};
 /* [GỬI TỨC THÌ] gọi ngay trong khung hình: đổi là gửi liền; còn hiệu ứng thì nhắc lại mỗi giây; hết thì nhắc thêm 3 lần. 'clr' = vừa được giải khống chế */
@@ -35716,7 +35734,8 @@ window.__stClr=function(p){p.stun=0;p.slowT=0;p.paraT=0;p.ccAt=0;var a=AP[p.n];i
 var cho=[],ctxTren=null,lucVe=0;
 function xep(x,y,L){if(c===ctxTren&&performance.now()-lucVe<200)cho.push([x,y,L,c.getTransform()]);else row(x,y,L)}
 function veCho(){var a=cho;cho=[];ctxTren=c;lucVe=performance.now();a.forEach(function(q){c.save();c.setTransform(q[3]);row(q[0],q[1],q[2]);c.restore()})}
-window.__stIco=function(p){try{if(!(p.nt>performance.now()-100)||p.deadUntil>performance.now())return;var L=[],s=p.sks||{};
+window.__stIco=function(p){try{if(!(p.nt>performance.now()-100)||p.deadUntil>performance.now())return;
+  if(mons.some(function(m){return laNguoi(m)&&m.name===p.n&&m.hp>0}))return;/* đã vẽ ở foes(), tránh hiện 2 hàng */var L=[],s=p.sks||{};
  var n=performance.now(),add=function(k){if(I[k]&&L.indexOf(k)<0)L.push(k)};
  if(!p.shOff&&(p.shUntil>n||s[4]))add('shield');if(s[5]||p.susT>n)add('sus');
  if(p.ic&&n-p.icT<2500)p.ic.forEach(add);/* danh sách do máy người đó gửi */
