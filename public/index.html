@@ -6164,12 +6164,13 @@ function starBlock(o,lv){const id=o.id,r=S.equipR[id]||0,sv=(S.equipS||{})[id]||
    const nx=upSt(scaledSt(STAT[id](lv),(S.equipQ||{})[id],id,lv),(S.equipU[id]||0)+(kind==='upg'?1:0),(S.equipR[id]||0)+(kind==='star'?1:0));
    show('<div class="smIc">'+ic+'</div><div>'+nm+'</div>'+(kind==='star'?'':'<div style="color:#1687c8;font-size:12px">'+statText(nx)+'</div>')+'<div>'+title+' <span class="smRate">'+i.from+' → '+i.to+'</span></div>'+(kind==='star'?'<div style="color:#6a3fc0">+1 ô Sao Pha Lê (ô xám — ép sao vào mới có màu)</div>':'')+'<div>Tỉ lệ thành công: <span class="smRate">'+i.p+'%</span></div><div>Cần: '+smCost(i,id)+'</div>',
     [[title,'p',()=>run(1)],['Từ chối','r',close]])}
-  function fx(ok,pre,cb){/* [HIỆU ỨNG MỚI] chiếu hiệu ứng phòng thử 3 giây (mẫu theo bậc đang đập), xong mới hiện bảng kết quả */try{ov.innerHTML='';if(window.ForgeFX){window.ForgeFX.play(kind==='star'?1:0,pre,{ok:ok,icon:ic},cb);return}}catch(e){(self.__E||Object)(e)}cb()}
+  function fx(ok,pre,cb){if(window.ForgeFX&&window.ForgeFX.done&&window.ForgeFX.done(ok,cb))return;/* [HIỆU ỨNG MỚI] chiếu hiệu ứng phòng thử 4 giây (mẫu theo bậc đang đập), xong mới hiện bảng kết quả */try{ov.innerHTML='';if(window.ForgeFX){window.ForgeFX.play(kind==='star'?1:0,pre,{ok:ok,icon:ic},cb);return}}catch(e){(self.__E||Object)(e)}cb()}
   function run(n){const i0=smInfo(id,kind);
    if(!smCan(id,kind)){show('<div class="smIc">'+ic+'</div><div class="smNo">Không đủ nguyên liệu</div><div>Cần: '+smCost(i0,id)+'</div>',[['Đóng','r',close]]);return}
    if(window.__svOn&&window.__svOn()){/* [MÁY CHỦ TÍNH] máy chủ trừ nguyên liệu + tung tỉ lệ; máy chỉ chiếu hiệu ứng */
     smBusy=true;const t0=Date.now();
-    ov.innerHTML='';/* [HIỆU ỨNG MỚI] bỏ khung cũ, chờ máy chủ trả kết quả rồi chiếu hiệu ứng 1 giây */const __wt=setTimeout(function(){if(smBusy&&!ov.firstChild)ov.innerHTML='<div class="smCard">Đang xử lý...</div>'},700);
+    ov.innerHTML='';/* [HIỆU ỨNG MỚI] bỏ khung cũ, chờ máy chủ trả kết quả rồi chiếu hiệu ứng 4 giây */
+    /* tụ lực ngay khi bấm, chờ kết quả */if(window.ForgeFX)window.ForgeFX.play(kind==='star'?1:0,kind==='star'?((S.equipR||{})[id]||0):((S.equipU||{})[id]||0),{wait:true,icon:ic});
     window.__svCall('/sv/equip',{id:id,kind:kind==='star'?'star':'upg',n:n},function(r){
      S.equipU=S.equipU||{};S.equipR=S.equipR||{};S.stones=S.stones||{};
      S.equipU[id]=r.u;S.equipR[id]=r.r;
@@ -6177,7 +6178,7 @@ function starBlock(o,lv){const id=o.id,r=S.equipR[id]||0,sv=(S.equipS||{})[id]||
      S.stones[id]=Math.max(0,(S.stones[id]||0)-r.sp.stone);
      try{apply()}catch(e){(self.__E||Object)(e)}}).then(function(r){
      
-     clearTimeout(__wt);if(!r||!r.ok){smBusy=false;show('<div class="smIc">'+ic+'</div><div class="smNo">'+((r&&r.err)||'Lỗi máy chủ')+'</div>',[['Đóng','r',close]]);return}
+     if(!r||!r.ok){smBusy=false;if(window.ForgeFX)window.ForgeFX.cancel();show('<div class="smIc">'+ic+'</div><div class="smNo">'+((r&&r.err)||'Lỗi máy chủ')+'</div>',[['Đóng','r',close]]);return}
      const __lv=kind==='star'?(S.equipR[id]||0):(S.equipU[id]||0);fx(r.success,Math.max(0,__lv-(r.success?1:0)),function(){fin(r.success,r.done,r.sp)})});
     return}
    smBusy=true;let done=0;const sp={gold:0,gem:0,stone:0};
@@ -35561,9 +35562,9 @@ const SC=[.8,.84,.88,.92,.96,1,1.04,1.08,1.12,1.15];
 const TR={upg:[1,6,0,7,8,2,9,10,11,12].map((b,i)=>({b,s:SC[i]})),star:[4,13,5,14,3,15,16,17,18,19].map((b,i)=>({b,s:SC[i]}))};
 
 
-/* ============ KHUNG CHẠY (bản trong game: phủ kín màn ngang, 3 giây) ============ */
+/* ============ KHUNG CHẠY (bản trong game: phủ kín màn ngang, 4 giây) ============ */
 var root,cv,cv2,box,boxIn,x1,x2,wd=0,SBOX=80;
-var TOTMS=3000,SPL=.42,BT=2.5,TT0=.7,TT1=3.7,TT2=5.3;
+var TOTMS=4000,SPL=.42,BT=2.5,TT0=.7,TT1=3.7,TT2=5.3;
 function mk(){if(root)return;
  var st=document.createElement('style');
  st.textContent='#fgFx{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:10300;overflow:hidden;touch-action:none;background:transparent}'
@@ -35593,9 +35594,9 @@ function result(g){var bt=g.bt;if(bt<.3)return;var p=eo((bt-.3)/.4),ok=P.ok,fs=R
  if(ok){x.font='800 '+Math.round(R*.15)+'px system-ui,sans-serif';x.fillStyle='#ffd98a';x.fillText('✦ '+P.nm+' ✦',cX,ty+fs*1.6)}x.restore()}
 function finish(){if(wd){clearTimeout(wd);wd=0}var p=P;P=null;if(!p)return;R=R0;try{root.style.display='none';x1.clearRect(0,0,cv.width,cv.height);x2.clearRect(0,0,cv2.width,cv2.height);box.style.transform='';box.style.filter='none'}catch(e){}
  if(p.cb){try{p.cb()}catch(e){(self.__E||Object)(e)}}}
-function frame(now){if(!P)return;var real=cl((now-P.t0)/TOTMS);if(real>=1){finish();return}
+function frame(now){if(!P)return;var real=cl((now-P.t0)/P.tot),hold=SPL*TT1/TT2;if(P.wait&&real>hold){P.ex=(real-hold)/SPL*TT2;real=hold}if(real>=1){finish();return}
  var v=real<SPL?real/SPL*TT2:TT2+(real-SPL)/(1-SPL)*BT;
- var g={t:v,fi:sm(v/TT0),u:cl((v-TT0)/(TT1-TT0)),r:cl((v-TT1)/(TT2-TT1)),bt:v-TT2,ok:P.ok};g.B=g.bt>=0;g.e=.6*sm(g.u)+.4*g.r;g.pf=g.r>.82?1-.8*sm((g.r-.82)/.18):1;
+ var g={t:v+P.ex,fi:sm(v/TT0),u:cl((v-TT0)/(TT1-TT0)),r:cl((v-TT1)/(TT2-TT1)),bt:v-TT2,ok:P.ok};g.B=g.bt>=0;g.e=.6*sm(g.u)+.4*g.r;g.pf=g.r>.82?1-.8*sm((g.r-.82)/.18):1;
  var fo=1-sm((real-.84)/.16),sh=(g.u*g.u*2+g.r*g.r*12+(g.B?(P.ok?22:9)*Math.exp(-g.bt*4.5):0))*(.6+.08*P.tn),ox=(Math.random()-.5)*sh,oy=(Math.random()-.5)*sh;
  x=x1;A=1;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='source-over';x.fillStyle='rgba(4,6,14,'+(.82*g.fi*fo).toFixed(3)+')';x.fillRect(0,0,W,H);A=fo;
  x.save();x.translate(ox,oy);x.globalCompositeOperation='lighter';R=Math.min(R0*P.s,H*.34);
@@ -35605,15 +35606,19 @@ function frame(now){if(!P)return;var real=cl((now-P.t0)/TOTMS);if(real>=1){finis
  x=x2;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.save();x.translate(ox,oy);x.globalCompositeOperation='lighter';
  if(g.B){var f=P.ok?Math.exp(-g.bt*6)*.95:Math.exp(-g.bt*8)*.3;x.fillStyle=P.ok?col('255,255,255',f*fo):col('255,60,60',f*fo);x.fillRect(-90,-90,W+180,H+180)}
  result(g);x.restore();x=x1;requestAnimationFrame(frame)}
-/* gọi từ game: ForgeFX.play(0=nâng cấp|1=đúc sao, bậc 0..9 (cấp đang đập), {ok,icon(html),lab,labF}, callback sau ~3 giây) */
+/* gọi từ game: ForgeFX.play(0=nâng cấp|1=đúc sao, bậc 0..9 (cấp đang đập), {ok,icon(html),lab,labF}, callback sau ~4 giây) */
 function play(kd,tr,o,cb){o=o||{};
  try{if(P)finish();mk();kind=kd?1:0;tier=Math.max(0,Math.min(9,tr|0));var T=TR[KD[kind]][tier];cur=T.b;var star=kind===1,n=tier+1;
   root.style.display='block';rs();
-  P={t0:performance.now(),ok:!!o.ok,lab:o.lab||(star?'★'+(n-1)+' → ★'+n:'+'+(n-1)+' → +'+n),labF:o.labF||(star?'Giữ nguyên ★'+(n-1):'Giữ nguyên +'+(n-1)),nm:NM[KD[kind]][tier],tn:tier,s:T.s,bc:ST[cur].c,cb:cb};
+  P={t0:performance.now(),ok:!!o.ok,lab:o.lab||(star?'★'+(n-1)+' → ★'+n:'+'+(n-1)+' → +'+n),labF:o.labF||(star?'Giữ nguyên ★'+(n-1):'Giữ nguyên +'+(n-1)),nm:NM[KD[kind]][tier],tn:tier,s:T.s,bc:ST[cur].c,cb:cb,wait:!!o.wait,ex:0,tot:TOTMS};
   boxIn.innerHTML=o.icon||(star?'🛡️':'🗡️');
-  wd=setTimeout(finish,TOTMS+800);requestAnimationFrame(frame)}
+  wd=setTimeout(finish,o.wait?30000:TOTMS+800);requestAnimationFrame(frame)}
  catch(e){try{(self.__E||Object)(e)}catch(_){}P=null;try{root&&(root.style.display='none')}catch(_){}try{cb&&cb()}catch(_){}}}
-window.ForgeFX={play:play,ms:TOTMS};
+/* có kết quả máy chủ: nổ tiếp từ đoạn đang tụ lực; trả false nếu không còn hiệu ứng đang chờ */
+function done(ok,cb){if(!P||!P.wait)return false;var now=performance.now(),hold=SPL*TT1/TT2,el=now-P.t0;if(el>hold*P.tot){/* đã phải chờ: phần nổ còn lại tối thiểu 1,9 giây */P.tot=Math.max(1900,TOTMS-el)/(1-hold);P.t0=now-hold*P.tot}
+ P.ok=!!ok;P.cb=cb;P.wait=false;clearTimeout(wd);wd=setTimeout(finish,P.tot-(now-P.t0)+800);return true}
+function cancel(){if(P&&P.wait){P.cb=null;finish()}}
+window.ForgeFX={play:play,done:done,cancel:cancel,ms:TOTMS};
 
 })();
 </script>
