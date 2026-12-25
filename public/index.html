@@ -1483,7 +1483,7 @@ body{padding:0;max-width:none;margin:0;overflow:hidden;height:100%}html{height:1
 .bar{flex:1;height:12px;border-radius:9px;background:rgba(0,0,0,.15);overflow:hidden}
 .bar i{display:block;height:100%;width:0;transition:width .2s}
 #hp i{background:#ff5d7a}#xp i{background:#ffc83d}
-canvas{width:100%;height:100%;display:block;border-radius:0;touch-action:none;background:#08080a}
+canvas{width:100%;height:100%;display:block;border-radius:0;touch-action:none}
 p{font-size:13px;opacity:.8;margin:8px 0}
 #wrap{position:fixed;left:0;top:0;width:100vw;height:100vh;touch-action:none;user-select:none;-webkit-user-select:none;transform:none;transform-origin:top left}
 #top{position:absolute;left:64px;top:6px;right:96px;z-index:3;margin:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;font-size:13px}
@@ -6164,7 +6164,7 @@ function starBlock(o,lv){const id=o.id,r=S.equipR[id]||0,sv=(S.equipS||{})[id]||
    const nx=upSt(scaledSt(STAT[id](lv),(S.equipQ||{})[id],id,lv),(S.equipU[id]||0)+(kind==='upg'?1:0),(S.equipR[id]||0)+(kind==='star'?1:0));
    show('<div class="smIc">'+ic+'</div><div>'+nm+'</div>'+(kind==='star'?'':'<div style="color:#1687c8;font-size:12px">'+statText(nx)+'</div>')+'<div>'+title+' <span class="smRate">'+i.from+' → '+i.to+'</span></div>'+(kind==='star'?'<div style="color:#6a3fc0">+1 ô Sao Pha Lê (ô xám — ép sao vào mới có màu)</div>':'')+'<div>Tỉ lệ thành công: <span class="smRate">'+i.p+'%</span></div><div>Cần: '+smCost(i,id)+'</div>',
     [[title,'p',()=>run(1)],['Từ chối','r',close]])}
-  function fx(ok,pre,cb){/* [HIỆU ỨNG MỚI] chiếu hiệu ứng phòng thử 1 giây (mẫu theo bậc đang đập), xong mới hiện bảng kết quả */try{ov.innerHTML='';if(window.ForgeFX){window.ForgeFX.play(kind==='star'?1:0,pre,{ok:ok,icon:ic},cb);return}}catch(e){(self.__E||Object)(e)}cb()}
+  function fx(ok,pre,cb){/* [HIỆU ỨNG MỚI] chiếu hiệu ứng phòng thử 3 giây (mẫu theo bậc đang đập), xong mới hiện bảng kết quả */try{ov.innerHTML='';if(window.ForgeFX){window.ForgeFX.play(kind==='star'?1:0,pre,{ok:ok,icon:ic},cb);return}}catch(e){(self.__E||Object)(e)}cb()}
   function run(n){const i0=smInfo(id,kind);
    if(!smCan(id,kind)){show('<div class="smIc">'+ic+'</div><div class="smNo">Không đủ nguyên liệu</div><div>Cần: '+smCost(i0,id)+'</div>',[['Đóng','r',close]]);return}
    if(window.__svOn&&window.__svOn()){/* [MÁY CHỦ TÍNH] máy chủ trừ nguyên liệu + tung tỉ lệ; máy chỉ chiếu hiệu ứng */
@@ -35561,9 +35561,9 @@ const SC=[.8,.84,.88,.92,.96,1,1.04,1.08,1.12,1.15];
 const TR={upg:[1,6,0,7,8,2,9,10,11,12].map((b,i)=>({b,s:SC[i]})),star:[4,13,5,14,3,15,16,17,18,19].map((b,i)=>({b,s:SC[i]}))};
 
 
-/* ============ KHUNG CHẠY (bản trong game: phủ kín màn ngang, 1 giây) ============ */
+/* ============ KHUNG CHẠY (bản trong game: phủ kín màn ngang, 3 giây) ============ */
 var root,cv,cv2,box,boxIn,x1,x2,wd=0,SBOX=80;
-var TOTMS=1000,SPL=.42,BT=2.5,TT0=.7,TT1=3.7,TT2=5.3;
+var TOTMS=3000,SPL=.42,BT=2.5,TT0=.7,TT1=3.7,TT2=5.3;
 function mk(){if(root)return;
  var st=document.createElement('style');
  st.textContent='#fgFx{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:10300;overflow:hidden;touch-action:none;background:transparent}'
@@ -35605,7 +35605,7 @@ function frame(now){if(!P)return;var real=cl((now-P.t0)/TOTMS);if(real>=1){finis
  x=x2;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.save();x.translate(ox,oy);x.globalCompositeOperation='lighter';
  if(g.B){var f=P.ok?Math.exp(-g.bt*6)*.95:Math.exp(-g.bt*8)*.3;x.fillStyle=P.ok?col('255,255,255',f*fo):col('255,60,60',f*fo);x.fillRect(-90,-90,W+180,H+180)}
  result(g);x.restore();x=x1;requestAnimationFrame(frame)}
-/* gọi từ game: ForgeFX.play(0=nâng cấp|1=đúc sao, bậc 0..9 (cấp đang đập), {ok,icon(html),lab,labF}, callback sau ~1 giây) */
+/* gọi từ game: ForgeFX.play(0=nâng cấp|1=đúc sao, bậc 0..9 (cấp đang đập), {ok,icon(html),lab,labF}, callback sau ~3 giây) */
 function play(kd,tr,o,cb){o=o||{};
  try{if(P)finish();mk();kind=kd?1:0;tier=Math.max(0,Math.min(9,tr|0));var T=TR[KD[kind]][tier];cur=T.b;var star=kind===1,n=tier+1;
   root.style.display='block';rs();
