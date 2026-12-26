@@ -505,7 +505,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-26-g';window.__BUILD=BUILD;
+ var BUILD='2026-12-26-i';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -686,6 +686,21 @@ if(!mobile){
  },250);
 setTimeout(function(){try{finish()}catch(e){}},62000);
 }catch(e){try{var o=document.getElementById('spOv');if(o)o.remove();console.error('splash-mod',e)}catch(_){}}})();
+</script>
+<script id="meo-cho-mod">/* [MẸO LÚC CHỜ TẢI] thêm mới. Sửa/thêm mẹo ở mảng M. Không đụng thời gian tải. Tắt: xoá nguyên thẻ này. */
+(function(){try{
+var M=["Bấm nút 🎯 Đổi mục tiêu để chọn đúng đối thủ trước khi tung chiêu.", "Máu hoặc Ki sắp cạn thì ăn táo để hồi ngay.", "Hết táo? Đến Vườn Táo ở phía đông nhà Sư Phụ để thu hoạch.", "Góp vàng nâng cấp Vườn Táo: vườn dùng chung cho cả server.", "Hết Ki thì không đánh thường được, nhớ giữ Ki khi vào trận khó.", "Mỗi ngày chỉ có 3 tiếng sức lực. Hết sức thì ghé Quán Ăn mua đồ ăn.", "Ở Quán Ăn, 1.000 vàng đổi được 1 phút chơi thêm, cộng dồn và không mất qua ngày.", "Đủ mốc sức mạnh thì tìm Sư Phụ nhận sách kỹ năng.", "Nhận sách rồi nhớ mở trong Hành trang thì mới dùng được chiêu.", "Mỗi môn phái có 5 kỹ năng, hãy luyện đủ cả 5.", "Đánh thường cấp càng cao, khống chế quái càng lâu.", "Gia nhập lãnh địa để nhận lì xì mỗi ngày và dùng kỹ năng bang.", "Có lãnh địa mới được tham gia Vận Tiêu.", "Vận Tiêu có 2 phe: Bang hộ tống xe, Cướp thì tập kích. Đi đông mới chắc ăn.", "Mở mục 📅 Hoạt động để xem việc nên làm hôm nay.", "Tích đủ Năng động 20, 40, 60, 80, 100 để mở rương thưởng vàng.", "Rương Năng động mốc 80 và 100 có thêm mảnh trang bị thú cưỡi.", "Lịch tuần: PK 3 vs 3 vào thứ 2, thứ 3; Vận Tiêu từ thứ 4 đến Chủ nhật.", "Anh Hào Lôi Đài có 5 bậc, thắng từng đối thủ để nhận rương.", "Quái đầu tiên mỗi ngày rơi Ngọc xanh, nhớ nhặt trong 2 phút.", "Hạ boss có cơ hội rơi thú cưng theo bạn chiến đấu.", "Boss thế giới xuất hiện theo đợt, rủ tổ đội đi săn cho nhanh.", "Lập tổ đội tối đa 4 người để cùng nhau đi hoạt động.", "Đường xa trên bản đồ 34 tỉnh? Dùng vé xe, nhanh hơn chạy bộ nhiều lần.", "Xe tím rồng nhanh gấp 4 lần chạy bộ và dùng không giới hạn lượt.", "Đủ sức mạnh thì qua cổng đảo để khám phá Hoàng Sa và Trường Sa.", "Sao pha lê Vàng giúp nhận thêm 5% vàng.", "Sao pha lê Hồng hút máu, Xanh Nước Biển hút Ki theo sát thương gây ra.", "Sao pha lê Đen phản lại 5% sát thương bạn phải nhận.", "Đồ để không hết chỗ? Cất vào rương ở nhà của bạn.", "Giao dịch: xem kỹ đồ của đối phương sau khi họ khóa rồi hãy đồng ý.", "Thách đấu có đặt cược vàng, lượng sức mình trước khi nhận lời.", "Nhớ mở Hộp thư ✉️ để nhận quà được gửi tới.", "Vào Cài đặt để chỉnh cỡ nút, độ trong suốt và vị trí nút cho vừa tay.", "Trong Cài đặt có thể bật chạm vào màn hình để nhân vật tự chạy tới.", "Nhạc to quá? Kéo thanh âm lượng trong Cài đặt."];
+var i=Math.floor(Math.random()*M.length),t=Date.now();
+var st=document.createElement('style');st.textContent='.meoCho{margin:0 auto 10px;max-width:640px;padding:0 12px;color:#fff3cc;font:600 clamp(11px,2.9vmin,15px)/1.35 system-ui,sans-serif;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 5px #000;pointer-events:none}.meoCho b{color:#ffd84a}';
+document.documentElement.appendChild(st);
+function ve(){
+ if(Date.now()-t>=5000){t=Date.now();i=(i+1)%M.length}
+ var L=document.querySelectorAll('#spOv .bx,#acctCover .ldBox,#ldMapOv .ldBox,#spGate .ldBox,#acLobby .ldBox');
+ for(var k=0;k<L.length;k++){var d=L[k].querySelector('.meoCho');
+  if(!d){d=document.createElement('div');d.className='meoCho';d.innerHTML='<b>Mẹo:</b> <span></span>';L[k].insertBefore(d,L[k].firstChild)}
+  var s=d.lastChild;if(s.textContent!==M[i])s.textContent=M[i]}}
+ve();setInterval(ve,300);
+}catch(e){}})();
 </script>
 
 <script id="bo-dang-nhap">/* [NỘI TẠI v194] mặc định = không đổi gì; module noitai-mod ghi đè 2 hàm này. __NB(i,f): nhân tương đối hiệu ứng f của kỹ năng i (0..4) theo dòng nội tại kỹ năng đó · __NF(i): hệ số 1+v/100 */window.__NB=function(i,f){return f};window.__NF=function(i){return 1};</script>
@@ -34455,21 +34470,6 @@ var AR=document.createElement('div');AR.id='skArrow';AR.innerHTML='<i>➤</i>Sư
  function covered(){return !window.__shieldOff&&on(COV)&&!on(KEEP)}
  EV.forEach(function(n){window.addEventListener(n,function(e){try{if(!covered())return;e.stopImmediatePropagation();if(n.indexOf('touch')===0&&e.cancelable)e.preventDefault()}catch(x){}},true)})
 }catch(e){try{console.error('khien-cham',e)}catch(_){}}})();
-</script>
-<script id="meo-cho-mod">/* [MẸO LÚC CHỜ TẢI] thêm mới. Sửa/thêm mẹo ở mảng M. Không đụng thời gian tải. Tắt: xoá nguyên thẻ này. */
-(function(){try{
-var M=["Bấm nút 🎯 Đổi mục tiêu để chọn đúng đối thủ trước khi tung chiêu.", "Máu hoặc Ki sắp cạn thì ăn táo để hồi ngay.", "Hết táo? Đến Vườn Táo ở phía đông nhà Sư Phụ để thu hoạch.", "Góp vàng nâng cấp Vườn Táo: vườn dùng chung cho cả server.", "Hết Ki thì không đánh thường được, nhớ giữ Ki khi vào trận khó.", "Mỗi ngày chỉ có 3 tiếng sức lực. Hết sức thì ghé Quán Ăn mua đồ ăn.", "Ở Quán Ăn, 1.000 vàng đổi được 1 phút chơi thêm, cộng dồn và không mất qua ngày.", "Đủ mốc sức mạnh thì tìm Sư Phụ nhận sách kỹ năng.", "Nhận sách rồi nhớ mở trong Hành trang thì mới dùng được chiêu.", "Mỗi môn phái có 5 kỹ năng, hãy luyện đủ cả 5.", "Đánh thường cấp càng cao, khống chế quái càng lâu.", "Gia nhập lãnh địa để nhận lì xì mỗi ngày và dùng kỹ năng bang.", "Có lãnh địa mới được tham gia Vận Tiêu.", "Vận Tiêu có 2 phe: Bang hộ tống xe, Cướp thì tập kích. Đi đông mới chắc ăn.", "Mở mục 📅 Hoạt động để xem việc nên làm hôm nay.", "Tích đủ Năng động 20, 40, 60, 80, 100 để mở rương thưởng vàng.", "Rương Năng động mốc 80 và 100 có thêm mảnh trang bị thú cưỡi.", "Lịch tuần: PK 3 vs 3 vào thứ 2, thứ 3; Vận Tiêu từ thứ 4 đến Chủ nhật.", "Anh Hào Lôi Đài có 5 bậc, thắng từng đối thủ để nhận rương.", "Quái đầu tiên mỗi ngày rơi Ngọc xanh, nhớ nhặt trong 2 phút.", "Hạ boss có cơ hội rơi thú cưng theo bạn chiến đấu.", "Boss thế giới xuất hiện theo đợt, rủ tổ đội đi săn cho nhanh.", "Lập tổ đội tối đa 4 người để cùng nhau đi hoạt động.", "Đường xa trên bản đồ 34 tỉnh? Dùng vé xe, nhanh hơn chạy bộ nhiều lần.", "Xe tím rồng nhanh gấp 4 lần chạy bộ và dùng không giới hạn lượt.", "Đủ sức mạnh thì qua cổng đảo để khám phá Hoàng Sa và Trường Sa.", "Sao pha lê Vàng giúp nhận thêm 5% vàng.", "Sao pha lê Hồng hút máu, Xanh Nước Biển hút Ki theo sát thương gây ra.", "Sao pha lê Đen phản lại 5% sát thương bạn phải nhận.", "Đồ để không hết chỗ? Cất vào rương ở nhà của bạn.", "Giao dịch: xem kỹ đồ của đối phương sau khi họ khóa rồi hãy đồng ý.", "Thách đấu có đặt cược vàng, lượng sức mình trước khi nhận lời.", "Nhớ mở Hộp thư ✉️ để nhận quà được gửi tới.", "Vào Cài đặt để chỉnh cỡ nút, độ trong suốt và vị trí nút cho vừa tay.", "Trong Cài đặt có thể bật chạm vào màn hình để nhân vật tự chạy tới.", "Nhạc to quá? Kéo thanh âm lượng trong Cài đặt."];
-var i=Math.floor(Math.random()*M.length),t=Date.now();
-var st=document.createElement('style');st.textContent='.meoCho{margin:0 auto 10px;max-width:640px;padding:5px 12px;border-radius:10px;background:rgba(8,8,14,.72);border:1px solid #8a7137;color:#fff3cc;font:600 clamp(11px,2.9vmin,15px)/1.35 system-ui,sans-serif;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}.meoCho b{color:#ffd84a}';
-document.documentElement.appendChild(st);
-function ve(){
- if(Date.now()-t>=5000){t=Date.now();i=(i+1)%M.length}
- var L=document.querySelectorAll('#spOv .bx,#acctCover .ldBox,#ldMapOv .ldBox,#spGate .ldBox,#acLobby .ldBox');
- for(var k=0;k<L.length;k++){var d=L[k].querySelector('.meoCho');
-  if(!d){d=document.createElement('div');d.className='meoCho';d.innerHTML='<b>Mẹo:</b> <span></span>';L[k].insertBefore(d,L[k].firstChild)}
-  var s=d.lastChild;if(s.textContent!==M[i])s.textContent=M[i]}}
-ve();setInterval(ve,300);
-}catch(e){}})();
 </script>
 <style id="v110-hide-icons">/* [v110] Ẩn icon Đổi/thêm môn phái (👥). */#clsNew{display:none!important}</style>
 
