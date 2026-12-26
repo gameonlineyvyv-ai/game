@@ -35922,16 +35922,17 @@ window.__stIco=function(p){try{if(!(p.nt>performance.now()-100)||p.deadUntil>per
 var f=skFront;skFront=function(now){var r=f.apply(this,arguments);try{foes();veCho();mine()}catch(e){(window.__E||Object)(e)}return r};
 })();
 </script>
-<script id="vien-nut">/* Vien day hoa van cho nut ky nang (tru nut danh thuong). Tat: xoa the nay. */
+<script id="vien-nut">/* XANH TUOI. Vien mau 1: vang ngoc, tru nut danh thuong. Tat: xoa the nay. */
 (function(){
-var g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bd"/><stop offset=".35" stop-color="#e6b34a"/><stop offset=".65" stop-color="#9a641b"/><stop offset="1" stop-color="#f7d57a"/></linearGradient></defs><circle cx="50" cy="50" r="44" stroke="url(#g)" stroke-width="10"/><circle cx="50" cy="50" r="49" stroke="#4a2a08" stroke-width="2"/><circle cx="50" cy="50" r="38.5" stroke="#4a2a08" stroke-width="2"/><circle cx="50" cy="50" r="44" stroke="#6b400f" stroke-width="3" stroke-dasharray="1.5 10" />';
-for(var a=45;a<360;a+=90)g+='<g transform="rotate('+a+' 50 50)"><path d="M38 7Q44 9 50 2Q56 9 62 7Q56 14 50 12Q44 14 38 7Z" fill="url(#g)" stroke="#4a2a08"/></g>';
-for(a=0;a<360;a+=90)g+='<g transform="rotate('+a+' 50 50)"><path d="M50 0L57 7L50 14L43 7Z" fill="url(#g)" stroke="#4a2a08" stroke-width="1.2"/><circle cx="50" cy="7" r="3" fill="#35b6ff" stroke="#0b4f8a"/></g>';
+var g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs><circle r="43" stroke="url(#g)" stroke-width="10"/><circle r="48.5" stroke="#2a1806" stroke-width="2"/><circle r="37.5" stroke="#2a1806" stroke-width="2"/>';
+for(var a=0;a<360;a+=90)g+='<g transform="rotate('+a+')"><path d="M0 -56L9 -45L0 -36L-9 -45Z" fill="url(#g)" stroke="#4a2a08"/><circle cy="-45" r="4" fill="#35b6ff"/></g>';
 g+='</svg>';
 var st=document.createElement('style');
 st.textContent='.skb:not(.atkb){border-width:0!important}.skb:not(.atkb)>em.skvien{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;background:url("data:image/svg+xml,'+encodeURIComponent(g)+'") center/100% 100% no-repeat}.skb:not(.atkb)>b,.skb:not(.atkb)>s{z-index:3}';
 document.head.appendChild(st);
-function gan(){var L=document.querySelectorAll('.skb:not(.atkb)'),i,e;for(i=0;i<L.length;i++){if(!L[i].querySelector(':scope>em.skvien')){e=document.createElement('em');e.className='skvien';L[i].appendChild(e)}}}
-gan();setInterval(gan,700);
+var cho=0;
+function gan(){cho=0;var L=document.getElementsByClassName('skb'),i,x,c,co,e;for(i=0;i<L.length;i++){x=L[i];if(x.classList.contains('atkb'))continue;co=0;for(c=x.firstElementChild;c;c=c.nextElementSibling)if(c.className==='skvien')co=1;if(!co){e=document.createElement('em');e.className='skvien';x.appendChild(e)}}}
+new MutationObserver(function(){if(!cho){cho=1;setTimeout(gan,200)}}).observe(document.documentElement,{childList:true,subtree:true});
+gan();
 })();
 </script>
