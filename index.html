@@ -505,7 +505,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-26-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-26-c';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -7865,9 +7865,9 @@ function armSplit(key,a2,s2){
    c.fillStyle='rgba(255,205,120,'+al+')';c.beginPath();c.arc(px,py,1.6+(i%3)*.7,0,6.2832);c.fill()}
   c.restore()}
  function drawEagle(now){try{drawSummonFront(now)}catch(e){(self.__E||Object)(e)}if(!EG.on)return;var im=SI.eagle;if(!im||!im.naturalWidth)return;
-  var PS=(1.034)*(HSC/.9),ty=NV.y-(NV.z||0)-126*PS+Math.sin(now/350)*6,tx=NV.x+((NV===h?(h.atkT>0?h.aface:h.face):NV.face)?24:-24);
+  var PS=(1.034)*(HSC/.9),ty=NV.y-(NV.z||0)-165*PS+Math.sin(now/350)*6,tx=NV.x+((NV===h?(h.atkT>0?h.aface:h.face):NV.face)?24:-24);
   EG.x=tx;EG.y+=(ty-EG.y)*.12;
-  var fi=((now/80)|0)%8,w=104*PS,hh=w*EAG.h/EAG.w;
+  var fi=((now/80)|0)%8,hh=165*PS/* đại bàng Susano cao bằng Susano phái 5 */,w=hh*EAG.w/EAG.h;
   var ea=(EG.s>=0&&EG.s<.8)?Math.max(0,(EG.s-.2)/.6):1;c.save();c.globalAlpha=ea;c.translate(EG.x,EG.y);c.scale((NV.face?-1:1)*(.7+.3*ea),.7+.3*ea);c.imageSmoothingQuality='high';
   c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(0,hh*.55,w*.3,5,0,0,7);c.fill();
   c.drawImage(im,(fi%4)*EAG.w,((fi/4)|0)*EAG.h,EAG.w,EAG.h,-w/2,-hh/2,w,hh);c.restore()}
@@ -8650,7 +8650,7 @@ window.__g3={
    if(!ready())return;
   x+=(fl?1:-1)*45*sc;/* dich Susano ra xa nhan vat de khong bi che */
   var T=performance.now()/1000;y-=(Math.sin(T*1000/270)*1.6+Math.sin(T*1000/610)*.6)*sc;rot=0;/* bu do nhun/lac cua noi dung goc: than dung yen */
-  var Hs=243*sc,Ws=Hs*D.w/D.h,by=y+47.5*sc+4*sc-9*sc,a=Math.max(0,Math.min(1,al));/* (SUA) nang Susano len 1 chut */
+  var Hs=165*sc/* Susano cao bằng phái 5 */,Ws=Hs*D.w/D.h,by=y+47.5*sc+4*sc-9*sc,a=Math.max(0,Math.min(1,al));/* (SUA) nang Susano len 1 chut */
   c.save();c.translate(Math.round(x*DPR)/DPR,Math.round(by*(cv.height/H))/(cv.height/H));c.scale(fl?1:-1,1);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   var dw=Ws,dh=Hs,oy=-dh*.86;
@@ -9533,7 +9533,7 @@ window.__g3={
  var D={"w":382,"h":520,"frames":["assets/268_16c183af.webp","assets/269_58f51c3e.webp","assets/270_65354389.webp","assets/271_db28b947.webp","assets/272_19be580c.webp","assets/273_1b6600f9.webp","assets/274_8becd4e2.webp","assets/275_14aa22cf.webp","assets/276_af460c19.webp","assets/277_4d858235.webp","assets/278_d94754fe.webp","assets/279_e4e38811.webp","assets/280_953d7e38.webp","assets/281_f6728c19.webp","assets/282_e6675e62.webp","assets/283_1d4b08a0.webp","assets/284_c2150d86.webp","assets/285_aae7825a.webp","assets/286_2fe5daae.webp","assets/287_a6ecbb1e.webp","assets/288_957f6581.webp","assets/289_6629d541.webp","assets/290_2d618c52.webp","assets/291_bea475ce.webp","assets/292_fd54d36e.webp","assets/293_e4e4498a.webp","assets/294_86903991.webp","assets/295_05063b47.webp","assets/296_3d06095a.webp","assets/297_5f6f42b9.webp","assets/298_69659066.webp","assets/299_0f7e575a.webp","assets/300_883fd12d.webp","assets/301_0c84bad7.webp","assets/302_52c6a81b.webp","assets/303_08153d25.webp","assets/304_420f9408.webp","assets/305_a3506635.webp","assets/306_8acbdbab.webp","assets/307_f96a848f.webp","assets/308_19e74089.webp","assets/309_88055e1c.webp","assets/310_fda07c7b.webp","assets/311_8991720d.webp","assets/312_a17f14bc.webp","assets/313_a7ab85e0.webp","assets/314_d8a3ff90.webp","assets/315_eaa07c90.webp","assets/316_5d1b63bd.webp","assets/317_be028373.webp","assets/318_77a107b6.webp","assets/319_a22217d8.webp","assets/320_d45a6935.webp","assets/321_abc6fd8b.webp","assets/322_8b233ffe.webp","assets/323_627f6dfe.webp","assets/324_3749d564.webp","assets/325_545b10c2.webp","assets/326_0ae0b079.webp","assets/327_611f691e.webp"]};
  var IM=[],ok=0,N=D.frames.length;
  D.frames.forEach(function(u,i){var im=new Image();im.onload=function(){ok++};im.src=u;IM[i]=im});
- var HH=160,FPS=12,PER=2*(N-1),FACE_LEFT=true,BRIGHT=1.14,GLOW=.2;
+ var HH=165/* Susano cao bằng phái 5 */,FPS=12,PER=2*(N-1),FACE_LEFT=true,BRIGHT=1.14,GLOW=.2;
  var PC={},PK='';
  function prescale(k,tw,th){
   var key=tw+'x'+th;if(PK!==key){PC={};PK=key}
@@ -9966,7 +9966,7 @@ var _sf5=__hopTruoc('mp:phai-6','skFront');
  var D={w:704,h:723,u:"assets/img_99faa5c24b.webp"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP5(){return String(window.__CM())==='mp:phai-6'}
- var HS=240,FEET=.885,HALO=[.537,.177,.114,.030],STAFF=[.244,.343];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.885,HALO=[.537,.177,.114,.030],STAFF=[.244,.343];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
@@ -11185,7 +11185,7 @@ var _sf5=__hopTruoc('mp:phai-6','skFront');
  var D={"w":606,"h":780,"u":"assets/img_d75c2a8a83.webp","A":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.99,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.99,1.0,0.98,0.93,0.83,0.99,0.66,0.42,0.98,1.0,1.0,1.0,1.0,1.0,0.82,0.36,0.83,0.36,0.14,0.08,0.48,0.21,0.2,0.96,1.0,1.0,1.0,1.0,0.94,0.16,0.09,0.07,0.05,0.07,0.18,0.01,0.18,0.57,0.44,0.85,1.0,1.0,1.0,0.93,0.13,0.02,0.0,0.0,0.0,0.0,0.01,0.14,0.01,0.06,0.7,1.0,1.0,1.0,0.72,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.12,0.83,1.0,1.0,1.0,0.86,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.85,1.0,1.0,1.0,0.87,0.09,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.07,0.71,1.0,1.0,0.98,0.45,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.11,0.26,0.96,1.0,0.67,0.06,0.0,0.01,0.13,0.01,0.0,0.0,0.0,0.0,0.0,0.05,0.11,0.92,1.0,0.12,0.0,0.0,0.36,0.23,0.06,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.95,1.0,0.16,0.0,0.04,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.29,0.97,1.0,0.8,0.5,0.09,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.74,1.0,1.0,1.0,0.98,0.25,0.0,0.0,0.07,0.04,0.0,0.0,0.0,0.0,0.0,0.37,0.99,1.0,1.0,0.97,0.37,0.04,0.0,0.1,0.17,0.0,0.0,0.02,0.0,0.0,0.25,0.97,1.0,1.0,0.81,0.03,0.0,0.04,0.15,0.01,0.0,0.0,0.06,0.03,0.0,0.05,0.84,1.0,1.0,0.95,0.56,0.63,0.8,0.61,0.02,0.07,0.04,0.01,0.29,0.09,0.07,0.68,1.0,1.0,1.0,1.0,1.0,1.0,0.81,0.2,0.06,0.23,0.13,0.75,0.79,0.77,0.98,1.0],"cells":"000000101111100000111111111100111111111111001111111111110011111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100001111111001","pts":[[0.908,0.857],[0.911,0.238],[0.917,0.786],[0.097,0.812],[0.846,0.315],[0.324,0.158],[0.374,0.143],[0.835,0.333],[0.812,0.049],[0.903,0.836],[0.288,0.175],[0.06,0.453],[0.051,0.498],[0.896,0.804],[0.372,0.14],[0.847,0.352],[0.054,0.436],[0.059,0.45],[0.844,0.348],[0.89,0.814],[0.756,0.085],[0.88,0.237],[0.043,0.488],[0.098,0.781],[0.859,0.349],[0.386,0.142],[0.826,0.178],[0.837,0.334],[0.407,0.098],[0.325,0.14],[0.118,0.814],[0.312,0.173],[0.079,0.808],[0.308,0.147],[0.907,0.83],[0.893,0.809],[0.855,0.315],[0.048,0.491],[0.114,0.791],[0.852,0.339],[0.886,0.811],[0.042,0.478],[0.299,0.179],[0.39,0.11],[0.034,0.869],[0.098,0.822],[0.913,0.834],[0.314,0.167],[0.822,0.159],[0.276,0.932],[0.899,0.819],[0.853,0.355],[0.838,0.288],[0.938,0.888],[0.115,0.813],[0.853,0.358],[0.278,0.17],[0.85,0.359],[0.861,0.333],[0.851,0.313],[0.118,0.824],[0.891,0.816],[0.074,0.846],[0.321,0.165]],"m":"assets/img_4b3748626d.png"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP6(){return String(window.__CM())==='mp:phai-7'}
- var HS=218,FEET=.94,EYE=[[.297,.437],[.359,.433]],CORE=[.410,.550],ORB=[.566,.443];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.94,EYE=[[.297,.437],[.359,.433]],CORE=[.410,.550],ORB=[.566,.443];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
@@ -12409,7 +12409,7 @@ function bksDraw(p,lx,ly){if(window.__P8_BKSEQ===false||BKS.ok<BKS.im.length)ret
 </script>
 <script id="phai9-susano">
 (function(){
- var SRC="assets/emb_1e6c455935.webp",IW=640,IH=501,FEET=.985,HS=178;
+ var SRC="assets/emb_1e6c455935.webp",IW=640,IH=501,FEET=.985,HS=146/* x1,13 = 165, cao bằng phái 5 */;
 var FR=["assets/emb_498e128e5a.webp","assets/emb_eb2c5279c2.webp","assets/emb_5450f9cc1e.webp","assets/emb_a7324784af.webp","assets/emb_3be017e1d0.webp","assets/emb_0b45857ed3.webp","assets/emb_3c923c6da3.webp","assets/emb_588a8e495e.webp","assets/emb_c033fe24da.webp","assets/emb_8d126c0b5f.webp","assets/emb_7d8e53302e.webp","assets/emb_1a69fe3cec.webp","assets/emb_72ae8f4e78.webp","assets/emb_a19a5d7834.webp","assets/emb_175d3d57d0.webp","assets/emb_9220988a85.webp","assets/emb_627fe15655.webp","assets/emb_92aa649190.webp","assets/emb_33ea497109.webp","assets/emb_1c8dc7ef60.webp","assets/emb_f10e3b2a28.webp","assets/emb_a08a8b69bc.webp","assets/emb_254b39cddf.webp","assets/emb_497340087c.webp","assets/emb_5cc37cc819.webp","assets/emb_917cb43471.webp"];/* (SỬA) 3 khung chiến thần 3D theo hướng nhân vật: [0]=mặt trước · [1]=lưng · [2]=ngang (quay sang phải, code lật khi nhân vật quay trái) */
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=SRC;
  function isP8(){return String(window.__CM())==='mp:phai-9'}
@@ -13624,7 +13624,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
  var D={w:728,h:760,u:"assets/emb_0e1a2197d3.webp"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP9(){return String(window.__CM())==='mp:phai-10'}
- var HS=215,FEET=.972,SKULL=[0.2955, 0.2137],FACE=[0.5059, 0.1868];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.972,SKULL=[0.2955, 0.2137],FACE=[0.5059, 0.1868];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
@@ -13727,7 +13727,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
  var D={w:710,h:880,u:"assets/emb_c943985e08.webp"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP9(){return String(window.__CM())==='mp:phai-11'}
- var HS=215,FEET=.972,SKULL=[0.662, 0.453],FACE=[0.600, 0.276];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.972,SKULL=[0.662, 0.453],FACE=[0.600, 0.276];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
@@ -13850,7 +13850,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
  var D={w:942,h:1085,u:"assets/emb_ca84e96963.webp"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP11(){return String(window.__CM())==='mp:phai-12'}
- var HS=226,FEET=.972,AXF=.404,CHEST=[0.337,0.334],FACE=[0.388,0.217],FISTL=[0.101,0.617],FISTR=[0.643,0.549];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.972,AXF=.404,CHEST=[0.337,0.334],FACE=[0.388,0.217],FISTL=[0.101,0.617],FISTR=[0.643,0.549];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
@@ -15999,7 +15999,7 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
  var D={w:900,h:1109,u:"assets/t_8943b52d8fc5.webp"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP12(){return String(window.__CM())==='mp:phai-13'}
- var HS=226,FEET=.985,AXF=.52,CHEST=[0.478,0.334],FACE=[0.493,0.18],FISTL=[0.167,0.587],FISTR=[0.778,0.58];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.985,AXF=.52,CHEST=[0.478,0.334],FACE=[0.493,0.18],FISTL=[0.167,0.587],FISTR=[0.778,0.58];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
@@ -20835,7 +20835,7 @@ window.__R7J={
  var D={"w":822,"h":770,"u":"assets/img_23f9db4287.webp","A":[1.0,1.0,1.0,1.0,1.0,0.88,0.78,0.71,0.71,0.88,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.91,0.58,0.42,0.35,0.35,0.64,0.95,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.77,0.31,0.09,0.05,0.07,0.39,0.75,0.94,1.0,1.0,1.0,1.0,1.0,1.0,0.97,0.62,0.16,0.0,0.0,0.0,0.16,0.42,0.68,0.95,1.0,1.0,1.0,1.0,1.0,0.9,0.46,0.07,0.0,0.0,0.0,0.01,0.12,0.4,0.74,0.98,1.0,1.0,1.0,0.96,0.87,0.38,0.01,0.0,0.0,0.0,0.0,0.0,0.14,0.46,0.85,1.0,1.0,0.89,0.69,0.64,0.38,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.24,0.75,1.0,0.86,0.59,0.35,0.27,0.25,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.76,1.0,0.66,0.25,0.07,0.04,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.36,0.85,1.0,0.54,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.48,0.92,1.0,0.41,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.26,0.67,0.98,1.0,0.48,0.08,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.23,0.74,1.0,1.0,0.66,0.36,0.2,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,0.75,1.0,1.0,0.9,0.71,0.5,0.11,0.0,0.0,0.0,0.0,0.0,0.0,0.05,0.42,0.86,1.0,1.0,1.0,0.97,0.7,0.23,0.0,0.0,0.0,0.0,0.0,0.03,0.22,0.59,0.96,1.0,1.0,1.0,1.0,0.84,0.43,0.08,0.0,0.0,0.0,0.05,0.25,0.53,0.82,1.0,1.0,1.0,1.0,1.0,0.97,0.66,0.22,0.03,0.08,0.16,0.3,0.58,0.83,0.99,1.0,1.0,1.0,1.0,1.0,1.0,0.84,0.45,0.29,0.4,0.51,0.65,0.87,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.97,0.76,0.66,0.76,0.85,0.93,1.0,1.0,1.0,1.0,1.0,1.0],"cells":"010000000111001111111111110011111111111110111111111111111111111111111011111111111111111111111111111111111111111111111111111111011111111111110111111111111100111111111111001111111111110111111111111101111111111111011111111111110011111111111000000111111000","pts":[[0.541,0.116],[0.589,0.955],[0.816,0.606],[0.712,0.726],[0.35,0.391],[0.785,0.714],[0.629,0.939],[0.618,0.94],[0.783,0.401],[0.791,0.691],[0.069,0.181],[0.714,0.751],[0.127,0.436],[0.052,0.29],[0.71,0.691],[0.337,0.383],[0.712,0.744],[0.759,0.244],[0.45,0.982],[0.265,0.794],[0.732,0.736],[0.668,0.038],[0.682,0.903],[0.341,0.413],[0.067,0.195],[0.704,0.738],[0.79,0.723],[0.763,0.843],[0.617,0.877],[0.771,0.845],[0.105,0.421],[0.083,0.439],[0.072,0.452],[0.512,0.894],[0.331,0.871],[0.686,0.779],[0.071,0.339],[0.782,0.839],[0.125,0.16],[0.349,0.295],[0.067,0.299],[0.517,0.844],[0.096,0.431],[0.074,0.214],[0.344,0.253],[0.619,0.906],[0.752,0.884],[0.327,0.87],[0.111,0.386],[0.794,0.431],[0.307,0.816],[0.071,0.44],[0.08,0.351],[0.077,0.17],[0.811,0.732],[0.473,0.878],[0.073,0.365],[0.47,0.886],[0.648,0.935],[0.8,0.326]],"m":"assets/img_39262688fb.png"};
  var IM=new Image(),ok=false;IM.onload=function(){ok=true};IM.src=D.u;
  function isP7(){return String(window.__CM())==='mp:phai-8'}
- var HS=190,FEET=.90,EYE=[[.429,.372],[.487,.363]],CORE=[.447,.537],ORB=[.502,.498];
+ var HS=165/* Susano cao bằng phái 5 */,FEET=.90,EYE=[[.429,.372],[.487,.363]],CORE=[.447,.537],ORB=[.502,.498];
  var PC=null,PK='',SW=null;
  function pre(tw,th){
   var key=tw+'x'+th;if(PK===key&&PC)return PC;
