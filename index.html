@@ -25371,59 +25371,6 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
 }catch(err){try{console.error('city-shops',err)}catch(_){(self.__E||Object)(_)}}})();
 </script>
 
-<script id="bg-baked">/* [NỀN DỰNG SẴN] [NHẮC CLAUDE: CHỈ THÊM ĐOẠN NÀY + 2 CHỖ NHỎ TRONG ISO0.bg – KHÔNG XOÁ/VIẾT LẠI/DỌN CODE KHÁC]
-   Map chính: đọc mảnh nền đã dựng sẵn từ assets/bg/b_<cột>_<hàng>.webp (mỗi file = khối 4x4 mảnh, mỗi mảnh 448px) thay vì dựng bằng code lúc chạy → hết khựng khi chạy vào vùng mới.
-   Khối nào chưa tải xong / thiếu file / map khác → tự dùng cách dựng cũ (không hỏng). Tắt hẳn: window.__NOBAKED=1 trước đoạn này. */
-(function(){try{
-if(window.__NOBAKED)return;
-var B=4,SZ=448,MAXB=8,MAXP=3,BL={},pend=0,nready=0;/* [SỬA] tải cùng lúc 2 → 3 file (MAXP) */
-function onMain(){return String(window.__REALMAP||window.MAPID||'')==='main'&&typeof window.__bkSig==='function'&&window.__bkSig()===2}
-function evict(){while(nready>MAXB){var ok=null,ou=1e18;for(var k in BL){var e=BL[k];if(e.st===2&&e.u<ou){ou=e.u;ok=k}}if(!ok)return;if(performance.now()-ou<1500)return;try{BL[ok].bm.close()}catch(x){}delete BL[ok];nready--}}
-function load(bi,bj){var k=bi+'_'+bj,e=BL[k];if(e)return e;if(pend>=MAXP)return null;
- e=BL[k]={bm:null,st:1,u:performance.now()};pend++;
- fetch('assets/bg/b_'+k+'.webp').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){pend--;e.bm=bm;e.st=2;e.u=performance.now();nready++;evict()},function(){pend--;e.st=3});
- return e}
-var pcx=null,pcy=0,pvx=0,pvy=0;
-function ptick(){try{if(!onMain()){pcx=null;return}
- var zz=(window.H||450)/450,TSb=zz<3?(window.BG_TILE||512):1536,BW=4*TSb;
- var cx=(window.CAM||0)+(window.W||800)/2,cy=(window.CAMY||0)+(window.H||450)/2;
- if(pcx!==null){var dx=cx-pcx,dy=cy-pcy;if(Math.abs(dx)<600&&Math.abs(dy)<600){pvx=pvx*.6+dx*.4;pvy=pvy*.6+dy*.4}else{pvx=pvy=0}}
- pcx=cx;pcy=cy;
- if(pend>=MAXP-1||nready>=MAXB-1)return;
- var sp=Math.hypot(pvx,pvy),L=1.6*5;/* pv = px mỗi 200ms → 1,6s = 8 nhịp */
- L=8;var fx=cx+pvx*L,fy=cy+pvy*L;
- var list=[[fx,fy]];
- if(sp>.5){var ux=pvx/sp,uy=pvy/sp;list.push([cx+ux*BW*.6,cy+uy*BW*.6])}
- for(var q=0;q<list.length;q++){var bi=Math.floor(list[q][0]/BW),bj=Math.floor(list[q][1]/BW);if(bi<0||bj<0)continue;
-  var k=bi+'_'+bj;if(BL[k])continue;if(pend>=MAXP-1)return;load(bi,bj);BL[k]&&(BL[k].p=1)}
-}catch(x){}}
-setInterval(ptick,200);
-var rdW0=0,rdS=0,rdL=0;
-function rdy(){try{/* [LOÁT ĐỦ MỚI VÀO MAP] NHẮC AI SỬA FILE: KHÔNG rút ngắn thời gian chờ, KHÔNG thêm hẹn giờ tự mở màn tải */var _n=performance.now();if(_n-rdL>2000)rdW0=0;rdL=_n;var om=onMain();/* [SỬA] map khác (không có khối dựng sẵn) cũng phải chờ hết mảnh xanh: nền dựng bằng code từng lát nên nháy xanh 1-2s */
- var zz=(window.H||450)/450,TSb=zz<3?(window.BG_TILE||512):1536,BW=4*TSb;
- var x0=window.CAM||0,y0=window.CAMY||0,x1=x0+(window.W||800),y1=y0+(window.H||450);
- try{var RT=window.__RT;if(RT&&RT.on&&RT.on()){RT.upd();var sx0=RT.hx-x0,sy0=RT.hy-y0,xs=[0,(window.W||800),(window.W||800),0],ys=[0,0,(window.H||450),(window.H||450)],mnx=1e18,mxx=-1e18,mny=1e18,mxy=-1e18;
-  for(var q=0;q<4;q++){var vx=xs[q]-sx0,vy=ys[q]-sy0,wx=RT.hx+RT.ia*vx+RT.ic*vy,wy=RT.hy+RT.ib*vx+RT.id*vy;if(wx<mnx)mnx=wx;if(wx>mxx)mxx=wx;if(wy<mny)mny=wy;if(wy>mxy)mxy=wy}
-  if(isFinite(mnx+mxx+mny+mxy)){x0=mnx-120;x1=mxx+120;y0=mny-120;y1=mxy+120}}}catch(x){}
- var bi0=Math.max(0,Math.floor(x0/BW)),bi1=Math.max(0,Math.floor(x1/BW)),bj0=Math.max(0,Math.floor(y0/BW)),bj1=Math.max(0,Math.floor(y1/BW));
- var ok=true,now=performance.now();
- if(om)for(var bj=bj0;bj<=bj1;bj++)for(var bi=bi0;bi<=bi1;bi++){
-  var e=load(bi,bj);if(!e){ok=false;continue}
-  if(e.st===1&&now-e.u<4000)ok=false}
- var fr=window.__bgGrnT&&now-window.__bgGrnT<500;/* đang có khung vẽ nền gần đây */
- if(ok&&fr&&window.__bgGrn>0)ok=false;
- if(!ok)rdS=0;else if(fr){rdS++;if(rdS<3)ok=false}/* cần 3 lần kiểm tra liên tiếp (~0,3s) không còn mảnh xanh */
- if(ok){rdW0=0;return true}
- if(!rdW0)rdW0=now;
- if(now-rdW0>40000){rdW0=0;return true}
- return false}catch(x){return true}}
-window.__bgBaked={
- ready:rdy,
- state:function(i,j){if(i<0||j<0||!onMain())return 0;var e=load(i>>2,j>>2);if(!e)return 1;return e.st===2?2:(e.st===3||performance.now()-e.u>4000)?0:1},/* 0=không có, 1=đang tải, 2=sẵn */
- draw:function(c,i,j,x,y,w){if(i<0||j<0||!onMain())return false;var e=load(i>>2,j>>2);if(!e||e.st!==2)return false;e.u=performance.now();c.drawImage(e.bm,(i&3)*SZ,(j&3)*SZ,SZ,SZ,x,y,w,w);return true},
- has:function(i,j){if(i<0||j<0||!onMain())return false;var k=(i>>2)+'_'+(j>>2),e=BL[k];if(!e){if(nready<MAXB)load(i>>2,j>>2);return true}return e.st!==3}};
-}catch(e){try{console.error('bg-baked',e)}catch(_){}}})();
-</script>
 <script id="gl-persp">
 (function(){try{
 
