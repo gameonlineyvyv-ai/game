@@ -505,7 +505,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-27-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-27-c';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -35871,10 +35871,17 @@ window.__stIco=function(p){try{if(!(p.nt>performance.now()-100)||p.deadUntil>per
 var f=skFront;skFront=function(now){var r=f.apply(this,arguments);try{foes();veCho();mine()}catch(e){(window.__E||Object)(e)}return r};
 })();
 </script>
-<script id="vien-nut">/* Vien vang om NGOAI nut (dung box-shadow nen khong bi nut cat mat), tru nut danh thuong. Tat: xoa the nay. */
+<script id="vien-nut">/* XANH TUOI. Vien mau 1: vang ngoc, tru nut danh thuong. Tat: xoa the nay. */
 (function(){
+var g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs><circle r="52" stroke="url(#g)" stroke-width="5"/><circle r="55" stroke="#2a1806" stroke-width="1.5"/><circle r="49" stroke="#2a1806" stroke-width="1.5"/>';
+for(var a=0;a<360;a+=90)g+='<g transform="rotate('+a+')"><path d="M0 -56L6 -50L0 -43L-6 -50Z" fill="url(#g)" stroke="#4a2a08"/><circle cy="-50" r="2.8" fill="#35b6ff"/></g>';
+g+='</svg>';
 var st=document.createElement('style');
-st.textContent='.skb:not(.atkb){border-width:0;box-shadow:0 0 0 1.5px #2a1806,0 0 0 4px #f3cf6a,0 0 0 5px #b07a20,0 0 0 6.5px #2a1806,0 4px 10px 5px rgba(0,0,0,.35)}';
+st.textContent='.skb:not(.atkb){border-width:0!important}.skb:not(.atkb)>em.skvien{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;background:url("data:image/svg+xml,'+encodeURIComponent(g)+'") center/100% 100% no-repeat}.skb:not(.atkb)>b,.skb:not(.atkb)>s{z-index:3}';
 document.head.appendChild(st);
+var cho=0;
+function gan(){cho=0;var L=document.getElementsByClassName('skb'),i,x,c,co,e;for(i=0;i<L.length;i++){x=L[i];if(x.classList.contains('atkb'))continue;co=0;for(c=x.firstElementChild;c;c=c.nextElementSibling)if(c.className==='skvien')co=1;if(!co){e=document.createElement('em');e.className='skvien';x.appendChild(e)}}}
+new MutationObserver(function(){if(!cho){cho=1;setTimeout(gan,200)}}).observe(document.documentElement,{childList:true,subtree:true});
+gan();
 })();
 </script>
