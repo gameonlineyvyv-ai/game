@@ -21984,7 +21984,7 @@ function buildRock3D(o){
    c.strokeStyle='rgba(60,50,30,.18)';c.lineWidth=1;
    for(var yy=Math.floor((y0-(x0+W)*.0125)/48)*48;yy<y0+H+48;yy+=48){c.beginPath();c.moveTo(x0,yy+x0*.0125);c.lineTo(x0+W,yy+(x0+W)*.0125);c.stroke()}
    if(!far&&bordNear(x0,y0,W,H)){c.lineCap='round';c.lineJoin='round';c.setLineDash([.1,7]);c.strokeStyle='rgba(60,52,40,.55)';c.lineWidth=8;c.stroke(BORD);c.strokeStyle='#8f8a7e';c.lineWidth=6;c.stroke(BORD);c.setLineDash([.1,13]);c.strokeStyle='#cfc9ba';c.lineWidth=3.2;c.stroke(BORD);c.setLineDash([]);c.lineCap='butt';}/* v29: ảnh nền xa bỏ viền chấm */
-   c.save();c.clip(VNP);c.fillStyle=far?(dirtAvg()||[])[0]||'#6c9f46':'#5a9448';c.fillRect(x0-2,y0-2,W+4,H+4);if(!(DIRT[0]&&DIRT[0].complete&&DIRT[0].naturalWidth)&&window.__rokTerrain)window.__rokTerrain(c,x0,y0,W,H,far);
+   c.save();c.clip(VNP);c.fillStyle=far?(dirtAvg()||[])[0]||'#7aa250':'#7aa250';c.fillRect(x0-2,y0-2,W+4,H+4);if(!(DIRT[0]&&DIRT[0].complete&&DIRT[0].naturalWidth)&&window.__rokTerrain)window.__rokTerrain(c,x0,y0,W,H,far);
    var r0=Math.floor(y0/32)-1,r1=Math.ceil((y0+H)/32)+1;
    if(far){/* v29: ảnh nền xa — ô thô 256×128, tô khối màu (không drawImage từng mảnh) → ít hơn ~16 lần việc */
     var fr0=Math.floor(y0/128)-1,fr1=Math.ceil((y0+H)/128)+1,fk0=Math.floor(x0/256)-1,fk1=Math.ceil((x0+W)/256)+1;
@@ -22013,6 +22013,7 @@ function buildRock3D(o){
       window.__dpTex=tv}
      c.save();c.globalCompositeOperation='overlay';c.fillStyle='rgba(70,190,30,.5)';c.fillRect(x0-2,y0-2,W+4,H+4);c.globalCompositeOperation='source-over';
      c.fillStyle=c.createPattern(window.__dpTex,'repeat');c.fillRect(x0-2,y0-2,W+4,H+4);
+      c.fillStyle=window.__coTuoi||'rgba(126,210,80,.38)';c.fillRect(x0-2,y0-2,W+4,H+4);/* [CỎ TƯƠI] lớp phủ xanh tươi. Tươi hơn: tăng .38 lên .5 · Nhạt hơn: giảm còn .25 */
      /*__nau*/if(!window.__rokNoBrown){var nau=new Path2D(),cham=new Path2D(),nr,nk;
       for(nr=Math.floor(y0/32)-4;nr<=Math.ceil((y0+H)/32)+4;nr++){var ny=nr*32,nx0=(nr&1)*64;
        for(nk=Math.floor((x0-nx0)/128)-2;nk<=Math.ceil((x0+W-nx0)/128)+2;nk++){var nx=nk*128+nx0;
@@ -25395,7 +25396,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
    var fresh=!cvs;if(fresh){cvs=document.createElement('canvas');cvs.width=cvs.height=sz}
    var g=cvs.getContext('2d',{alpha:false});
    if(!fresh){g.setTransform(1,0,0,1,0,0);g.lineCap='butt';g.lineJoin='miter';g.miterLimit=10;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-   g.setTransform(1,0,0,1,0,0);var __so=STALE&&STALE.get(i+','+j);if(__so&&__so.cv&&__so.cv!==cvs&&__so.cv.width>0){g.drawImage(__so.cv,0,0,sz,sz)}else{g.fillStyle='#4f8f46';g.fillRect(0,0,sz,sz)}
+   g.setTransform(1,0,0,1,0,0);var __so=STALE&&STALE.get(i+','+j);if(__so&&__so.cv&&__so.cv!==cvs&&__so.cv.width>0){g.drawImage(__so.cv,0,0,sz,sz)}else{g.fillStyle='#7aa250';g.fillRect(0,0,sz,sz)}
    var bp=Math.ceil(sz/NBAND);
    return {cv:cvs,g:g,ok:false,t:now,n:rn,bad:false,okA:true,done:0,nb:Math.ceil(sz/bp),bp:bp,sz:sz,k:k,w:w,bx:i*TS-PD,by:j*TS-PD}}
   function tstep(t,dl){var g=t.g;
@@ -25415,11 +25416,11 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
     key=i+','+j;t=TC.get(key);
     var rn=0;if(t&&t.done>=t.nb&&!t.ok&&(t.n||0)<2&&now-t.t>(__ldUp()?350:2500)&&built<1&&performance.now()-t0<8){rn=(t.n||0)+1;(STALE||(STALE=new Map())).set(key,t);STT=performance.now();t=null}/* [HẾT NHÁY XANH] giữ mảnh cũ làm nền tạm lúc dựng lại, không tái chế khung vẽ rồi tô xanh *//* mảnh dựng khi ảnh đất chưa nạp xong → dựng lại 1 lần */
     if(!t&&window.__bgBaked&&window.__bgBaked.draw(c,i,j,i*TS-PD,j*TS-PD,w))continue;/* [NHẮC CLAUDE: chỉ thêm dòng này – dùng mảnh nền dựng sẵn nếu có] */
-    if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
+    if(!t&&window.__bgBaked&&window.__bgBaked.state(i,j)===1){window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#7aa250';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}/* mảnh dựng sẵn đang tải: chờ, không tự vẽ ~900 lệnh */
     if(!t){
      if(built<(__bo?99:2)&&performance.now()-t0<(__bo?bud+25:12)){
       t=tb(i,j,sz,w,k,now,rn);built++;window.__tbv=(window.__tbv|0)+1}
-     else{window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#4f8f46';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}}
+     else{window.__bgG0++;if(!__bgStale(c,key,i,j,w)){c.fillStyle='#7aa250';c.fillRect(i*TS,j*TS,TS+1,TS+1)}continue}}
     if(t.done<t.nb){tstep(t,t0+bud);if(t.done<t.nb){incV=true;window.__bgG0++}}
     TC.delete(key);TC.set(key,t);
     c.drawImage(t.cv,i*TS-PD,j*TS-PD,w,w)}
@@ -25470,7 +25471,7 @@ if(window.__GLBG_ON!==1){return}/* [TẮT WEBGL NỀN] không tạo canvas/textu
  +' vec2 tc=(uOrg+vec2(g.x,g.y*uKy)*uDen)/uTS;\n'
  +' vec4 tn=texture(uTex,tc);\n'
  +' vec2 wp=(uHero+vec2(g.x,g.y*uKy))/uMap;\n'
- +' vec4 av=textureLod(uTex,uOrg/uTS,8.);/*[XOÁ VÒNG XANH] màu nền xa = màu đất QUANH NHÂN VẬT (trước: trung bình cả vòng, lẫn nước biển nên ra màu xanh ngọc)*/vec3 fr=mix(vec3(.626,.619,.438),av.rgb/max(av.a,.02),step(.05,av.a));if(uFarOn>.5)fr=texture(uFar,wp).rgb;/*[BỎ VIỀN MỜ] màu nền xa = màu trung bình của nền chi tiết (không còn ảnh nền xa bị nhòe)*/\n'
+ +' vec4 av=textureLod(uTex,uOrg/uTS,8.);/*[XOÁ VÒNG XANH] màu nền xa = màu đất QUANH NHÂN VẬT (trước: trung bình cả vòng, lẫn nước biển nên ra màu xanh ngọc)*/vec3 fr=mix(vec3(.478,.635,.314),av.rgb/max(av.a,.02),step(.05,av.a));if(uFarOn>.5)fr=texture(uFar,wp).rgb;/*[BỎ VIỀN MỜ] màu nền xa = màu trung bình của nền chi tiết (không còn ảnh nền xa bị nhòe)*/\n'
  +' float ins=step(0.,wp.x)*step(wp.x,1.)*step(0.,wp.y)*step(wp.y,1.);\n'
  +' fr=mix(vec3(.153,.47,.69),fr,ins);\n'
  +' vec3 fcol=mix(fr,uGrd,uActG);/*v30: màu đất giống nền gần (trước là xanh lá chói)*/\n'
