@@ -505,7 +505,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-26-i';window.__BUILD=BUILD;
+ var BUILD='2026-12-27-b';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -22014,6 +22014,7 @@ function buildRock3D(o){
      c.save();c.globalCompositeOperation='overlay';c.fillStyle='rgba(70,190,30,.5)';c.fillRect(x0-2,y0-2,W+4,H+4);c.globalCompositeOperation='source-over';
      c.fillStyle=c.createPattern(window.__dpTex,'repeat');c.fillRect(x0-2,y0-2,W+4,H+4);
       c.fillStyle=window.__coTuoi||'rgba(126,210,80,.38)';c.fillRect(x0-2,y0-2,W+4,H+4);/* [CỎ TƯƠI] lớp phủ xanh tươi. Tươi hơn: tăng .38 lên .5 · Nhạt hơn: giảm còn .25 */
+      c.globalCompositeOperation='multiply';c.fillStyle='rgb(228,244,216)';c.fillRect(x0-2,y0-2,W+4,H+4);c.globalCompositeOperation='source-over';/* [CỎ TƯƠI 3] đậm màu cỏ cho khớp ảnh mẫu, xoá dòng này để về như cũ */
      /*__nau*/if(!window.__rokNoBrown){var nau=new Path2D(),cham=new Path2D(),nr,nk;
       for(nr=Math.floor(y0/32)-4;nr<=Math.ceil((y0+H)/32)+4;nr++){var ny=nr*32,nx0=(nr&1)*64;
        for(nk=Math.floor((x0-nx0)/128)-2;nk<=Math.ceil((x0+W-nx0)/128)+2;nk++){var nx=nk*128+nx0;
@@ -25493,7 +25494,7 @@ if(window.__GLBG_ON!==1){return}/* [TẮT WEBGL NỀN] không tạo canvas/textu
  +' float cl=sin(X*5.+dh*.021)*sin(X*2.1-dh*.017+1.3);sc+=vec3(.14)*smoothstep(.25,.95,cl)*smoothstep(60.,150.,dh)*(1.-t*.35);\n'
  +' sc=mix(sc,vec3(1.,.95,.84),(1.-smoothstep(0.,70.,dh))*.3);}\n'
  +' col=mix(col,sc,step(den0,eps));\n'
- +' float lu=dot(col,vec3(.299,.587,.114));col=mix(vec3(lu),col,1.4);col=clamp((col-.5)*1.1+.52,0.,1.);/*v84: tăng màu nền: 1.4 = độ đậm màu, 1.1 = tương phản*/\n'
+ +' float lu=dot(col,vec3(.299,.587,.114));col=mix(vec3(lu),col,1.4);col=clamp((col-.5)*1.1+.52,0.,1.); col.g=mix(col.g,max(col.g,min(col.r*1.5,.75)),smoothstep(0.,.08,col.g-col.r)*smoothstep(.08,.16,col.g-col.b));/*[CO TUOI 2] keo co xam o-liu ve xanh tuoi; doi 1.5 thanh 1.6 de tuoi hon*//*v84: tăng màu nền: 1.4 = độ đậm màu, 1.1 = tương phản*/\n'
   +' if(uVT>.5){col=mix(col,uFog,(1.-smoothstep(0.,.5,s))*.45*step(eps,den0));col*=vec3(1.05,1.02,.95);}\n oc=vec4(col,1.);\n}';
  function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('shader: '+gl.getShaderInfoLog(s));return s}
  function buildGL(){
@@ -35870,17 +35871,10 @@ window.__stIco=function(p){try{if(!(p.nt>performance.now()-100)||p.deadUntil>per
 var f=skFront;skFront=function(now){var r=f.apply(this,arguments);try{foes();veCho();mine()}catch(e){(window.__E||Object)(e)}return r};
 })();
 </script>
-<script id="vien-nut">/* XANH TUOI. Vien mau 1: vang ngoc, tru nut danh thuong. Tat: xoa the nay. */
+<script id="vien-nut">/* Vien vang om NGOAI nut (dung box-shadow nen khong bi nut cat mat), tru nut danh thuong. Tat: xoa the nay. */
 (function(){
-var g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs><circle r="43" stroke="url(#g)" stroke-width="10"/><circle r="48.5" stroke="#2a1806" stroke-width="2"/><circle r="37.5" stroke="#2a1806" stroke-width="2"/>';
-for(var a=0;a<360;a+=90)g+='<g transform="rotate('+a+')"><path d="M0 -56L9 -45L0 -36L-9 -45Z" fill="url(#g)" stroke="#4a2a08"/><circle cy="-45" r="4" fill="#35b6ff"/></g>';
-g+='</svg>';
 var st=document.createElement('style');
-st.textContent='.skb:not(.atkb){border-width:0!important}.skb:not(.atkb)>em.skvien{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;background:url("data:image/svg+xml,'+encodeURIComponent(g)+'") center/100% 100% no-repeat}.skb:not(.atkb)>b,.skb:not(.atkb)>s{z-index:3}';
+st.textContent='.skb:not(.atkb){border-width:0;box-shadow:0 0 0 1.5px #2a1806,0 0 0 4px #f3cf6a,0 0 0 5px #b07a20,0 0 0 6.5px #2a1806,0 4px 10px 5px rgba(0,0,0,.35)}';
 document.head.appendChild(st);
-var cho=0;
-function gan(){cho=0;var L=document.getElementsByClassName('skb'),i,x,c,co,e;for(i=0;i<L.length;i++){x=L[i];if(x.classList.contains('atkb'))continue;co=0;for(c=x.firstElementChild;c;c=c.nextElementSibling)if(c.className==='skvien')co=1;if(!co){e=document.createElement('em');e.className='skvien';x.appendChild(e)}}}
-new MutationObserver(function(){if(!cho){cho=1;setTimeout(gan,200)}}).observe(document.documentElement,{childList:true,subtree:true});
-gan();
 })();
 </script>
