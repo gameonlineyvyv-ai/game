@@ -18990,7 +18990,8 @@ function shards(n,front,q,fa,HS){var N=9,i;for(i=0;i<N;i++){var a=i/N*6.283+.3,s
   var r=(30+(i%3)*20+q*38)*HS,e=Math.min(1,q/.2);e=1-(1-e)*(1-e);var h=(46+(i%3)*18)*HS*e,w=(7+(i%2)*2)*HS,al=Math.min(1,fa*1.5),lean=Math.cos(a)*7*HS;
   shard(n.tx+Math.cos(a)*r,n.ty+sn*r*.4,w,h,lean,al,HS)}}
 function back(){var n=SK.ng;if(!n)return;var t=n.t,HS=HSC/.9,fa=t<.05?0:Math.min(1,(t-.05)/.25)*(t>1.15?Math.max(0,1-(t-1.15)/.35):1);
- c.save();c.globalCompositeOperation='lighter';
+ c.save();/* quầng đêm lót dưới để trăng và sóng chém không chìm trên nền sáng */glow(n.tx,n.ty-70*HS,230*HS,180*HS,'14,50,160',.85*fa);
+  c.globalCompositeOperation='lighter';
  if(fa>0){var mx=n.tx+(n.left?-1:1)*18*HS,my=n.ty-165*HS-Math.sin(t*2.2)*3,R=40*HS*(.85+.15*fa);
   var ba=t<.6?Math.max(0,(t-.3)/.3)*.2:Math.max(0,.4*(1-(t-.6)/.55));
   if(ba>0){[[12,46,1],[6,24,1.6]].forEach(function(w){var g=c.createLinearGradient(n.tx-w[1]*HS,0,n.tx+w[1]*HS,0);g.addColorStop(0,'rgba(150,215,255,0)');g.addColorStop(.5,'rgba(190,232,255,'+Math.min(.55,ba*w[2])+')');g.addColorStop(1,'rgba(150,215,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(mx-w[0]*HS,my+20*HS);c.lineTo(mx+w[0]*HS,my+20*HS);c.lineTo(n.tx+w[1]*HS,n.ty);c.lineTo(n.tx-w[1]*HS,n.ty);c.closePath();c.fill()});glow(n.tx,n.ty,60*HS,22*HS,'140,205,255',ba*.9)}
@@ -35873,7 +35874,7 @@ var f=skFront;skFront=function(now){var r=f.apply(this,arguments);try{foes();veC
 </script>
 <script id="vien-nut">/* XANH TUOI. Vien mau 1: vang ngoc, tru nut danh thuong. Tat: xoa the nay. */
 (function(){
-var g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs><circle r="52" stroke="url(#g)" stroke-width="5"/><circle r="55" stroke="#2a1806" stroke-width="1.5"/><circle r="49" stroke="#2a1806" stroke-width="1.5"/>';
+var g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs><circle r="50.5" stroke="url(#g)" stroke-width="8"/><circle r="55" stroke="#2a1806" stroke-width="1.5"/><circle r="46" stroke="#2a1806" stroke-width="1.5"/>';
 for(var a=0;a<360;a+=90)g+='<g transform="rotate('+a+')"><path d="M0 -56L6 -50L0 -43L-6 -50Z" fill="url(#g)" stroke="#4a2a08"/><circle cy="-50" r="2.8" fill="#35b6ff"/></g>';
 g+='</svg>';
 var st=document.createElement('style');
