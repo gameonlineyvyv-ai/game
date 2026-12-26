@@ -495,7 +495,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-25-c';window.__BUILD=BUILD;
+ var BUILD='2026-12-26-a';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -22856,7 +22856,7 @@ G.M3D_MON={T:T,build:build,KS:KS};
   var _sd2=spawnDummies;spawnDummies=function(){var r=_sd2.apply(this,arguments);try{spawnVN()}catch(e){(self.__E||Object)(e)}return r};
   try{spawnVN()}catch(e){(self.__E||Object)(e)}
 /* [THÚ MỚI] 68 sprite: 8 hướng × 12 khung (đứng 0 · đi 1-4 · đánh 5-8 · chết 9-11), ô 256px */
-window.__THU=(function(){var TOP=[52, 91, 80, 87, 51, 82, 77, 75, 56, 89, 45, 41, 41, 57, 76, 68, 111, 71, 95, 95, 54, 72, 74, 83, 88, 61, 78, 84, 49, 47, 47, 68, 87, 51, 61, 71, 73, 65, 43, 58, 74, 43, 53, 77, 83, 72, 55, 78, 86, 58, 58, 76, 48, 65, 66, 80, 81, 46, 50, 85, 70, 90, 52, 64, 64, 63, 81, 72],FLY=[0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],S=0,CELL=256,D=140,K=D/256,cache={},dead=[],seen=new WeakMap();
+window.__THU=(function(){var TOP=[52, 91, 80, 87, 51, 82, 77, 75, 56, 89, 45, 41, 41, 57, 76, 68, 111, 71, 95, 95, 54, 72, 74, 83, 88, 61, 78, 84, 49, 47, 47, 68, 87, 51, 61, 71, 73, 65, 43, 58, 74, 43, 53, 77, 83, 72, 55, 78, 86, 58, 58, 76, 48, 65, 66, 80, 81, 46, 50, 85, 70, 90, 52, 64, 64, 63, 81, 72],FLY=[0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],S=0,CELL=256,D=98,K=D/256,cache={},dead=[],seen=new WeakMap();
  function sheet(L){var e=cache[L];if(!e){var im=new Image();im.src='assets/thu/'+(L<10?'0':'')+L+'.webp';e=cache[L]={im:im,at:0};
    var ks=Object.keys(cache),now=performance.now();if(ks.length>8){ks.sort(function(a,b){return cache[a].at-cache[b].at});for(var i=0;i<ks.length-8;i++)if(ks[i]!=L&&now-cache[ks[i]].at>5000){cache[ks[i]].im.src='';delete cache[ks[i]]}}}
   e.at=performance.now();return e.im.complete&&e.im.naturalWidth?e.im:null}
