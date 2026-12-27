@@ -35678,9 +35678,9 @@ function villagePath(c,x0,y0,W,H){var v=village(),R=780;if(!window.__dpY||window
  c.lineCap='round';c.lineJoin='round';[['rgba(95,120,40,.45)',66],['#6d6a2e',60],['#b39358',52],['#cfb377',42],['rgba(236,214,160,.55)',18]].forEach(function(q){c.strokeStyle=q[0];c.lineWidth=q[1];c.stroke(path)});c.restore()}
 /* cây, nhà sàn, dừa nước... xếp theo chiều sâu; chừa trống quanh thành phố và làng */
 function village(){if(vill)return vill;var cm=city('Cà Mau'),tx=(104.78-101.7)*V.PXLON,ty=(23.95-8.62)*V.PXLAT,b={x:cm.x,y:cm.y};for(var k=0;k<=40;k++){var x=cm.x+(tx-cm.x)*k/40,y=cm.y+(ty-cm.y)*k/40;if(V.inside(x,y))b={x:x,y:y}}return vill=b}
-var CAY=30;/* ĐỘ DÀY CÂY NỀN MỚI: giữ lại bao nhiêu %. Muốn thoáng hơn thì giảm (vd 15), muốn rậm hơn thì tăng */
+var CAY=0;/* ĐỘ DÀY CÂY NỀN MỚI: giữ lại bao nhiêu %. Muốn thoáng hơn thì giảm (vd 15), muốn rậm hơn thì tăng */
 var memo={k:'',a:[]};
-var ob0=ISO.objs;ISO.objs=function(){var out=ob0.apply(this,arguments);try{if(String(window.MAPID)!=='main')return out;
+var ob0=ISO.objs;ISO.objs=function(){var out=ob0.apply(this,arguments);try{if(String(window.MAPID)!=='main'||!CAY)return out;
  var L=Math.floor(CAM/64)*64,T=Math.floor((window.CAMY||0)/64)*64,w=W+64,hh=H+64,mk=L+','+T+','+w+','+hh+','+(P.cm?1:0)+(P.dl?1:0);
  if(memo.k!==mk){var a=[],v=village(),kp=keep();['cm','dl'].forEach(function(key){var p=P[key];if(!p||(prov(L,T)!==key&&prov(L+w,T)!==key&&prov(L,T+hh)!==key&&prov(L+w,T+hh)!==key&&prov(L+w/2,T+hh/2)!==key))return;
    var cq=city(DEF[key].n);p.M.objects(L,T,w,hh).forEach(function(o){if(prov(o.x,o.y)!==key||!V.inside(o.x,o.y)||onRoad(o.x,o.y,60)||(o.s.h>70&&(onRoad(o.x,o.y-55,70)||onRoad(o.x,o.y-110,55))))return;if(Math.hypot(o.x-v.x,o.y-v.y)<750||Math.hypot(o.x-cq.x,o.y-cq.y)<420)return;
