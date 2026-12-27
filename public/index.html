@@ -1763,7 +1763,7 @@ window.__hpJ=function(x,y,w,h,r,name,key){
 </script>
 <script id="phai1-khien-susano">/* HỘP PHÁI 1: chỉ số + Khiên + Susano RIÊNG. Sửa ở đây chỉ ảnh hưởng phái 1. */
 (window.__P45=window.__P45||{})['phai-1']={
- veKhien:function(now,n,t){n=n||h;var T=t||SK.t,k='orb'+((now/90|0)%6),d=SKA[k],D=104*(T.ping>0?1.08:1),blink=T.shield<1?(Math.sin(now/70)>0?1:.35):1;
+ veKhien:function(now,n,t){n=n||h;var T=t||SK.t,k='orb'+((now/90|0)%6),d=SKA[k],D=104*(HSC/.9)*(T.ping>0?1.08:1),blink=T.shield<1?(Math.sin(now/70)>0?1:.35):1;
   var oy=n.y-(n.z||0)-(n===h?window.__rideLift||0:0)-44*(HSC/.9);skImg_p1(k,n.x,oy,D/Math.max(d.w,d.h),blink)},
  
  khienAtk:1,khienCrit:10,/* Khiên: nhân sức đánh · % bạo kích cộng thêm */
@@ -1814,7 +1814,7 @@ loeS5:function(ag,cx,cy,gy,manHinh){
   for(let i=0;i<4;i++){const an=i*1.5708+r.t*3,qx=x+Math.cos(an)*rr,qy=y+2*HS+Math.sin(an)*rr*.38;c.fillStyle='rgba(210,150,255,'+(.9*al)+')';c.beginPath();c.moveTo(qx,qy-14*HS);c.lineTo(qx-3*HS,qy);c.lineTo(qx+3*HS,qy);c.fill()}
   c.restore()});
   },
- veKhien:function(now){var T=SK.t,k='orb'+((now/90|0)%6),d=SKA['h_'+k]||SKA[k],D=104*(T.ping>0?1.08:1),blink=T.shield<1?(Math.sin(now/70)>0?1:.35):1;
+ veKhien:function(now){var T=SK.t,k='orb'+((now/90|0)%6),d=SKA['h_'+k]||SKA[k],D=104*(HSC/.9)*(T.ping>0?1.08:1),blink=T.shield<1?(Math.sin(now/70)>0?1:.35):1;
   var oy=h.y-(h.z||0)-(window.__rideLift||0)-44*(HSC/.9);skImg_p2(k,h.x,oy,D/Math.max(d.w,d.h),blink)},
  tinh:function(dt){/* tính đòn Liềm Tím, Phun Độc, Hổ */
   const sy=SK.scy;/* LIỀM TÍM (Hắc Diệm): 0–.85s phóng to · .85–1.4s kéo 3 mục tiêu gần nhất về trước mặt · sau đó giữ chân 1s */
@@ -15154,12 +15154,12 @@ var OF2=null;
  function drawDragons(u,now){
   if(!okH||!offInit())return;
   var gr=reach(u)*.85,pop=.8+.2*ease((u-.02)/.7),hold=1+.04*sst(.3,.9,u),
-   v=sst(.74,1.3,u),al=1-sst(.8,1.3,u),sc=pop*hold*(1+.05*v),hs=SU*HS()/HSP*sc,g=OG;
+   v=sst(.74,1.3,u),al=1-sst(.8,1.3,u),sc=pop*hold,hs=SU*HS()/HSP*sc,g=OG;/* mờ dần tại chỗ */
   if(al<=.01||gr<=.001)return;
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,OFF.width,OFF.height);
   g.drawImage(HI,0,0,OFF.width,OFF.height);
   ellMask(RXN*OS*1.28*gr/.85,.07,'destination-in');
-  if(v>0)ellMask(RXN*OS*1.3*v,.4,'destination-out');
+
   var W=OFF.width,H=OFF.height,S=5,env=sst(0,.06,u)*(1-sst(.5,.7,u)),A=16*env,x0,y0,d,cxo=HCX*OS,cyo=HCY*OS;
   if(A>.4){
    if(!OF2||OF2.width!==W){OF2=document.createElement('canvas');OF2.width=W;OF2.height=H}
@@ -21110,6 +21110,26 @@ window.__R7J={
 })();
 </script>
 <!-- ===== BẢN ĐỒ VIỆT NAM (thế giới lớn) ===== -->
+<script>
+(function(){var S=256,C=new Map,R=1700,Z=2;
+function h(x,y,s){var n=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s+1,1442695041);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296}
+function no(x,y){var i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);var a=h(i,j,8),b=h(i+1,j,8),d=h(i,j+1,8),e=h(i+1,j+1,8);return a+(b-a)*u+(d-a)*v+(a-b-d+e)*u*v}
+function blade(g,x,y,dx,dy,col){g.fillStyle=col;g.beginPath();g.moveTo(x-1.4,y);g.quadraticCurveTo(x+dx*.4,y+dy*.8,x+dx,y+dy);g.quadraticCurveTo(x+dx*.4+1.2,y+dy*.5,x+1.4,y);g.fill()}
+function tile(tx,ty){var k=document.createElement('canvas');k.width=k.height=S*Z;var g=k.getContext('2d'),ox=tx*S,oy=ty*S,i,j,n,cir=[];g.scale(Z,Z);g.translate(-ox,-oy);
+ g.fillStyle='#6a4526';g.fillRect(ox,oy,S,S);
+ for(i=tx*S/8-1;i<(ox+S)/8+1;i++)for(j=ty*S/8-1;j<(oy+S)/8+1;j++){g.fillStyle=h(i,j,1)<.5?'#5a391e':'#7d5631';g.fillRect((i+h(i,j,2))*8,(j+h(i,j,3))*8,1+h(i,j,4)*3,1.5)}
+ for(i=Math.floor(ox/20)-3;i<=(ox+S)/20+3;i++)for(j=Math.floor(oy/20)-3;j<=(oy+S)/20+3;j++){var x=i*20+h(i,j,30)*12,y=j*20+h(i,j,31)*12;if(no(x/150,y/150)<.64)cir.push([x,y,14+h(i,j,32)*11,i,j])}
+ g.fillStyle='#4f9a1c';g.beginPath();cir.forEach(function(q){g.moveTo(q[0]+q[2],q[1]);g.arc(q[0],q[1],q[2],0,7)});g.fill();
+ cir.forEach(function(q){for(n=0;n<4;n++){var x=q[0]+(h(q[3],q[4],40+n)-.5)*q[2]*1.6,y=q[1]+(h(q[3],q[4],50+n)-.5)*q[2]*1.6;for(var m=-2;m<=2;m++)blade(g,x+m*1.5,y,m*2.4,-7+Math.abs(m),m&1?'#a6dc2e':'#70bb22')}});
+ cir.forEach(function(q){for(n=0;n<14;n++){var a=n*.449,x=q[0]+Math.cos(a)*q[2],y=q[1]+Math.sin(a)*q[2];
+  if(cir.some(function(o){return o!==q&&Math.hypot(x-o[0],y-o[1])<o[2]-1}))continue;
+  for(var m=-2;m<=2;m++){var b=a+m*.33,L=7+h(n*7+m,q[3],q[4])*6;blade(g,x,y+3,Math.cos(b)*L,Math.sin(b)*L+3,'rgba(40,18,0,.3)');blade(g,x,y,Math.cos(b)*L,Math.sin(b)*L+2,m&1?'#c2ee3c':'#7cc424')}}});
+ return k}
+window.__cmGround=function(c,x0,y0,W,H){var V=window.__VN;if(!V||!V.cities)return;var cm=V.cities.filter(function(q){return q.n==='Cà Mau'})[0];if(!cm)return;var made=0;
+ for(var ty=Math.floor(y0/S);ty*S<y0+H;ty++)for(var tx=Math.floor(x0/S);tx*S<x0+W;tx++){var d=Math.hypot(tx*S+128-cm.x,ty*S+128-cm.y);if(d>R)continue;
+  var key=tx+','+ty,t=C.get(key);if(!t){if(made++>1){c.fillStyle='#5f8a24';c.fillRect(tx*S,ty*S,S,S);continue}t=tile(tx,ty);C.set(key,t);if(C.size>30)C.delete(C.keys().next().value)}
+  c.globalAlpha=Math.min(1,(R-d)/400+.15);c.drawImage(t,tx*S,ty*S,S+.6,S+.6);c.globalAlpha=1}}})();
+</script>
 <script id="vn-map">
 (function(){
  try{
@@ -21513,7 +21533,8 @@ function buildRock3D(o){
      var tn=nearSea(cx,cy,70)?'rgba(236,214,150,.5)':tint(cx,cy);
      if(tn&&window.MAPID!=='main'){c.fillStyle=tn;c.beginPath();c.moveTo(cx,cy-32);c.lineTo(cx+64,cy);c.lineTo(cx,cy+32);c.lineTo(cx-64,cy);c.closePath();c.fill()}}}
    c.lineCap='round';c.lineJoin='round';
-   c.strokeStyle='#3f86c4';c.lineWidth=26;c.stroke(RIVER);c.strokeStyle='#7cbcec';c.lineWidth=16;c.stroke(RIVER);
+   window.__cmGround&&window.__cmGround(c,x0,y0,W,H);
+c.strokeStyle='#3f86c4';c.lineWidth=26;c.stroke(RIVER);c.strokeStyle='#7cbcec';c.lineWidth=16;c.stroke(RIVER);
    c.strokeStyle='#8e7a52';c.lineWidth=40;c.stroke(ROADP);c.strokeStyle='#c4ae7e';c.lineWidth=33;c.stroke(ROADP);
    c.setLineDash([18,16]);c.strokeStyle='rgba(255,246,214,.75)';c.lineWidth=3;c.stroke(ROADP);c.setLineDash([]);
    for(var i=0;i<CITIES.length;i++){var q=CITIES[i];if(q.x<x0-200||q.x>x0+W+200||q.y<y0-120||q.y>y0+H+120)continue;
