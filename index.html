@@ -21125,9 +21125,9 @@ function tile(tx,ty){var k=document.createElement('canvas');k.width=k.height=S*Z
   if(cir.some(function(o){return o!==q&&Math.hypot(x-o[0],y-o[1])<o[2]-1}))continue;
   for(var m=-2;m<=2;m++){var b=a+m*.33,L=7+h(n*7+m,q[3],q[4])*6;blade(g,x,y+3,Math.cos(b)*L,Math.sin(b)*L+3,'rgba(40,18,0,.3)');blade(g,x,y,Math.cos(b)*L,Math.sin(b)*L+2,m&1?'#c2ee3c':'#7cc424')}}});
  return k}
-window.__cmGround=function(c,x0,y0,W,H){var V=window.__VN;if(!V||!V.cities)return;var cm=V.cities.filter(function(q){return q.n==='Cà Mau'})[0];if(!cm)return;var made=0;
+window.__cmGround=function(c,x0,y0,W,H,sync){var V=window.__VN;if(!V||!V.cities)return;var cm=V.cities.filter(function(q){return q.n==='Cà Mau'})[0];if(!cm)return;var made=0;
  for(var ty=Math.floor(y0/S);ty*S<y0+H;ty++)for(var tx=Math.floor(x0/S);tx*S<x0+W;tx++){var d=Math.hypot(tx*S+128-cm.x,ty*S+128-cm.y);if(d>R)continue;
-  var key=tx+','+ty,t=C.get(key);if(!t){if(made++>1){c.fillStyle='#5f8a24';c.fillRect(tx*S,ty*S,S,S);continue}t=tile(tx,ty);C.set(key,t);if(C.size>30)C.delete(C.keys().next().value)}
+  var key=tx+','+ty,t=C.get(key);if(!t){if(made++>1&&!sync){c.fillStyle='#5f8a24';c.fillRect(tx*S,ty*S,S,S);continue}t=tile(tx,ty);C.set(key,t);if(C.size>30)C.delete(C.keys().next().value)}
   c.globalAlpha=Math.min(1,(R-d)/400+.15);c.drawImage(t,tx*S,ty*S,S+.6,S+.6);c.globalAlpha=1}}})();
 </script>
 <script id="vn-map">
@@ -21616,6 +21616,7 @@ c.strokeStyle='#3f86c4';c.lineWidth=26;c.stroke(RIVER);c.strokeStyle='#7cbcec';c
      [['rgba(95,120,40,.45)',66],['#6d6a2e',60],['#b39358',52],['#cfb377',42],['rgba(236,214,160,.55)',18]].forEach(function(q){c.strokeStyle=q[0];c.lineWidth=q[1];c.stroke(path)});
      c.setLineDash([3,29]);c.strokeStyle='rgba(120,90,50,.55)';c.lineWidth=5;c.stroke(path);c.setLineDash([]);c.restore();
     }catch(e){c.restore();console.error('dp',e)}}
+    if(!far&&window.MAPID==='main'&&window.__cmGround){try{window.__cmGround(c,x0,y0,W,H,true)}catch(e){console.error('cmGround',e)}}/* [NỀN CÀ MAU] game vẽ nền bằng bgTo nên phải gọi ở đây */
     c.lineCap='round';c.lineJoin='round';
    c.strokeStyle='#3f86c4';c.lineWidth=26;if(__q.rv)c.stroke(__q.rv);c.strokeStyle='#7cbcec';c.lineWidth=16;if(__q.rv)c.stroke(__q.rv);
    c.strokeStyle='#8e7a52';c.lineWidth=40;if(__q.rd)c.stroke(__q.rd);c.strokeStyle='#c4ae7e';c.lineWidth=33;if(__q.rd)c.stroke(__q.rd);
