@@ -15717,7 +15717,7 @@ __phaiPoll(function(){return isP11()},function(){try{var on=isP11();if(on&&!IC1)
  var ID='phai-13',MAP='mp:'+ID;
  var SRC={front:"assets/t_f8c29e796229.webp",back:"assets/t_bc85ce5e534f.webp",side:"assets/t_c4f33d6b959f.webp"};
  var M={front:{fw:843,fh:1000,ax:492,ay:954,hip:643,cl:321,cr:702},back:{fw:737,fh:1000,ax:325,ay:954,hip:672,cl:167,cr:472},sideL:{fw:765,fh:1000,ax:446,ay:954,ky:708,l0:321,r0:603,p1:402,p2:505}};
- var RS=1.63934,K=.206/RS,N=13,ready=false,FR={},P=({cf:null,pf:null,ct:1,cand:null,candT:0,lt:0,lt3:0,rt:0,wph:0,wamp:0,ph:0,pt:0}),NV_=h,PURL=null,BASEF=null;
+ var RS=1.63934,K=.188/RS,N=13,ready=false,FR={},P=({cf:null,pf:null,ct:1,cand:null,candT:0,lt:0,lt3:0,rt:0,wph:0,wamp:0,ph:0,pt:0}),NV_=h,PURL=null,BASEF=null;
  function isP12(){return String(window.__CM())===MAP}
  function mkc(w,h){var k=document.createElement('canvas');k.width=Math.max(1,Math.round(w));k.height=Math.max(1,Math.round(h));return k}
 
@@ -15818,7 +15818,17 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
   }
   if(kit){var aa=kit.sg*kit.A*s;g.save();g.translate(0,dy);g.translate(kit.pv[0],kit.pv[1]);g.rotate(aa);g.scale(1,kit.nsq?1:1-.03*s*kit.sg);g.translate(-kit.pv[0],-kit.pv[1]);g.drawImage(kit.piece,0,0);g.restore()}
   g.restore();return o}
- var BODY_S=.87,CUTY={front:400,back:385,sideL:385};
+ var BODY_S=.8,CUTY={front:400,back:385,sideL:385};
+ /* [ĐẦU TO PHÁI 13] phóng vùng đầu quanh cổ. Chỉnh HEAD_S: 1 = như cũ. */
+ var HEAD_S=1.36,HEADB={};
+ function headBox(o,m,key){if(HEADB[key])return HEADB[key];
+  var x0=Math.max(0,Math.round(m.ax-110)),w=220,neck=Math.round(CUTY[key]+(m.ay-CUTY[key])*(1-BODY_S)),d=o.getContext('2d').getImageData(x0,0,w,neck).data,top=-1,sx=0,n=0,x,y;
+  for(y=0;y<neck;y++){for(x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){if(top<0)top=y;if(y<top+150){sx+=x0+x;n++}}}
+  if(top<0||!n)return null;return HEADB[key]={x:sx/n,neck:neck,h:neck-top}}
+ function bigHead(o,m,key){try{var b=headBox(o,m,key);if(!b)return o;var cp=mkc(o.width,o.height);cp.getContext('2d').drawImage(o,0,0);
+   var g=o.getContext('2d');g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.translate(b.x,b.neck);g.scale(HEAD_S,HEAD_S);g.translate(-b.x,-b.neck);
+   g.beginPath();g.ellipse(b.x,b.neck-b.h*.5,b.h*.62,b.h*.54,0,0,7);g.clip();g.drawImage(cp,0,0);g.restore()}catch(e){(self.__E||Object)(e)}return o}
  function shortenBody(raw,m,key){var yc=CUTY[key],ay=m.ay,dl=(ay-yc)*(1-BODY_S),W=raw.width,H=raw.height,o=mkc(W,H),g=o.getContext('2d');
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(raw,0,0,W,yc,0,dl,W,yc);
@@ -15838,13 +15848,13 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
    var m=M[k],im=imgs[k],fr=[],fl=[],tw=Math.max(1,Math.round(m.fw*pf)),th=Math.max(1,Math.round(m.fh*pf));
    var base=mkc(m.fw,m.fh);base.getContext('2d').drawImage(im,0,0);
    if(k==='front'){BASEF=base;base=legsIn(base,m)}
-   for(var i=0;i<N;i++){var raw=shortenBody(cleanFrame(base,m,i,k),m,k);
+   for(var i=0;i<N;i++){var raw=bigHead(shortenBody(cleanFrame(base,m,i,k),m,k),m,k);
     var cv=pf<.999?mipDown(raw,tw,th):raw;if(pf<.999){try{sharpenCanvas(cv,SH);colorPop(cv,SA,SK)}catch(e){(self.__E||Object)(e)}}fr.push(cv);
     if(k==='sideL'){var c2=mkc(cv.width,cv.height),g2=c2.getContext('2d');g2.translate(cv.width,0);g2.scale(-1,1);g2.drawImage(cv,0,0);fl.push(c2)}}
    FR[k]={fr:fr,w:m.fw,h:m.fh,ax:m.ax,ay:m.ay};
-   try{var kt=armKit(base,k,ARMA,ARMAK);if(kt){var proc=function(raw){var s2=shortenBody(raw,m,k),cv=pf<.999?mipDown(s2,tw,th):s2;if(pf<.999){try{sharpenCanvas(cv,SH);colorPop(cv,SA,SK)}catch(e){(self.__E||Object)(e)}}return cv};
+   try{var kt=armKit(base,k,ARMA,ARMAK);if(kt){var proc=function(raw,head){var s2=shortenBody(raw,m,k);if(head)bigHead(s2,m,k);var cv=pf<.999?mipDown(s2,tw,th):s2;if(pf<.999){try{sharpenCanvas(cv,SH);colorPop(cv,SA,SK)}catch(e){(self.__E||Object)(e)}}return cv};
     var yc=CUTY[k],dl=(m.ay-yc)*(1-BODY_S),py0=kt.pv[1],py=py0<yc?py0+dl:yc+dl+(py0-yc)*(m.ay-yc-dl)/(m.ay-yc);
-    FR[k].atk={body:proc(kt.body),piece:proc(kt.piece),pv:[kt.pv[0],py]};if(kt.pu){FR[k].atk.pu=proc(kt.pu);FR[k].atk.pl=proc(kt.pl)}
+    FR[k].atk={body:proc(kt.body,1),piece:proc(kt.piece),pv:[kt.pv[0],py]};if(kt.pu){FR[k].atk.pu=proc(kt.pu);FR[k].atk.pl=proc(kt.pl)}
     if(k==='sideL'){var mir=function(cv){var c3=mkc(cv.width,cv.height),g3=c3.getContext('2d');g3.translate(cv.width,0);g3.scale(-1,1);g3.drawImage(cv,0,0);return c3};
      var a0=FR[k].atk;FR.__sideRatk={body:mir(a0.body),piece:mir(a0.piece),pv:[m.fw-a0.pv[0],a0.pv[1]]}}}}catch(e){try{console.warn('phai13 atk',e)}catch(e2){(self.__E||Object)(e2)}}
    if(k==='sideL'){FR.sideR={fr:fl,w:m.fw,h:m.fh,ax:m.fw-m.ax,ay:m.ay};if(FR.__sideRatk)FR.sideR.atk=FR.__sideRatk}});
