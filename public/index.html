@@ -3646,7 +3646,7 @@ function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);w
   /* [SỬA] sơn tặc/thủ lĩnh: không đuổi theo, nhưng đi dạo quanh chỗ sinh ra (bán kính ~70px), gặp nhân vật lại gần thì đứng lại đánh */if(m.sonTac&&!m.dm&&!(m.root>0)&&!m.__at&&q>70){if(m.hx==null){m.hx=m.x;m.hy=m.y;m.wt=0;m.wx=m.x;m.wy=m.y}m.wt-=dt;if(m.wt<=0){const an_=Math.random()*6.2832,rr_=Math.random()*70;m.wx=m.hx+Math.cos(an_)*rr_;m.wy=m.hy+Math.sin(an_)*rr_*.55;m.wt=1.2+Math.random()*2.3}{const ddx=m.wx-m.x,ddy=m.wy-m.y,dd_=Math.hypot(ddx,ddy);if(dd_>3){const sp_=32*dt*(m.slow>0?.7:1),nx_=m.x+ddx/dd_*sp_,ny_=m.y+ddy/dd_*sp_;let okp=true;try{const V_=window.__VN;if(V_&&V_.inside&&!V_.inside(nx_,ny_))okp=false}catch(e){(self.__E||Object)(e)}if(okp){m.x=nx_;m.y=ny_}else m.wt=0}}}
   if(!m.dm&&(m.vnL&&window.__vnAtkOK?window.__vnAtkOK(m,q):q<(m.sonTac?80:34)/* [SỬA] sơn tặc/thủ lĩnh đứng yên nhưng nhân vật lại gần (tầm đánh của Auto ~40-52) là ra đòn */)&&m.cd<=0&&!m.isl&&!h.fly&&(h.z||0)<12&&!m.__at){const __hit=function(){const pm=(m.para>0&&Math.random()<.5);const dm2=pm?0:skTake(m.atk);if(dm2>0){h.hp-=dm2;h.hitT=.4;say('-'+dm2,h.x,h.y-62,'#ff5d7a')}else say(pm?'TRƯỢT!':(SK.t.inv>0?'NÉ!':'CHẶN!'),h.x,h.y-62,'#9fd8ff')};m.cd=m.__demB?2:1+Math.random()*.5;/* [v143] hồi giữa 2 đòn ngẫu nhiên 1–1,5 giây (trước cố định 1,1) */ /* [v142] quái thường: lùi lấy đà rồi húc vào nhân vật, trúng lúc húc tới mới trừ máu (module mon-atk cuối file). Không có module thì trừ máu ngay như cũ */if(window.__monAtk&&window.__monAtk.ok(m))window.__monAtk.start(m,__hit);else __hit()}if(m.__at)window.__monAtk.step(m,dt)});
  if(mons.length&&mons.every(m=>m.dm))h.hp=h.max;
- if(h.hp<=0&&window.__dead&&window.__dead.hook()){}else if(h.hp<=0){h.hp=h.max;/* chết ở bất kỳ map nào cũng hồi sinh tại Cà Mau, đầy HP */var __inMP=String(window.MAPID).indexOf('mp:')===0;/* (SỬA) đang ở map môn phái thì hồi sinh NGAY TẠI MAP ĐÓ (không chuyển về map chính -> đỡ lag) */try{if(!__inMP&&!(window.__ISO&&window.__ISO.on())&&window.__goMap)window.__goMap('main')}catch(e){(self.__E||Object)(e)}if(!(window.__vnHeroRespawn&&window.__vnHeroRespawn())){h.x=__inMP?150:WW/2;h.y=(GY+GYM)/2}h.hp=h.max;S.hp&&(h.max=S.hp,h.hp=h.max);tg={x:h.x,y:h.y};S.gold=(window.__dead&&window.__dead.noHalve())?S.gold:S.gold>>1;say('Bạn ngã rồi!',WW/2,(GY+GYM)/2-80,'#fff');save()}
+ if(h.hp<=0&&window.__dead&&window.__dead.hook()){}else if(h.hp<=0){h.hp=h.max;/* chết ở bất kỳ map nào cũng hồi sinh tại Cà Mau, đầy HP */var __inMP=String(window.MAPID).indexOf('mp:')===0;/* (SỬA) đang ở map môn phái thì hồi sinh NGAY TẠI MAP ĐÓ (không chuyển về map chính -> đỡ lag) */try{if(!__inMP&&!(window.__ISO&&window.__ISO.on())&&window.__goMap)window.__goMap('main')}catch(e){(self.__E||Object)(e)}if(!(window.__vnHeroRespawn&&window.__vnHeroRespawn())){h.x=__inMP?150:WW/2;h.y=(GY+GYM)/2}h.hp=h.max;S.hp&&(h.max=S.hp,h.hp=h.max);tg={x:h.x,y:h.y};S.gold=(window.__dead&&window.__dead.noHalve())?S.gold:Math.floor((S.gold||0)/2);say('Bạn ngã rồi!',WW/2,(GY+GYM)/2-80,'#fff');save()}
  bots.forEach(b=>{const q=Math.hypot(b.tx-b.x,b.ty-b.y);if(q<6){b.tx=20+Math.random()*(WW-40);b.ty=GY+Math.random()*(GYM-GY)}else{b.x+=(b.tx-b.x)/q*60*dt;b.y+=(b.ty-b.y)/q*60*dt;b.dist=(b.dist||0)+60*dt}});
  shake*=.86;c.save();if(shake>.3)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  c.clearRect(-20,-20,W+40,H+40);
@@ -5092,7 +5092,7 @@ var HOP=__hop('mp:phai-13');HOP.skCast=skCast;HOP.skBack=skBack;HOP.skFront=skFr
 window.__gem={get:()=>S.gem||0,
  add(n){n=Math.floor(n);if(!(n>0))return false;S.gem=(S.gem||0)+n;save();ui();return true},
  spend(n){n=Math.floor(n);if(!(n>0))return false;if((S.gem||0)<n){try{say('Không đủ ngọc xanh',h.x,h.y-75,'#ff8c8c')}catch(e){(self.__E||Object)(e)}return false}S.gem-=n;save();ui();return true}};
-window.__credit=function(k,n){if(!window.__crOK)return false;/* [BẢO MẬT] chỉ luồng nhận quà từ máy chủ mới gọi được, gõ lệnh trong console không cộng được */n=Math.floor(n);if(!(n>0)||n>1e9)return false;if(k==='gem')S.gem=(S.gem||0)+n;else if(k==='gold')S.gold=(S.gold||0)+n;else return false;save();try{__saveNow()}catch(e){(self.__E||Object)(e)}ui();try{say('+'+n.toLocaleString('vi-VN')+(k==='gem'?' ngọc':' vàng'),h.x,h.y-75,'#7de0ff')}catch(e){(self.__E||Object)(e)}return true};
+window.__credit=function(k,n){if(!window.__crOK)return false;/* [BẢO MẬT] chỉ luồng nhận quà từ máy chủ mới gọi được, gõ lệnh trong console không cộng được */n=Math.floor(n);if(!(n>0)||n>(k==='gold'?1e12:1e9))return false;if(k==='gem')S.gem=(S.gem||0)+n;else if(k==='gold')S.gold=(S.gold||0)+n;else return false;save();try{__saveNow()}catch(e){(self.__E||Object)(e)}ui();try{say('+'+n.toLocaleString('vi-VN')+(k==='gem'?' ngọc':' vàng'),h.x,h.y-75,'#7de0ff')}catch(e){(self.__E||Object)(e)}return true};
 (function(){
  const MAXLV=10,CAP=30;
  const FLAGS=[['#e53935','Đỏ'],['#fb8c00','Cam'],['#fdd835','Vàng'],['#43a047','Xanh lá'],['#00acc1','Lam nhạt'],['#1e88e5','Xanh dương'],['#5e35b1','Tím'],['#d81b60','Hồng'],['#6d4c41','Nâu'],['#263238','Đen']];
@@ -31338,7 +31338,7 @@ function after(){if(!T)return;syncCd();render();checkDone()}
 function checkDone(){if(T&&!T.done&&T.me.lock&&T.th.lock&&T.me.ok&&T.th.ok)finish()}
 function recv(m){
  if(!T||T.done||!m)return;var th=T.th,me=T.me;
- if(m.t==='lock'){th.items=m.items||[];th.gold=m.gold|0;th.lock=true;th.ok=false;me.ok=false;resetCd()}
+ if(m.t==='lock'){th.items=m.items||[];th.gold=Math.floor(+m.gold||0);th.lock=true;th.ok=false;me.ok=false;resetCd()}
  else if(m.t==='unlock'){th.lock=false;th.items=[];th.gold=0;th.ok=false;me.ok=false;resetCd()}
  else if(m.t==='agree'){th.ok=true}
  else if(m.t==='cancel'){T.done=true;toast('Đối phương đã hủy giao dịch');try{window.__chatSys&&window.__chatSys(T.name+' đã hủy giao dịch')}catch(e){(self.__E||Object)(e)}setTimeout(close,1300);return}
@@ -31360,7 +31360,7 @@ function applyTrade(d){
   (d.theirs.items||[]).forEach(function(x){
    if(x.k==='box'){S[x.key]=(S[x.key]|0)+1;return}
    var o={};FIELDS.forEach(function(f){if(x[f]!=null)o[f]=x[f]});bag.push(o)});
-  window.__nvNS=Date.now()+800;S.gold=Math.max(0,(S.gold||0)-(d.mine.gold|0)+(d.theirs.gold|0));
+  window.__nvNS=Date.now()+800;S.gold=Math.max(0,(S.gold||0)-Math.floor(+d.mine.gold||0)+Math.floor(+d.theirs.gold||0));
   S.trDone.push(key);if(S.trDone.length>100)S.trDone.splice(0,S.trDone.length-100);
   try{save()}catch(e){(self.__E||Object)(e)}try{window.__saveNow&&window.__saveNow();window.__acct&&window.__acct.sync&&window.__acct.sync()}catch(e){(self.__E||Object)(e)}try{if(typeof ui==='function')ui()}catch(e){(self.__E||Object)(e)}try{window.__invRefresh&&window.__invRefresh()}catch(e){(self.__E||Object)(e)}}
  tapi('/trade/ack',{tid:d.tid}).catch(function(){});
