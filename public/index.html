@@ -17889,6 +17889,7 @@ R.add=function(p,s,f,ax,ay,ex){if(!me(p))return O.add.apply(R,arguments);ex=ex||
   if(s===2){n.P={x:p.x+(ok?ax*1000:(f?-240:240)),y:p.y+(ok?ay*1000:0)}}
   else try{n.m=mons.filter(function(m){return !m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<900}).map(function(m){return Object.assign({},m)})}catch(e){}
    n.sd=ex.sd||1;if(ex.o&&Math.hypot(ex.o[0]-p.x,ex.o[1]-p.y)<300)n.o=ex.o;
+    if(s===3){var al=Math.hypot(n.a.x,n.a.y)||1,q=n.o||[p.x,p.y];p.rc={t0:now,x:q[0],y:q[1],ax:-n.a.x/al,ay:-n.a.y/al}}/* [GIẬT LÙI] người khác thấy thân lùi đúng nhịp bắn */
    if(s===2){if(ex.c)n.P={x:ex.c[0],y:ex.c[1]}}else if(ex.mo)n.m=ex.mo.map(function(q){return{x:q[0],y:q[1],hp:1,dead:false}})}
   p.sks[s]=n};
 R.lift=function(p){return me(p)?0:O.lift.call(R,p)};
@@ -18178,6 +18179,8 @@ function step(p){var now=performance.now(),B=p.buf||(p.buf=[{t:now,x:p.x,y:p.y}]
   var rt=now-p.tre;while(B.length>2&&B[1].t<=rt)B.shift();
   var A=B[0],N=B[1]||A,u=N.t>A.t?Math.max(0,Math.min(1,(rt-A.t)/(N.t-A.t))):1,x=A.x+(N.x-A.x)*u,y=A.y+(N.y-A.y)*u,mx=x-p.x,d=Math.hypot(mx,y-p.y);
   p.x=x;p.y=y;if(d>.05){p.dist=(p.dist||0)+d*.8;p.mvT=now}
+  var R=p.rc;if(R){var rs=(now-R.t0)/1000;/* [GIẬT LÙI HỎA TIỄN] cùng số với phai8-hoa-tien: chờ .17s, lùi 215px trong .3s, rồi giữ chỗ tới khi vị trí mạng đuổi kịp */
+   if(rs>.6+p.tre/1000)p.rc=null;else{var k=Math.max(0,Math.min(1,(rs-.17)/.3)),ld=215*(1-(1-k)*(1-k));p.x=Math.max(8,Math.min(WW-8,R.x+R.ax*ld));p.y=Math.max(GYMIN(),Math.min(GYM,R.y+R.ay*ld*.7));p.mvT=-1e9}}
   p.mv=now-(p.mvT||-1e9)<300;if(Math.abs(mx)>.3)p.dir=mx>0?1:-1}
 
 function remoteFx(p,x,y,a,el){if(!a.s||el>.9)return;var k=el/.9,d=a.f?-1:1,n=parseInt(String(p.c||'').slice(5),10)||1,H=(n*47)%360,R=(typeof HSC==='number'?HSC:.45)/.45,i,q;
