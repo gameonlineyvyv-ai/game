@@ -562,9 +562,46 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#08080a">
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
+<script id="nut-tai-game">/* Nút "Tải game" cho máy chưa đưa game ra màn hình chính. Tắt: xoá cả thẻ script này */
+(function(){try{
+ var K='daCaiGame',dp=null,btn=null,box=null;
+ function get(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
+ function set(v){try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch(e){}}
+ function mm(m){return window.matchMedia&&matchMedia('(display-mode: '+m+')').matches}
+ /* xét 1 lần lúc mở game, trước khi game bật toàn màn hình */
+ if(navigator.standalone===true||mm('standalone')||mm('minimal-ui')||(mm('fullscreen')&&!document.fullscreenElement)){set(true);return}
+ var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua);
+ function hide(){if(btn)btn.style.display='none';if(box){box.remove();box=null}}
+ function place(){if(!btn||btn.style.display==='none')return;var top=8,right=8;
+  ['ftRow','ghRow'].some(function(id){var r=document.getElementById(id);if(!r||!r.offsetWidth||getComputedStyle(r).visibility==='hidden')return false;var b=r.getBoundingClientRect();top=b.bottom+8;right=Math.max(8,innerWidth-b.right);return true});
+  btn.style.top=top+'px';btn.style.right=right+'px'}
+ function help(){if(box){box.remove();box=null;return}
+  var t=inApp?'Bấm dấu ⋯ ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari), rồi bấm lại nút Tải game.'
+   :ios?'1. Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).<br>2. Chọn <b>Thêm vào Màn hình chính</b>.<br>3. Bấm <b>Thêm</b>.'
+   :'1. Mở menu <b>⋮</b> của trình duyệt.<br>2. Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.';
+  box=document.createElement('div');box.id='taiGameHd';
+  box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:min(320px,86vw);max-height:90vh;overflow:auto;box-sizing:border-box;background:#141e3c;color:#fff;border:2px solid #ffd98a;border-radius:16px;padding:16px;font:15px/1.6 sans-serif;box-shadow:0 8px 30px #000a';
+  box.innerHTML='<div>'+t+'</div><div style="display:flex;gap:8px;margin-top:12px"><button data-a="co" style="flex:1;padding:10px;border:1px solid #8fa0c8;border-radius:10px;background:none;color:#fff">Đã tải rồi</button><button data-a="dong" style="flex:1;padding:10px;border:0;border-radius:10px;background:#ffd23d;color:#3a2600;font-weight:bold">Đóng</button></div>';
+  box.onclick=function(e){var a=e.target.getAttribute('data-a');if(a==='co'){set(true);hide()}else if(a==='dong'){box.remove();box=null}};
+  document.body.appendChild(box)}
+ function show(){if(get()||!document.body)return;
+  if(!btn){btn=document.createElement('button');btn.id='taiGameBtn';btn.type='button';btn.innerHTML="<svg style=\"display:block;filter:drop-shadow(0 4px 5px #000a)\" width=\"190\" height=\"62\" viewBox=\"0 0 190 62\" role=\"img\" aria-label=\"Tải game\"><defs><linearGradient id=\"tgv\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6c8\"/><stop offset=\"0.25\" stop-color=\"#f3c654\"/><stop offset=\"0.5\" stop-color=\"#9a6417\"/><stop offset=\"0.75\" stop-color=\"#ffe08a\"/><stop offset=\"1\" stop-color=\"#6e420b\"/></linearGradient><linearGradient id=\"tgn\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4fe0b0\"/><stop offset=\"0.5\" stop-color=\"#0d8a68\"/><stop offset=\"1\" stop-color=\"#033a2d\"/></linearGradient><linearGradient id=\"tgc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#d8ffe9\"/></linearGradient><clipPath id=\"tgp\"><path d=\"M33 12H157C170 12 178 21 178 31S170 50 157 50H33C20 50 12 41 12 31S20 12 33 12Z\"/></clipPath></defs><path d=\"M32 7H158C174 7 184 19 184 31S174 55 158 55H32C16 55 6 43 6 31S16 7 32 7Z\" fill=\"url(#tgv)\" stroke=\"#1c0f03\" stroke-width=\"1.5\"/><path d=\"M33 12H157C170 12 178 21 178 31S170 50 157 50H33C20 50 12 41 12 31S20 12 33 12Z\" fill=\"url(#tgn)\" stroke=\"#1c0f03\" stroke-width=\"2\"/><g clip-path=\"url(#tgp)\"><rect width=\"190\" height=\"30\" fill=\"#fff\" opacity=\".14\"/><path class=\"tgsh\" d=\"M20 0h22L22 62H0Z\" fill=\"#fff\" opacity=\".35\"/></g><path d=\"M33 12H157C170 12 178 21 178 31S170 50 157 50H33C20 50 12 41 12 31S20 12 33 12Z\" fill=\"none\" stroke=\"#fff0b8\" stroke-opacity=\".55\" transform=\"translate(95 31) scale(.95 .86) translate(-95 -31)\"/><path transform=\"translate(48 31)\" d=\"M-3.5 -11h7v9h6L0 8l-9.500-10h6zM-11 9h22v3.500h-22z\" fill=\"url(#tgc)\" stroke=\"#2a1202\" stroke-width=\"1.200\" stroke-linejoin=\"round\"/><text style=\"font-family:'Noto Serif',Georgia,serif;font-weight:900\" x=\"108\" y=\"38\" text-anchor=\"middle\" font-size=\"19\" fill=\"url(#tgc)\" stroke=\"#1c0802\" stroke-width=\"3.500\" paint-order=\"stroke\">Tải game</text><g transform=\"translate(14 31)\"><path d=\"M0 -10L10 0 0 10 -10 0Z\" fill=\"#0c9a70\" stroke=\"#fff2bd\" stroke-width=\"1.5\"/><path d=\"M0 -10L10 0 0 0Z\" fill=\"#8dffd5\"/><path d=\"M0 -10L-10 0 0 0Z\" fill=\"#fff\" opacity=\".7\"/></g><g transform=\"translate(176 31)\"><path d=\"M0 -10L10 0 0 10 -10 0Z\" fill=\"#0c9a70\" stroke=\"#fff2bd\" stroke-width=\"1.5\"/><path d=\"M0 -10L10 0 0 0Z\" fill=\"#8dffd5\"/><path d=\"M0 -10L-10 0 0 0Z\" fill=\"#fff\" opacity=\".7\"/></g></svg>";
+   btn.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483645;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation';
+   var cs=document.createElement('style');cs.textContent='.tgsh{animation:tgsh 3.2s ease-in-out infinite}@keyframes tgsh{0%,55%{transform:translateX(-80px)}100%{transform:translateX(260px)}}@media(prefers-reduced-motion:reduce){.tgsh{display:none}}';document.head.appendChild(cs);
+   var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Noto+Serif:wght@900&display=swap';document.head.appendChild(fl);
+   btn.onclick=function(){if(!dp){help();return}var p=dp;dp=null;p.prompt();p.userChoice.then(function(c){if(c.outcome==='accepted'){set(true);hide()}}).catch(function(){})};
+   document.body.appendChild(btn);setInterval(place,800);addEventListener('resize',place)}
+  btn.style.display='';place()}
+ /* chạm vào nút/bảng không lọt xuống game */
+ ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(function(n){addEventListener(n,function(e){var t=e.target;if(t&&t.closest&&t.closest('#taiGameBtn,#taiGameHd'))e.stopPropagation()},{capture:true,passive:true})});
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;set(false);show()});
+ addEventListener('appinstalled',function(){dp=null;set(true);hide()});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
+}catch(e){}})();
+</script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-27-c';window.__BUILD=BUILD;
+ var BUILD='2026-12-28-b';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
