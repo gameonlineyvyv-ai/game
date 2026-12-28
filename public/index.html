@@ -35283,14 +35283,15 @@ gan();
 .kd{position:absolute;inset:0;pointer-events:none;display:block;margin:0;padding:0}
 .kd svg{display:block;width:100%;height:100%;overflow:visible}
 .kd rect{x:3px;y:3px;width:94px;height:94px;rx:12px;fill:none;stroke:rgb(var(--kd))}
-.kd .n{stroke-width:4;opacity:.55}
+.kd .n{stroke-width:8}
+.kd-box>img{transform:scale(.82)}
 .kd g{animation:kd-chop .7s steps(2) var(--d) infinite}
-.kd .g{stroke-width:9;opacity:.3;stroke-dasharray:9 4 2 10;animation:kd-chay 1.2s linear var(--d) infinite}
-.kd .t{stroke-width:4;stroke-linecap:round;stroke-dasharray:9 4 2 10;animation:kd-chay 1.2s linear var(--d) infinite}
-.kd .w{stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:3 9 1 12;animation:kd-chay .8s linear var(--d) infinite}
+.kd .g{stroke-width:15;opacity:.4;stroke-dasharray:9 4 2 10;animation:kd-chay 1.2s linear var(--d) infinite}
+.kd .t{stroke-width:8;filter:brightness(1.35);stroke-linecap:round;stroke-dasharray:9 4 2 10;animation:kd-chay 1.2s linear var(--d) infinite}
+.kd .w{stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 9 1 12;animation:kd-chay .8s linear var(--d) infinite}
 .kd.kd-off *{animation-play-state:paused!important}
 @keyframes kd-chay{to{stroke-dashoffset:-100}}
-@keyframes kd-chop{0%,100%{opacity:1}20%{opacity:.35}30%{opacity:.9}55%{opacity:.2}65%{opacity:1}}
+@keyframes kd-chop{0%,100%{opacity:1}20%{opacity:.7}30%{opacity:.95}55%{opacity:.6}65%{opacity:1}}
 </style>
 <script>
 /* [KHUNG ĐIỆN GIẬT TRANG BỊ] tự nhận ảnh trang bị ở mọi bảng rồi gắn khung. Đổi màu tại COL (R,G,B) */
@@ -35303,6 +35304,25 @@ function build(){MAP=new Map();IDS.forEach(function(id){for(var l=1;l<=15;l++){[
  try{var u=window.__eqIcon(id,l,g);MAP.set(u[0],l);if(id==='vuKhi'||id==='lenhBai')MAP.set(u[1],l)}catch(e){}
  var a=window.__EQUIP_ICONS&&window.__EQUIP_ICONS[id];if(a&&a[l-1])MAP.set(a[l-1],l)})}})}
 var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('kd-off',!e.isIntersecting)})}):null;
+/* lấy màu nổi nhất của chính ảnh trang bị; ảnh không đọc được thì dùng màu bậc */
+var MAU=new Map();
+function mau(im,dp){
+ var k=im.getAttribute('src');if(MAU.has(k))return MAU.get(k);
+ if(!im.complete||!im.naturalWidth)return dp;
+ var kq=dp;
+ try{var c=document.createElement('canvas');c.width=c.height=24;var x=c.getContext('2d'),W=im.naturalWidth,H=im.naturalHeight;
+  x.drawImage(im,W*.15,H*.15,W*.7,H*.7,0,0,24,24);
+  var d=x.getImageData(0,0,24,24).data,B=[],i,n,best=null;
+  for(i=0;i<d.length;i+=4){var r=d[i],g=d[i+1],b=d[i+2],M=Math.max(r,g,b),m=Math.min(r,g,b);
+   if(d[i+3]<200||M<90||(M-m)/M<.45)continue;
+   var h=M===r?(g-b)/(M-m):M===g?2+(b-r)/(M-m):4+(r-g)/(M-m);h=(h*60+360)%360;
+   n=Math.floor(((h+15)%360)/30);B[n]=B[n]||{w:0,s:0,c:0};var t=(M-m)*M;B[n].w+=t;var dh=((h-n*30+540)%360)-180;B[n].s+=dh*t}
+  B.forEach(function(o,j){if(o&&(!best||o.w>best.w)){best=o;best.j=j}});
+  if(best){var H2=(best.j*30+best.s/best.w+360)%360;
+   kq=[0,8,4].map(function(q){var a=(q+H2/30)%12;return Math.round(255*(.55-.45*Math.max(-1,Math.min(a-3,9-a,1))))}).join(',')}
+ }catch(e){}
+ MAU.set(k,kq);return kq;
+}
 function deco(im){
  var p=im.parentElement;if(!p)return;var lv=MAP.get(im.getAttribute('src'));
  var old=im.nextElementSibling;if(!old||!old.classList.contains('kd'))old=null;
@@ -35311,7 +35331,8 @@ function deco(im){
  if(w&&h&&(w/h>1.35||h/w>1.35||w>im.offsetWidth*2.2))return;/* ảnh không nằm trong ô vuông thì bỏ qua */
  var f=old;if(!f){f=document.createElement('i');f.className='kd';f.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="n" pathLength="100"/><g><rect class="g" pathLength="100"/><rect class="t" pathLength="100"/><rect class="w" pathLength="100"/></g></svg>';f.style.setProperty('--d',(-Math.random()*2).toFixed(2)+'s');im.after(f);if(io)io.observe(f)}
  if(getComputedStyle(p).position==='static')p.style.position='relative';
- p.classList.add('kd-box');p.style.setProperty('--kd',COL[lv-1]);
+ p.classList.add('kd-box');p.style.setProperty('--kd',mau(im,COL[lv-1]));
+ if(!im.complete)im.addEventListener('load',function(){deco(im)},{once:true});
 }
 var q=new Set(),wait=0;
 function flush(){wait=0;if(!MAP)build();q.forEach(function(im){if(im.isConnected)deco(im)});q.clear()}
