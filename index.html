@@ -601,7 +601,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-29-d';window.__BUILD=BUILD;
+ var BUILD='2026-12-29-e';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -5395,7 +5395,7 @@ function paintPortrait(hc,im){
   while(sw/2>=tw&&sh/2>=th)step(Math.round(sw/2),Math.round(sh/2));
   step(tw,th);try{const q=src.getContext('2d'),id=q.getImageData(0,0,src.width,src.height),d=id.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];for(let j=0;j<3;j++)d[i+j]=(l+(d[i+j]-l)*1.12-128)*1.07+129}q.putImageData(id,0,0)}catch(e8){}
   hc.width=Math.round(W0*k);hc.height=Math.round(H0*k);
-  const g=hc.getContext('2d');g.drawImage(src,Math.round(m*k),Math.round(m*k));if(window.__netBong)window.__netBong(hc,.18);hc.dataset.p='1';hc.classList.add('breath');/* chân dung tĩnh → cho thở/nhún nhẹ như sinh vật sống */
+  const g=hc.getContext('2d'),nb=window.__NOBLINK;window.__NOBLINK=true;/* ảnh tĩnh chỉ vẽ 1 lần: luôn vẽ lúc MỞ mắt, việc chớp để bộ chớp chung lo */try{g.drawImage(src,Math.round(m*k),Math.round(m*k));if(window.__netBong)window.__netBong(hc,.18)}finally{window.__NOBLINK=nb}hc.dataset.p='1';hc.classList.add('breath');/* chân dung tĩnh → cho thở/nhún nhẹ như sinh vật sống */
 }
 function heroPose(Z,cx,cy){
  const kx=cv.width/W,ky=cv.height/H;
