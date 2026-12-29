@@ -568,7 +568,7 @@ var tong=0,dem=0;function reset(){tong=0;dem=0;fr=0;worst=0;js=0;hit=[];t0=t1=pe
 function frame(now){var jf=window.__jsmax||0;window.__jsmax=0;if(jf){tong+=jf;dem++;if(jf>js)js=jf}if(last&&!document.hidden){var d=now-last;if(d<2000){fr++;if(d>worst)worst=d;if(d>80){hit.push(now);if(hit.length>30)hit.shift()}}}last=now;
  if(now-t1>=1000){var fps=Math.round(fr*1000/(now-t1));t1=now;fr=0;
   var gaps=hit.slice(1).map(function(v,i){return v-hit[i]}).sort(function(a,b){return a-b}),g=document.getElementById('glbg');
-  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban k'}
+  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban m'}
  if(box&&box.isConnected)requestAnimationFrame(frame)}
 function nut(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='margin:4px 4px 0 0;padding:6px 8px;border:1px solid #fff8;border-radius:6px;background:#234;color:#fff;font:12px sans-serif';b.onclick=function(){f(b)};box.appendChild(b)}
 function open(){box=document.createElement('div');box.id='bangDoLag';box.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:2147483646;background:#000c;color:#fff;border-radius:8px;padding:8px;font:12px/1.5 monospace';
@@ -617,7 +617,7 @@ if(document.readyState==='complete')open();else addEventListener('load',open);})
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-29-k';window.__BUILD=BUILD;
+ var BUILD='2026-12-29-m';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -24841,7 +24841,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   /* [MÀU 7] xanh ngả vàng, đậm 150% (đổi 1.5 để đậm/nhạt), chỉ điểm ảnh màu cỏ */
   w=ss(5,31,gr-b)*ss(-15,15,gr-r*.92)*1.5;
   if(w>0){r+=(r*.98-r)*w;gr+=(gr*1.13+7.65-gr)*w;b+=(b*.62-b)*w}
-  d[i]=r;d[i+1]=gr;d[i+2]=b}
+  d[i]=r*.9;d[i+1]=gr*.9;d[i+2]=b*.9}/* .9 = nền tối đi 10%; 1 = như trước */
  g.putImageData(id,0,0)}catch(e){}}
 function tstep(t,dl){var g=t.g;
    while(t.done<t.nb){if(performance.now()>=dl)break;var y1=t.done*t.bp,hp=Math.min(t.bp,t.sz-y1);
