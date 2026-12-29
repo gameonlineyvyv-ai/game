@@ -14,13 +14,13 @@
 
 
 <script id="do-lag-chi-tiet">/* TẠM: đo chi tiết, xoá cùng thẻ do-lag */
-(function(){var F={},C={},S={},SN=0,SD=0;function add(o,k,t){var e=o[k]||(o[k]=[0,0]);e[0]+=t;e[1]++}
+(function(){var F={},C={},S={},SN=0,SD=0,W=[];['warn','error'].forEach(function(n){var g=console[n];console[n]=function(){var m=[].map.call(arguments,String).join(' ');if(/gl-persp|webgl|shader/i.test(m)&&W.length<3)W.push(m.slice(0,80));return g.apply(console,arguments)}});function add(o,k,t){var e=o[k]||(o[k]=[0,0]);e[0]+=t;e[1]++}
 ['requestAnimationFrame','setInterval','setTimeout'].forEach(function(n){var g=window[n];window[n]=function(f){if(typeof f!=='function')return g.apply(window,arguments);
  var key=n.slice(0,7)+' '+(f.name||String(f).replace(/\s+/g,' ').slice(0,40)),a=[].slice.call(arguments);a[0]=function(){var t=performance.now();try{return f.apply(this,arguments)}finally{add(F,key,performance.now()-t)}};return g.apply(window,a)}});
 function boc(P,n){var g=P[n];P[n]=function(){if(n==='drawImage'&&++SD%97===0){var q=((new Error().stack||'').match(/:\d+:\d+/g)||[]).slice(1,5).map(function(v){return v.split(':')[1]}).join('<');S[q]=(S[q]||0)+1;SN++}var t=performance.now();try{return g.apply(this,arguments)}finally{var k=n;if(n==='getImageData'){var m=((new Error().stack||'').split('\n')[2]||'').match(/:(\d+):\d+/);k=n+' dong '+(m?m[1]:'?')+' '+arguments[2]+'x'+arguments[3]}add(C,k,performance.now()-t)}}}
 boc(CanvasRenderingContext2D.prototype,'drawImage');boc(CanvasRenderingContext2D.prototype,'getImageData');boc(CanvasRenderingContext2D.prototype,'putImageData');boc(HTMLCanvasElement.prototype,'toDataURL');boc(window,'getComputedStyle');
 function top(o,n){return Object.keys(o).sort(function(a,b){return o[b][0]-o[a][0]}).slice(0,n).map(function(k){return Math.round(o[k][0])+'ms x'+o[k][1]+' '+k}).join('\n')}
-window.__prof=function(){return '\n--- ham nang ---\n'+top(F,4)+'\n--- lenh ve ---\n'+top(C,3)+'\n--- ve tu dong ---\n'+Object.keys(S).sort(function(a,b){return S[b]-S[a]}).slice(0,6).map(function(k){return Math.round(S[k]*100/SN)+'% '+k}).join('\n')};
+window.__prof=function(){var e=document.getElementById('glbg'),g2=!!window.WebGL2RenderingContext;return '\n--- webgl ---\nco WebGL2: '+g2+' | khung nen: '+(e?e.style.display:'chua tao')+' | '+(window.__glDbg||'chua chay')+'\n'+W.join('\n')+'\n--- ham nang ---\n'+top(F,4)+'\n--- lenh ve ---\n'+top(C,3)+'\n--- ve tu dong ---\n'+Object.keys(S).sort(function(a,b){return S[b]-S[a]}).slice(0,6).map(function(k){return Math.round(S[k]*100/SN)+'% '+k}).join('\n')};
 window.__profReset=function(){F={};C={};S={};SN=0};})();
 </script>
 <script id="chop-mat-v3">/* CHỚP MẮT CHUNG. Mắt được "đi theo" ảnh qua mọi canvas trung gian, mí chỉ vẽ ở canvas đang hiện. Nhịp CK, dài CD. */
@@ -578,7 +578,7 @@ var tong=0,dem=0;function reset(){window.__profReset&&window.__profReset();windo
 function frame(now){var jf=window.__jsmax||0;window.__jsmax=0;if(jf){tong+=jf;dem++;if(jf>js)js=jf}if(last&&!document.hidden){var d=now-last;if(d<2000){fr++;if(d>worst)worst=d;if(d>80){hit.push(now);if(hit.length>30)hit.shift()}}}last=now;
  if(now-t1>=1000){var fps=Math.round(fr*1000/(now-t1));t1=now;fr=0;
   var gaps=hit.slice(1).map(function(v,i){return v-hit[i]}).sort(function(a,b){return a-b}),g=document.getElementById('glbg');
-  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nDung nen: '+(dem?((window.__tNen||0)/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban q'+(window.__prof?window.__prof():'')}
+  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nDung nen: '+(dem?((window.__tNen||0)/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban r'+(window.__prof?window.__prof():'')}
  if(box&&box.isConnected)requestAnimationFrame(frame)}
 function nut(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='margin:4px 4px 0 0;padding:6px 8px;border:1px solid #fff8;border-radius:6px;background:#234;color:#fff;font:12px sans-serif';b.onclick=function(){f(b)};box.appendChild(b)}
 function open(){box=document.createElement('div');box.id='bangDoLag';box.style.cssText='max-height:96vh;overflow:auto;position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:2147483646;background:#000c;color:#fff;border-radius:8px;padding:8px;font:12px/1.5 monospace';
@@ -13682,7 +13682,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
    c.rect(ox+hx/tw*Wd+ins,oy+ins2,Wd-hx/tw*Wd-2*ins,hy/th*Hd-2*ins2);
    c.rect(ox+ins,oy+cy0/th*Hd+ins2,cx1/tw*Wd-2*ins,(cy1-cy0)/th*Hd-2*ins2);
    c.clip('evenodd');c.drawImage(s0,ox,oy,Wd,Hd);c.restore();
-   var TS=Math.max(6,Math.round(tw/52)),ow=.6/DX,oh=.6/DY,A=Wd*.05;
+   var TS=Math.max(12,Math.round(tw/26)),ow=.6/DX,oh=.6/DY,A=Wd*.05;
    function tile(tx,ty,w,h,dx,dy){var sx=Math.max(0,tx-1),sy=Math.max(0,ty-1),ex=Math.min(tw,tx+w+1),ey=Math.min(th,ty+h+1);c.drawImage(s0,sx,sy,ex-sx,ey-sy,ox+sx/tw*Wd+dx,oy+sy/th*Hd+dy,(ex-sx)/tw*Wd+ow,(ey-sy)/th*Hd+oh)}/* vá: ô chồng mép 1px để KHÔNG hở khe giữa các ô tóc */
    for(var ty=0;ty<hy;ty+=TS)for(var tx=hx;tx<tw;tx+=TS){
     var w=Math.min(TS,tw-tx),h=Math.min(TS,hy-ty),u=(tx+w/2)/tw,v=(ty+h/2)/th,d=Math.hypot(u-.6,(v-.3)*.8);
@@ -13806,7 +13806,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
    c.save();c.beginPath();c.rect(ox,oy,Wd,Hd);
    for(i=0;i<R.length;i++)c.rect(ox+R[i][0]/tw*Wd+ins,oy+R[i][1]/th*Hd+ins2,(R[i][2]-R[i][0])/tw*Wd-2*ins,(R[i][3]-R[i][1])/th*Hd-2*ins2);
    c.clip('evenodd');c.drawImage(s0,ox,oy,Wd,Hd);c.restore();
-   var TS=Math.max(6,Math.round(tw/52)),ow=.6/DX,oh=.6/DY,A=Wd*.03;
+   var TS=Math.max(12,Math.round(tw/26)),ow=.6/DX,oh=.6/DY,A=Wd*.03;
    function tile(tx,ty,w,h,dx,dy){var sx=Math.max(0,tx-3),sy=Math.max(0,ty-3),ex=Math.min(tw,tx+w+3),ey=Math.min(th,ty+h+3);c.drawImage(s0,sx,sy,ex-sx,ey-sy,ox+sx/tw*Wd+dx,oy+sy/th*Hd+dy,(ex-sx)/tw*Wd+ow,(ey-sy)/th*Hd+oh)}/* vá: ô chồng mép 1px để KHÔNG hở khe */
    for(i=0;i<R.length;i++){var q=R[i];
     for(var ty=q[1];ty<q[3];ty+=TS)for(var tx=q[0];tx<q[2];tx+=TS){
@@ -15939,9 +15939,9 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
   for(i=0;i<RG.length;i++){var r=RG[i];R.push([Math.round(r[0]*tw),Math.round(r[1]*th),Math.round(r[2]*tw),Math.round(r[3]*th),r[4]])}
   try{
     if(EXok){try{/* (SỬA) đuôi nối bay nhẹ: cùng công thức pha với áo chính (liền mạch ở mép), càng xa thân càng đung đưa nhiều hơn một chút */
-     var kS=Wd/900,kV=Hd/1109,ETS=16,eA=Wd*.011;
+     var kS=Wd/900,kV=Hd/1109,ETS=32,eA=Wd*.011;
      for(var ety=0;ety<EXH;ety+=ETS)for(var etx=0;etx<EXW;etx+=ETS){
-      if(EOC&&!EOC[(ety/ETS)*EGW+(etx/ETS)])continue;
+      if(EOC){var _i=(ety/16)*EGW+(etx/16),_r=etx+16<EXW;if(!(EOC[_i]||(_r&&EOC[_i+1])||EOC[_i+EGW]||(_r&&EOC[_i+EGW+1])))continue}
       var eu=(EXX+etx+8)/900,ev=(EXY+ety+8)/1109,kk=1+Math.min(1.4,Math.max(0,(eu-.997)*5)),eph=T*2.5-eu*9+ev*4,
        sx0=Math.max(0,etx-1),sy0=Math.max(0,ety-1),sx1=Math.min(EXW,etx+ETS+1),sy1=Math.min(EXH,ety+ETS+1);
       c.drawImage(EXI,sx0,sy0,sx1-sx0,sy1-sy0,ox+(EXX+sx0)*kS+eA*.8*kk*Math.sin(eph+.6),oy+(EXY+sy0)*kV+eA*kk*Math.sin(eph),(sx1-sx0)*kS+.6/DX,(sy1-sy0)*kV+.6/DY)}
@@ -15949,7 +15949,7 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
     c.save();c.beginPath();c.rect(ox,oy,Wd,Hd);
    for(i=0;i<R.length;i++)c.rect(ox+R[i][0]/tw*Wd+ins,oy+R[i][1]/th*Hd+ins2,(R[i][2]-R[i][0])/tw*Wd-2*ins,(R[i][3]-R[i][1])/th*Hd-2*ins2);
    c.clip('evenodd');c.drawImage(s0,ox,oy,Wd,Hd);c.restore();
-   var TS=Math.max(6,Math.round(tw/52)),ow=.6/DX,oh=.6/DY,A=Wd*.011;/* (SỬA) biên độ sóng áo: nhẹ (trước .03 quá mạnh) */
+   var TS=Math.max(12,Math.round(tw/26)),ow=.6/DX,oh=.6/DY,A=Wd*.011;/* (SỬA) biên độ sóng áo: nhẹ (trước .03 quá mạnh) */
    function tile(tx,ty,w,h,dx,dy){var sx=Math.max(0,tx-3),sy=Math.max(0,ty-3),ex=Math.min(tw,tx+w+3),ey=Math.min(th,ty+h+3);c.drawImage(s0,sx,sy,ex-sx,ey-sy,ox+sx/tw*Wd+dx,oy+sy/th*Hd+dy,(ex-sx)/tw*Wd+ow,(ey-sy)/th*Hd+oh)}
    for(i=0;i<R.length;i++){var q=R[i];
     for(var ty=q[1];ty<q[3];ty+=TS)for(var tx=q[0];tx<q[2];tx+=TS){
@@ -25093,7 +25093,7 @@ if(window.__GLBG_ON!==1){return}/* [TẮT WEBGL NỀN] không tạo canvas/textu
  var shown=null;
  R.step=function(now){
   _step.call(R,now);
-  var on=!!(CFG.on&&glOK&&R.can());R.PERSP=on;window.__GLON=on;
+  var on=!!(CFG.on&&glOK&&R.can());R.PERSP=on;window.__GLON=on;window.__glDbg='on='+!!CFG.on+' ok='+glOK+' can='+!!R.can();
   if(on!==shown){shown=on;glc.style.display=on?'block':'none';cv.style.background=on?'transparent':''}
   ST.fps=ST.fps*.9+(1000/Math.max(1,now-(R._t0||now)))*.1;R._t0=now};
  R.on=function(){return R.PERSP?!!R.can():_on()};
