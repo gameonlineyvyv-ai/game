@@ -564,16 +564,16 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 <script id="pwa-sw">try{if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}</script>
 <script id="do-lag">/* TẠM: BẢNG ĐO LAG. Xoá cả thẻ này khi đo xong */
 (function(){var box,out,last=0,fr=0,worst=0,js=0,hit=[],t0=0,t1=0;
-var tong=0,dem=0;function reset(){tong=0;dem=0;fr=0;worst=0;js=0;hit=[];t0=t1=performance.now();window.__jsmax=0}
+var tong=0,dem=0;function reset(){window.__tNen=0;tong=0;dem=0;fr=0;worst=0;js=0;hit=[];t0=t1=performance.now();window.__jsmax=0}
 function frame(now){var jf=window.__jsmax||0;window.__jsmax=0;if(jf){tong+=jf;dem++;if(jf>js)js=jf}if(last&&!document.hidden){var d=now-last;if(d<2000){fr++;if(d>worst)worst=d;if(d>80){hit.push(now);if(hit.length>30)hit.shift()}}}last=now;
  if(now-t1>=1000){var fps=Math.round(fr*1000/(now-t1));t1=now;fr=0;
   var gaps=hit.slice(1).map(function(v,i){return v-hit[i]}).sort(function(a,b){return a-b}),g=document.getElementById('glbg');
-  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban m'}
+  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nDung nen: '+(dem?((window.__tNen||0)/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban n'}
  if(box&&box.isConnected)requestAnimationFrame(frame)}
 function nut(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='margin:4px 4px 0 0;padding:6px 8px;border:1px solid #fff8;border-radius:6px;background:#234;color:#fff;font:12px sans-serif';b.onclick=function(){f(b)};box.appendChild(b)}
 function open(){box=document.createElement('div');box.id='bangDoLag';box.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:2147483646;background:#000c;color:#fff;border-radius:8px;padding:8px;font:12px/1.5 monospace';
  out=document.createElement('div');out.style.whiteSpace='pre';out.textContent='Dang do...';box.appendChild(out);
- nut('Do lai',reset);nut('Tat chop mat',function(b){window.__NOBLINK=!window.__NOBLINK;b.textContent=window.__NOBLINK?'Bat chop mat':'Tat chop mat';reset()});nut('Dong',function(){box.remove()});
+ nut('Do lai',reset);nut('Tat chop mat',function(b){window.__NOBLINK=!window.__NOBLINK;b.textContent=window.__NOBLINK?'Bat chop mat':'Tat chop mat';reset()});nut('Thu bo xu ly mat',function(b){window.__eyeSkip=!window.__eyeSkip;b.textContent=window.__eyeSkip?'Bat lai xu ly mat':'Thu bo xu ly mat';reset()});nut('Dong',function(){box.remove()});
  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(function(n){addEventListener(n,function(e){if(e.target&&e.target.closest&&e.target.closest('#bangDoLag'))e.stopPropagation()},{capture:true,passive:true})});
  document.body.appendChild(box);reset();requestAnimationFrame(frame)}
 if(document.readyState==='complete')open();else addEventListener('load',open);})();
@@ -617,7 +617,7 @@ if(document.readyState==='complete')open();else addEventListener('load',open);})
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-29-m';window.__BUILD=BUILD;
+ var BUILD='2026-12-29-n';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -24833,7 +24833,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   /* [CỎ TƯƠI SÁNG] tô 1 lần cho mỗi mảnh nền: chỉ điểm ảnh xanh lá (cỏ) sáng lên, ngả vàng; cát và nước giữ nguyên. Chỉnh .07 (ngả vàng), .02 (sáng), .48 (tươi) */
    function tuoi(g,n){try{var id=g.getImageData(0,0,n,n),d=id.data,i,r,gr,b,m,l,x,y,w;
  function ss(a,z,v){v=(v-a)/(z-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
- for(i=0;i<d.length;i+=4){r=d[i];gr=d[i+1];b=d[i+2];m=gr-(r>b?r:b);
+ var T=tuoi.T||(tuoi.T=new Uint32Array(262144)),k,v;for(i=0;i<d.length;i+=4){k=(d[i]>>2)<<12|(d[i+1]>>2)<<6|d[i+2]>>2;v=T[k];if(v){d[i]=v&255;d[i+1]=v>>>8&255;d[i+2]=v>>>16&255;continue}r=(d[i]&252)+2;gr=(d[i+1]&252)+2;b=(d[i+2]&252)+2;m=gr-(r>b?r:b);
   if(m>4){m=m>34?1:(m-4)/30;x=r+(r*.07+4)*m;y=gr+(gr*.02+2)*m;b=b-b*.48*m;r=x>255?255:x;gr=y>255?255:y}
   /* tươi + sáng (thay bộ lọc CSS #cv cũ, chỉ tính 1 lần cho mỗi mảnh nền) */
   l=.213*r+.715*gr+.072*b;r=(l+(r-l)*1.28)*1.03;gr=(l+(gr-l)*1.28)*1.03;b=(l+(b-l)*1.28)*1.03;
@@ -24841,9 +24841,10 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   /* [MÀU 7] xanh ngả vàng, đậm 150% (đổi 1.5 để đậm/nhạt), chỉ điểm ảnh màu cỏ */
   w=ss(5,31,gr-b)*ss(-15,15,gr-r*.92)*1.5;
   if(w>0){r+=(r*.98-r)*w;gr+=(gr*1.13+7.65-gr)*w;b+=(b*.62-b)*w}
-  d[i]=r*.9;d[i+1]=gr*.9;d[i+2]=b*.9}/* .9 = nền tối đi 10%; 1 = như trước */
+  d[i]=r*.9;d[i+1]=gr*.9;d[i+2]=b*.9;T[k]=(1<<24|d[i+2]<<16|d[i+1]<<8|d[i])>>>0}/* .9 = nền tối đi 10%; 1 = như trước */
  g.putImageData(id,0,0)}catch(e){}}
-function tstep(t,dl){var g=t.g;
+function tstep(t,dl){var a=performance.now();tstep0(t,dl);window.__tNen=(window.__tNen||0)+performance.now()-a}
+ function tstep0(t,dl){var g=t.g;
    while(t.done<t.nb){if(performance.now()>=dl)break;var y1=t.done*t.bp,hp=Math.min(t.bp,t.sz-y1);
     try{g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(0,y1,t.sz,hp);g.clip();g.setTransform(t.k,0,0,t.k,-t.bx*t.k,-t.by*t.k);
      if(!ISO0.bgTo(g,t.bx,t.by+y1/t.k,t.w,hp/t.k+.5,0))t.okA=false;g.restore()}
