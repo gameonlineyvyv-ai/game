@@ -578,7 +578,7 @@ var tong=0,dem=0;function reset(){window.__profReset&&window.__profReset();windo
 function frame(now){var jf=window.__jsmax||0;window.__jsmax=0;if(jf){tong+=jf;dem++;if(jf>js)js=jf}if(last&&!document.hidden){var d=now-last;if(d<2000){fr++;if(d>worst)worst=d;if(d>80){hit.push(now);if(hit.length>30)hit.shift()}}}last=now;
  if(now-t1>=1000){var fps=Math.round(fr*1000/(now-t1));t1=now;fr=0;
   var gaps=hit.slice(1).map(function(v,i){return v-hit[i]}).sort(function(a,b){return a-b}),g=document.getElementById('glbg');
-  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nDung nen: '+(dem?((window.__tNen||0)/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban t'+(window.__prof?window.__prof():'')}
+  if(out)out.textContent='FPS: '+fps+'\nKhung cham nhat: '+Math.round(worst)+' ms\nSo lan khung: '+hit.length+(gaps.length?' (cach '+(gaps[gaps.length>>1]/1000).toFixed(1)+' s)':'')+'\nCode trung binh: '+(dem?(tong/dem).toFixed(1):'?')+' ms\nDung nen: '+(dem?((window.__tNen||0)/dem).toFixed(1):'?')+' ms\nCode game nang nhat: '+Math.round(js)+' ms\nNen: '+(window.__GLON&&g&&g.style.display!=='none'?'2.5D':'2D')+' | map '+window.MAPID+'\nDo duoc: '+Math.round((now-t0)/1000)+' s | ban u'+(window.__prof?window.__prof():'')}
  if(box&&box.isConnected)requestAnimationFrame(frame)}
 function nut(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='margin:4px 4px 0 0;padding:6px 8px;border:1px solid #fff8;border-radius:6px;background:#234;color:#fff;font:12px sans-serif';b.onclick=function(){f(b)};box.appendChild(b)}
 function open(){box=document.createElement('div');box.id='bangDoLag';box.style.cssText='max-height:96vh;overflow:auto;position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:2147483646;background:#000c;color:#fff;border-radius:8px;padding:8px;font:12px/1.5 monospace';
@@ -24839,7 +24839,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   function bld(i,j,sz,w,k,now,rn){
    var cvs=null;while(POOL.length){var pc=POOL.pop();if(pc.width===sz){cvs=pc;break}}
    var fresh=!cvs;if(fresh){cvs=document.createElement('canvas');cvs.width=cvs.height=sz}
-   var g=cvs.getContext('2d',{alpha:false,willReadFrequently:true}),bx=i*TS-PD,by=j*TS-PD,ok=false,bad=false;
+   var g=cvs.getContext('2d',{alpha:false}),bx=i*TS-PD,by=j*TS-PD,ok=false,bad=false;
    if(!fresh){g.setTransform(1,0,0,1,0,0);g.lineCap='butt';g.lineJoin='miter';g.miterLimit=10;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
    g.setTransform(k,0,0,k,-bx*k,-by*k);try{ok=!!ISO0.bgTo(g,bx,by,w,w,0)}catch(e){bad=true}
     if(!bad)tuoi(g,sz);
@@ -24849,13 +24849,21 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
    if(window.__BG_SLICE===0){var o=bld(i,j,sz,w,k,now,rn);o.done=o.nb=1;return o}
    var cvs=null;while(POOL.length){var pc=POOL.pop();if(pc.width===sz){cvs=pc;break}}
    var fresh=!cvs;if(fresh){cvs=document.createElement('canvas');cvs.width=cvs.height=sz}
-   var g=cvs.getContext('2d',{alpha:false,willReadFrequently:true});
+   var g=cvs.getContext('2d',{alpha:false});
    if(!fresh){g.setTransform(1,0,0,1,0,0);g.lineCap='butt';g.lineJoin='miter';g.miterLimit=10;g.setLineDash([]);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
    g.setTransform(1,0,0,1,0,0);var __so=STALE&&STALE.get(i+','+j);if(__so&&__so.cv&&__so.cv!==cvs&&__so.cv.width>0){g.drawImage(__so.cv,0,0,sz,sz)}else{g.fillStyle='#7aa250';g.fillRect(0,0,sz,sz)}
    var bp=Math.ceil(sz/NBAND);
    return {cv:cvs,g:g,ok:false,t:now,n:rn,bad:false,okA:true,done:0,nb:Math.ceil(sz/bp),bp:bp,sz:sz,k:k,w:w,bx:i*TS-PD,by:j*TS-PD}}
   /* [CỎ TƯƠI SÁNG] tô 1 lần cho mỗi mảnh nền: chỉ điểm ảnh xanh lá (cỏ) sáng lên, ngả vàng; cát và nước giữ nguyên. Chỉnh .07 (ngả vàng), .02 (sáng), .48 (tươi) */
-   function tuoi(g,n){try{var id=g.getImageData(0,0,n,n),d=id.data,i,r,gr,b,m,l,x,y,w;
+   /* [TÔ CỎ BẰNG CARD ĐỒ HOẠ] cùng công thức với tuoi(), không đọc ngược điểm ảnh; lỗi thì dùng tuoi() cũ */
+    function tuoiGL(g,n){try{var S=tuoiGL.S;if(S===undefined){S=tuoiGL.S=null;var cv=document.createElement('canvas'),q=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true});
+   if(q){var pr=q.createProgram();[[q.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}'],
+    [q.FRAGMENT_SHADER,'precision highp float;uniform sampler2D t;varying vec2 u;float ss(float a,float z,float v){v=clamp((v-a)/(z-a),0.,1.);return v*v*(3.-2.*v);}void main(){vec3 c=floor(floor(texture2D(t,u).rgb*255.+.5)/4.)*4.+2.;float r=c.r,g=c.g,b=c.b,m=g-max(r,b);if(m>4.){m=m>34.?1.:(m-4.)/30.;float x=r+(r*.07+4.)*m,y=g+(g*.02+2.)*m;b=b-b*.48*m;r=min(x,255.);g=min(y,255.);}float l=.213*r+.715*g+.072*b;r=clamp((l+(r-l)*1.28)*1.03,0.,255.);g=clamp((l+(g-l)*1.28)*1.03,0.,255.);b=clamp((l+(b-l)*1.28)*1.03,0.,255.);float w=ss(5.,31.,g-b)*ss(-15.,15.,g-r*.92)*1.5;if(w>0.){r+=(r*.98-r)*w;g+=(g*1.13+7.65-g)*w;b+=(b*.62-b)*w;}gl_FragColor=vec4(vec3(r,g,b)*.9/255.,1.);}']].forEach(function(a){var h=q.createShader(a[0]);q.shaderSource(h,a[1]);q.compileShader(h);q.attachShader(pr,h)});
+    q.linkProgram(pr);if(q.getProgramParameter(pr,q.LINK_STATUS)){q.useProgram(pr);q.bindBuffer(q.ARRAY_BUFFER,q.createBuffer());q.bufferData(q.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),q.STATIC_DRAW);var at=q.getAttribLocation(pr,'p');q.enableVertexAttribArray(at);q.vertexAttribPointer(at,2,q.FLOAT,false,0,0);
+     q.bindTexture(q.TEXTURE_2D,q.createTexture());[q.TEXTURE_MIN_FILTER,q.TEXTURE_MAG_FILTER].forEach(function(k){q.texParameteri(q.TEXTURE_2D,k,q.NEAREST)});[q.TEXTURE_WRAP_S,q.TEXTURE_WRAP_T].forEach(function(k){q.texParameteri(q.TEXTURE_2D,k,q.CLAMP_TO_EDGE)});S=tuoiGL.S={cv:cv,q:q}}}}
+  if(!S||S.q.isContextLost())return false;var G=S.q;if(S.cv.width!==n){S.cv.width=S.cv.height=n}G.viewport(0,0,n,n);G.texImage2D(G.TEXTURE_2D,0,G.RGB,G.RGB,G.UNSIGNED_BYTE,g.canvas);G.drawArrays(G.TRIANGLES,0,3);if(G.getError())return false;
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(S.cv,0,0);g.restore();return true}catch(e){return false}}
+    function tuoi(g,n){if(tuoiGL(g,n))return;try{var id=g.getImageData(0,0,n,n),d=id.data,i,r,gr,b,m,l,x,y,w;
  function ss(a,z,v){v=(v-a)/(z-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
  var T=tuoi.T||(tuoi.T=new Uint32Array(262144)),k,v;for(i=0;i<d.length;i+=4){k=(d[i]>>2)<<12|(d[i+1]>>2)<<6|d[i+2]>>2;v=T[k];if(v){d[i]=v&255;d[i+1]=v>>>8&255;d[i+2]=v>>>16&255;continue}r=(d[i]&252)+2;gr=(d[i+1]&252)+2;b=(d[i+2]&252)+2;m=gr-(r>b?r:b);
   if(m>4){m=m>34?1:(m-4)/30;x=r+(r*.07+4)*m;y=gr+(gr*.02+2)*m;b=b-b*.48*m;r=x>255?255:x;gr=y>255?255:y}
@@ -24876,7 +24884,7 @@ function tstep(t,dl){var a=performance.now();tstep0(t,dl);window.__tNen=(window.
     t.done++;
     if(t.done>=t.nb){t.ok=t.okA&&!t.bad;if(!t.bad)tuoi(g,t.sz)}}}
   ISO0.bg=function(){
-   window.__bgG0=0;var s=window.__IOSLOW?1:Math.min(window.__GLBG_ON===1?2.2:1.5,Math.max(1,window.DPR||1));if(window.__GLBG_ON===1)LIM=24;if(Math.abs(s-SC)>=.2){TC.clear();POOL.length=0;SC=s;STALE=null}/* [SỬA HẾT TẢI LẠI NỀN XANH] DPR=bw/W là số lẻ, đổi cửa sổ/thu nhỏ/focus làm resize lệch vài phần nghìn → trước đây so sánh s!==SC luôn đúng → xoá sạch bộ nhớ nền, vẽ lại cỏ xanh. Giờ chỉ xoá khi độ nét đổi thật (>=0.2) *//* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0;STALE=null}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0;STALE=null}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
+   window.__bgG0=0;var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(Math.abs(s-SC)>=.2){TC.clear();POOL.length=0;SC=s;STALE=null}/* [SỬA HẾT TẢI LẠI NỀN XANH] DPR=bw/W là số lẻ, đổi cửa sổ/thu nhỏ/focus làm resize lệch vài phần nghìn → trước đây so sánh s!==SC luôn đúng → xoá sạch bộ nhớ nền, vẽ lại cỏ xanh. Giờ chỉ xoá khi độ nét đổi thật (>=0.2) *//* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0;STALE=null}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0;STALE=null}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
    var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;VIS=[i0,i1,j0,j1];VIST=t0;
    {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */var __bo=false;{var __np=performance.now();if(__ldUp())LDT=__np;__bo=LDT>0&&__np-LDT<5000}if(__bo)bud=45;/* [HẾT NHÁY XANH] 5s đầu sau khi màn chờ tắt: dựng nền nhanh, không để mảnh nào kịp hiện xanh (đổi lại khựng nhẹ lúc mới vào) */
    var RG=window.BG_RING!=null?+window.BG_RING:(window.__IOSLITE?3:2),need=(i1-i0+1+2*RG)*(j1-j0+1+2*RG);LIM=Math.max(40,need+8);
@@ -24909,7 +24917,6 @@ try{if(sessionStorage.getItem('thuGL')==='1')window.__GLBG_ON=1}catch(e){}
  var CFG={d:1.4,TX:3072,TY:1536/* [BỎ VÒNG MỜ] về vòng nền 3072x1536 như bản cũ (4096x2048 làm mất nền trên điện thoại) vòng nền 3072x1536 -> 4096x2048 để mở rộng vùng nền chi tiết (máy không hỗ trợ sẽ tự về cỡ cũ) */,CW:128,CH:64,RF:900,RO:2200,D:2400,rs:1,on:true};/* [SỬA] độ phối cảnh mặc định 3000 -> 2400 (nhìn 3D hơn, ít rung) *//* v74: RO = tầm nhìn VẬT THỂ (cây, quái, NPC); RF chỉ còn là vòng nền chi tiết *//* v68: nhìn xa · RF = tầm nhìn (đơn vị thế giới; gốc 600) · TX/TY = vòng nền, phải ≥ 3.6×RF (TX) và ≥ 1.8×RF (TY); nếu máy lag: RF 900 + TX/TY 3072/1536, hoặc RF 600 + 2048/1024 */
  try{var sv=JSON.parse(localStorage.getItem('glbg91')||'{}');if(sv.D>0)CFG.D=sv.D;/* [SỬA] luôn BẬT WebGL khi mở game (bỏ nhớ trạng thái tắt cũ); cấu hình lưu mới ở khoá glbg91 *//*[XOÁ MỜ] luôn vẽ nền 100% độ phân giải*/if(sv.RO>0&&sv.ro2)CFG.RO=sv.RO}catch(e){(self.__E||Object)(e)}/* v30: tầm nhìn vật thể mặc định 3200 (xa hơn); giá trị cũ đã lưu trước đó bị bỏ qua, chọn lại thì lưu từ đó */
  try{var _vw=localStorage.getItem('set_view')||'far',_VP=({near:[900,1.4,1100],mid:[1200,1.15,1400],far:[1500,.9,1700]})[_vw]||[2200,.9,2000];/* [XOÁ DẢI MỜ XA] far: RF 1500->2200, RO 1700->2000 (ràng buộc (RF+40)*d<=2048 với vòng 4096x2048) */CFG.RF=_VP[0];CFG.d=_VP[1];CFG.RO=_VP[2]}catch(e){(self.__E||Object)(e)}
-  CFG.d=2.2;CFG.RF=Math.min(CFG.RF,600);/* [NÉT WEBGL] ảnh đất dày điểm hơn. Về cũ: xoá dòng này */
  
  var FOG=[.69,.80,.88],SKY=[.42,.64,.86];window.__GLCOL={FOG:FOG,SKY:SKY,GRD:[.626,.619,.438]};/* v86: 3 map hoạt động đổi màu sương/trời/đất xa theo từng map */
 
