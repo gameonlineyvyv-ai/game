@@ -256,7 +256,11 @@ var fz=+ss.getItem('fzT')||0;if(fz&&Date.now()-fz<60000)return;
  4. Muốn xoá/thay code ngoài yêu cầu thì phải hỏi người dùng trước.
  5. MỖI LẦN SỬA file này PHẢI đổi số BUILD (tìm var BUILD='...' ở đầu file, ví dụ 2026-12-12-b → đổi chữ cái cuối hoặc ngày) để game báo "Có bản mới" và ô ⚙ Cài đặt hiện đúng số phiên bản (dòng "Phiên bản" ở cuối MỖI tab của khung ⚙ Cài đặt, tự lấy từ BUILD; hàm render() trong khung settings-pro). Báo số BUILD mới cho người dùng khi giao file. KHÔNG xoá dòng "Phiên bản" này.
 -->
-<html lang="vi"><head><script>/* [GIẢI MÃ SẴN ẢNH] giảm khựng khi quái hiện lần đầu. Tắt: xoá cả khối này */
+<html lang="vi"><head><script>/* [TAI SAN QUAI] */
+(function(){var on=false,xong=0;window.__preQuai=function(){if(!on){on=true;var i=1;
+function tiep(){if(i>68)return;var L=i++;fetch('assets/thu160/'+(L<10?'0':'')+L+'.webp').then(function(r){return r.blob()}).catch(function(){}).then(function(){xong++;tiep()})}
+for(var k=0;k<6;k++)tiep()}return xong>=68}})();
+</script><script>/* [GIẢI MÃ SẴN ẢNH] giảm khựng khi quái hiện lần đầu. Tắt: xoá cả khối này */
 (function(){var O=window.Image,Q=[],c=document.createElement('canvas');c.width=c.height=1;var g=c.getContext('2d');window.__warm=0;
 function I(w,h){var im=arguments.length?new O(w,h):new O();Q.push(im);return im}I.prototype=O.prototype;window.Image=I;
 var busy=false;setInterval(function(){if(busy)return;for(var i=0;i<Q.length;i++){var im=Q[i];if(im.complete&&im.naturalWidth){Q.splice(i,1);busy=true;
@@ -24657,7 +24661,7 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
   var TS=512,PD=2,SC=0,ZK=0,TC=new Map(),LIM=40,POOL=[],lx=null,ly=0,vx=0,vy=0,SG=-1,STALE=null,STT=0;/* [HẾT NHÁY XANH SAU KHI VÀO GAME] xoá cỏ làng xong game xoá bộ nhớ nền → dựng lại từng mảnh, mảnh chưa xong từng bị tô xanh phẳng. Giờ giữ ảnh mảnh cũ làm nền tạm cho tới khi mảnh mới dựng xong. Tắt: xoá các chỗ có STALE */window.__bgTCClear=function(){try{if(TC.size){STALE=new Map(TC);STT=performance.now()}TC.clear();POOL.length=0;PRT=null}catch(e){}};
    var VIS=null,VIST=0,TOK0=0,TOKL=0,LDT=0;function __ldUp(){var d=document;return !!(d.getElementById('spGate')||d.getElementById('acctCover')||d.getElementById('ldMapOv'))}
    /* [LOÁT ẢNH MAP TRONG MÀN CHỜ] true khi mọi mảnh nền quanh nhân vật đã dựng xong VÀ có đủ ảnh đất/cỏ (không còn mảnh phải dựng lại sau khi vào game). Màn chờ đợi hàm này. Tối đa chờ 12s. */
-   window.__bgTilesOK=function(){try{if(window.__PL&&!window.__PL.fin){TOK0=0;return false}var now=performance.now();if(!TOK0||now-TOKL>2000)TOK0=now;TOKL=now;if(now-TOK0>40000)return true;if(window.__gp&&window.MAPID==='main')return !window.__preDat||window.__preDat();if(!VIS||now-VIST>600)return now-TOK0>5000;var i,j,t,key;for(j=VIS[2];j<=VIS[3];j++)for(i=VIS[0];i<=VIS[1];i++){if(window.__bgBaked&&window.__bgBaked.state&&window.__bgBaked.state(i,j)===2)continue;t=TC.get(i+','+j);if(!t||t.done<t.nb)return false;if(!t.ok&&(t.n||0)<2)return false}/* [NẠP SẴN VÙNG QUANH NHÂN VẬT] thêm 2 vòng mảnh */for(j=VIS[2]-2;j<=VIS[3]+2;j++)for(i=VIS[0]-2;i<=VIS[1]+2;i++){t=TC.get(i+','+j);if((!t||t.done<t.nb)&&!(window.__bgBaked&&window.__bgBaked.has(i,j)))return false}return true}catch(e){return true}};
+   window.__bgTilesOK=function(){try{if(window.__PL&&!window.__PL.fin){TOK0=0;return false}var now=performance.now();if(!TOK0||now-TOKL>2000)TOK0=now;TOKL=now;if(now-TOK0>40000)return true;if(window.__gp&&window.MAPID==='main')var d=!window.__preDat||window.__preDat(),q=window.__preQuai();return d&&q;if(!VIS||now-VIST>600)return now-TOK0>5000;var i,j,t,key;for(j=VIS[2];j<=VIS[3];j++)for(i=VIS[0];i<=VIS[1];i++){if(window.__bgBaked&&window.__bgBaked.state&&window.__bgBaked.state(i,j)===2)continue;t=TC.get(i+','+j);if(!t||t.done<t.nb)return false;if(!t.ok&&(t.n||0)<2)return false}/* [NẠP SẴN VÙNG QUANH NHÂN VẬT] thêm 2 vòng mảnh */for(j=VIS[2]-2;j<=VIS[3]+2;j++)for(i=VIS[0]-2;i<=VIS[1]+2;i++){t=TC.get(i+','+j);if((!t||t.done<t.nb)&&!(window.__bgBaked&&window.__bgBaked.has(i,j)))return false}return true}catch(e){return true}};
    function __bgStale(c,key,i,j,w){var o=STALE&&STALE.get(key);if(o&&o.cv&&o.cv.width>0){c.drawImage(o.cv,i*TS-PD,j*TS-PD,w,w);return true}return false}
   function rec(t){if(t&&!t.bad&&t.cv&&POOL.length<24)POOL.push(t.cv)}
   function bld(i,j,sz,w,k,now,rn){
