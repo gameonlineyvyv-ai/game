@@ -612,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-31-a';window.__BUILD=BUILD;
+ var BUILD='2026-12-31-b';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -35315,4 +35315,23 @@ add(document.body);
 /* bảng đang ẩn (chưa có kích thước) được gắn lại khi người chơi bấm mở */
 document.addEventListener('click',function(){setTimeout(function(){add(document.body)},60)},true);
 })();
+</script>
+
+<script id="do-khung-tam">/* Ô ĐO TẠM - xoá cả khối script này khi đo xong */
+(function(){
+var bg=0,up=0,last=0,w=null,t0=0,box=document.createElement('div'),hooked=null;
+box.style.cssText='position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:2147483647;background:#000c;color:#0f0;font:bold 13px monospace;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
+function timed(f,add){return function(){var a=performance.now();try{return f.apply(this,arguments)}finally{add(performance.now()-a)}}}
+['WebGLRenderingContext','WebGL2RenderingContext'].forEach(function(n){var P=window[n]&&window[n].prototype;if(!P)return;['texImage2D','texSubImage2D'].forEach(function(k){P[k]=timed(P[k],function(t){up+=t})})});
+function step(now){
+ var I=window.__ISO;if(I&&I.bgTo&&I.bgTo!==hooked){hooked=timed(I.bgTo,function(t){bg+=t});I.bgTo=hooked}
+ if(!box.parentNode&&document.body)(document.fullscreenElement||document.body).appendChild(box);
+ else if(document.fullscreenElement&&box.parentNode!==document.fullscreenElement)document.fullscreenElement.appendChild(box);
+ var d=last?now-last:0;last=now;
+ if(now-t0>3000){t0=now;w=null}
+ if(d<2000&&(!w||d>w.d))w={d:d,bg:bg,up:up};
+ bg=up=0;
+ if(w)box.textContent='Khựng '+Math.round(w.d)+'ms | vẽ nền '+Math.round(w.bg)+' | đưa ảnh '+Math.round(w.up);
+ requestAnimationFrame(step)}
+requestAnimationFrame(step)})();
 </script>
