@@ -21703,10 +21703,10 @@ function buildRock3D(o){
      window.__dpY=function(x,k){return k*760+90*Math.sin(x/310+k*2.1)+40*Math.sin(x/127+k)};
    window.__dpNear=function(x,y,d){if(window.__dpOff)return false;var k=Math.round(y/760);return Math.abs(y-window.__dpY(x,k))<d};
     /* [CÂY TỈNH] Cà Mau giữ cây cổ thụ; mỗi tỉnh khác 3-4 cây mới, 1-2 loại riêng. */
-    var TA=new Image(),PT=[];window.__PT=PT;TA.onload=function(){try{window.__bgTCClear&&window.__bgTCClear()}catch(e){}};TA.src="assets/cay_tinh2.webp";
+    var TA=new Image(),PT=[];window.__PT=PT;TA.onload=function(){try{window.__bgTCClear&&window.__bgTCClear()}catch(e){}};TA.src="assets/cay_tinh4.webp";
     function __ptHit(x,y,m){for(var i=0;i<PT.length;i++){var t=PT[i];if(Math.abs(x-t.x)<t.w*.5+m&&y>t.y-t.w*.95-m&&y<t.y+m*.6+10)return true}return false}
     function dPTree(o){if(!TA.complete||!TA.naturalWidth)return;if(window.__loRenHit&&window.__loRenHit(o.x,o.y,110)){o.col=0;return}
-     var w=o.w;shadow(o.x,o.y,w*.34,w*.08);c.globalAlpha=__tf(o,o.x,o.y,w*.5,w*.95);c.drawImage(TA,(o.v%8)*192,((o.v/8)|0)*192,192,192,o.x-w/2,o.y-w+4,w,w);c.globalAlpha=1}
+     var w=o.w;shadow(o.x,o.y,w*.34,w*.08);c.globalAlpha=__tf(o,o.x,o.y,w*.5,w*.95);c.drawImage(TA,(o.v%8)*320,((o.v/8)|0)*320,320,320,o.x-w/2,o.y-w+4,w,w);c.globalAlpha=1}
     (function(){try{var R=seed(20261229),ci,n,tries,got,v=0,i,j,q,x,y,a,d,ok,w,two,kinds;
      for(i=OB.length-1;i>=0;i--){q=OB[i];if((q.k==='tree'||q.k==='palm')&&__tinh(q.x,q.y)!=='Cà Mau')OB.splice(i,1)}
      var P=CITIES.filter(function(t){return t.n!=='Cà Mau'});
