@@ -612,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-31-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-31-d';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -3721,7 +3721,7 @@ if(BR>0)c.drawImage(__VLG.k,0,0,W,Hh);else{const sh=Math.ceil(ph*.23);c.drawImag
 
 /* [v89 GIẢM LAG] map Việt Nam có ~1000 quái: chỉ đưa quái gần màn hình vào danh sách vẽ/sắp xếp mỗi khung *//* [v90 GIẢM LAG – MỤC 1] quái ở xa người chơi KHÔNG chạy AI/đánh/dò mục tiêu (giống game online: chỉ xử lý vùng quanh người chơi). Chỉnh: window.MON_SIM_R=1100 (px, 0 = tắt) */function __monFar(m,q){try{var R=window.MON_SIM_R;if(R==null)R=1100;if(!(R>0)||m.boss||m.vtC||m.stBoss||m.wbK!=null||m.__at||m.__ret||m.dm)return false;return Math.abs(m.x-h.x)>R||Math.abs(m.y-h.y)>R*.75}catch(e){return false}}
 function __monVis(m){try{if(window.__RT&&__RT.on())return true;var cy=window.CAMY||0;return m.x>CAM-320&&m.x<CAM+W+320&&m.y>cy-140&&m.y<cy+H+340}catch(e){return true}}
-function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);window.__lf=now;if(__fd>(window.__fmax||0))window.__fmax=__fd;if(__fd>20)window.__fslow=(window.__fslow||0)+1;__RT.fxOff();__RT.step(now);FN++;try{if(window.__ISO)window.__ISO.tick()}catch(e){(self.__E||Object)(e)}if(now-FT>1000){const d=/[?&]dbg=1/.test(location.search)?(window.__fpsEl||(window.__fpsEl=document.body.appendChild(Object.assign(document.createElement('div'),{style:'position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:2147483646;background:#000b;color:#0f0;font:12px monospace;padding:2px 6px;pointer-events:none;white-space:nowrap'})))):null;/* [ĐO MƯỢT] bảng đo khung hình; muốn tắt: đổi 'const d=window.__fpsEl||...' thành 'const d=null' */if(d){d.textContent=FN+' fps · max '+Math.round(window.__fmax||0)+'ms · chậm>20ms: '+(window.__fslow||0)+' · '+(window.__MV?'đang chạy':'đứng')+' · JS max '+Math.round(window.__jsmax||0)+'ms · canvas '+cv.width+'x'+cv.height;window.__jsmax=0}FN=0;FT=now;window.__fmax=0;window.__fslow=0}{let kx=(KEYS.arrowright||KEYS.d?1:0)-(KEYS.arrowleft||KEYS.a?1:0),ky=(KEYS.arrowdown||KEYS.s?1:0)-(KEYS.arrowup||KEYS.w?1:0),vx=JOY.on?JOY.vx:kx,vy=JOY.on?JOY.vy:ky;
+function loopB(now){window.__PERF&&__PERF.m(0);var __fd=now-(window.__lf||now);window.__lf=now;if(__fd>(window.__fmax||0))window.__fmax=__fd;if(__fd>20)window.__fslow=(window.__fslow||0)+1;__RT.fxOff();__RT.step(now);FN++;try{if(window.__ISO)window.__ISO.tick()}catch(e){(self.__E||Object)(e)}if(now-FT>1000){const d=/[?&]dbg=1/.test(location.search)?(window.__fpsEl||(window.__fpsEl=document.body.appendChild(Object.assign(document.createElement('div'),{style:'position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:2147483646;background:#000b;color:#0f0;font:12px monospace;padding:2px 6px;pointer-events:none;white-space:nowrap'})))):null;/* [ĐO MƯỢT] bảng đo khung hình; muốn tắt: đổi 'const d=window.__fpsEl||...' thành 'const d=null' */if(d){d.textContent=FN+' fps · max '+Math.round(window.__fmax||0)+'ms · chậm>20ms: '+(window.__fslow||0)+' · '+(window.__MV?'đang chạy':'đứng')+' · JS max '+Math.round(window.__jsmax||0)+'ms · canvas '+cv.width+'x'+cv.height;window.__jsmax=0}FN=0;FT=now;window.__fmax=0;window.__fslow=0}{let kx=(KEYS.arrowright||KEYS.d?1:0)-(KEYS.arrowleft||KEYS.a?1:0),ky=(KEYS.arrowdown||KEYS.s?1:0)-(KEYS.arrowup||KEYS.w?1:0),vx=JOY.on?JOY.vx:kx,vy=JOY.on?JOY.vy:ky;
  if(!JOY.on&&(kx||ky)){const m=Math.hypot(kx,ky);vx=kx/m;vy=ky/m}
  if((vx||vy)&&__RT.on()){const _w=__RT.inv(vx,vy);vx=_w[0];vy=_w[1]}/* v84: chuẩn hoá hướng về vector đơn vị trong thế giới game -> tốc độ không phụ thuộc góc camera; lưu lại để bước đi dùng đúng hướng này */{const _m=Math.hypot(vx,vy);if(_m>1e-6){vx/=_m;vy/=_m;window.__mvU={x:vx,y:vy}}else window.__mvU=null}if(vx||vy)tg={x:Math.max(8,Math.min(WW-8,h.x+vx*60)),y:Math.max(GYMIN(),Math.min(GYM,h.y+vy*60))};else if(!JOY.on&&(kx===0&&ky===0)&&KEYS.__was){tg={x:h.x,y:h.y}}KEYS.__was=!!(kx||ky)&&!JOY.on};
  const dt0=Math.min((now-last)/1000||0,.05);last=now;gfxGuard(dt0,now);DTS=dt0;const dt=dt0;/* [MƯỢT v77] dùng dt thật (đã kẹp 0.05) thay vì dt làm mịn */
@@ -35320,7 +35320,7 @@ document.addEventListener('click',function(){setTimeout(function(){add(document.
 <script id="do-khung-tam">/* Ô ĐO TẠM - xoá cả khối script này khi đo xong */
 (function(){
 var bg=0,up=0,last=0,w=null,t0=0,box=document.createElement('div'),hooked=null;
-box.style.cssText='position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:2147483647;background:#000c;color:#0f0;font:bold 13px monospace;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
+box.style.cssText='position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:2147483647;background:#000c;color:#0f0;font:bold 13px monospace;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
 function timed(f,add){return function(){var a=performance.now();try{return f.apply(this,arguments)}finally{add(performance.now()-a)}}}
 ['WebGLRenderingContext','WebGL2RenderingContext'].forEach(function(n){var P=window[n]&&window[n].prototype;if(!P)return;['texImage2D','texSubImage2D'].forEach(function(k){P[k]=timed(P[k],function(t){up+=t})})});
 function step(now){
@@ -35332,6 +35332,37 @@ function step(now){
  if(d<2000&&(!w||d>w.d))w={d:d,bg:bg,up:up};
  bg=up=0;
  if(w)box.textContent='Khựng '+Math.round(w.d)+'ms | vẽ nền '+Math.round(w.bg)+' | đưa ảnh '+Math.round(w.up);
+ requestAnimationFrame(step)}
+requestAnimationFrame(step)})();
+</script>
+
+<script id="icon-sat-ban-do">/* đẩy cụm icon sát bản đồ nhỏ, đo theo vị trí thật trên màn hình */
+(function(){
+function fit(){
+ var w=document.getElementById('wrap'),m=document.getElementById('mmap'),row=document.getElementById('ftRow');
+ if(!w||!m||!row||!m.offsetWidth||!row.offsetWidth)return;
+ var W=w.getBoundingClientRect(),a=row.getBoundingClientRect(),b=m.getBoundingClientRect(),rot=W.height>W.width;
+ var s=(rot?W.height:W.width)/w.offsetWidth||1,d=(rot?b.top-a.bottom:b.left-a.right)/s-8;
+ if(Math.abs(d)<2)return;
+ [row,document.getElementById('top'),document.getElementById('jset')].forEach(function(e){
+  if(!e)return;var r=parseFloat(getComputedStyle(e).right);if(isFinite(r))e.style.setProperty('right',(r-d)+'px','important')});
+}
+setInterval(fit,1000);addEventListener('resize',function(){setTimeout(fit,100)});
+})();
+</script>
+
+<script id="bat-nhay-tam">/* BẮT CÚ NHẢY - tạm, xoá khi sửa xong */
+(function(){
+var px=null,py=0,last=0,n=0,box=document.createElement('div');
+box.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;background:#000d;color:#ff0;font:bold 13px monospace;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
+function step(now){
+ try{
+  var host=document.fullscreenElement||document.body;if(host&&box.parentNode!==host)host.appendChild(box);
+  var x=h.x,y=h.y,dt=now-last,d=px===null?0:Math.hypot(x-px,y-py);
+  if(d>40+dt*.4){n++;box.textContent='NHẢY '+n+': '+Math.round(px)+','+Math.round(py)+' → '+Math.round(x)+','+Math.round(y)+' ('+Math.round(d)+', '+Math.round(dt)+'ms)'}
+  else if(!n)box.textContent='Vị trí '+Math.round(x)+','+Math.round(y);
+  px=x;py=y;last=now;
+ }catch(e){box.textContent='Không đọc được vị trí: '+e.message}
  requestAnimationFrame(step)}
 requestAnimationFrame(step)})();
 </script>
