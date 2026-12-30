@@ -243,6 +243,7 @@ window.__phaiPoll=function(is,body,d){var goc=body;body=function(){window.__cuaT
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
 try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];ty=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'')}catch(e){}
 if(ty!=='reload')return;
+if(ss.getItem('acct-go')==='1'){ss.removeItem('acct-go');return}/* game tự tải lại sau đăng nhập: giữ phiên */
 
 ['sp-done','acct-token','acct-user','acct-lobby','acct-vt'].forEach(function(k){try{ss.removeItem(k)}catch(e){}})}catch(e){}})();
 </script>
@@ -1307,7 +1308,7 @@ function showAuth(note){
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else await push(true)
    }
-   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();setTimeout(reloadNow,80);
+   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}setTimeout(reloadNow,80);
   }catch(e){fail('Không tải được dữ liệu, thử lại')}}
 
  function expire(msg){
