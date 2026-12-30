@@ -20180,13 +20180,15 @@ window.__vt34giu=function(p,x,y){try{if(!pick)plan();var L=pick[p];if(!L)return 
     c.font='900 '+px+'px system-ui,sans-serif';c.lineJoin='round';c.lineWidth=px*.16;c.strokeStyle='#5a1500';c.strokeText(txt,W/2,H*.6);c.fillStyle=hi;c.fillText(txt,W/2,H*.6)}
    if(T>9){cv.remove();return}requestAnimationFrame(loop)})()}
  /* nhớ số đã đặt; khi kỳ quay xong thì so với số trúng */
- function see(k,r){var p=P[k],now=Date.now();
-  if(p&&now>=p.t&&r.prev){delete P[k];var n=r.prev.num,hit=p.mine.some(function(x){return n>=x.num&&n<x.num+x.len});
-   if(hit&&now-p.t<60000)play(k,n,r.prev.prize||Math.floor(p.pot/Math.max(1,r.prev.winners.length)));p=null}
-  if(r.mine&&r.mine.length&&(!P[k]||now<P[k].t))P[k]={t:now+r.left,mine:r.mine.slice(),pot:r.pot}}
+ function see(k,r){var p=P[k],w=r.won;
+  if(p&&r.prev&&r.prev.r>=p.r){delete P[k];
+   if(r.prev.r===p.r&&w){
+    try{if((S.svV||0)<w.svV){S[k]=(S[k]||0)+w.prize;S.svV=w.svV;window.__saveNow&&window.__saveNow()}}catch(e){console.error('csmm',e)}/* máy chủ đã cộng, máy chỉ cộng theo */
+    play(k,r.prev.num,w.prize)}}
+  if(r.mine&&r.mine.length&&r.rid!=null&&!P[k])P[k]={r:r.rid,t:Date.now()+(r.open?r.left:0)}}
  setInterval(function(){var k=Object.keys(P).filter(function(k){return Date.now()>=P[k].t})[0];if(!k||busy||!window.__acctApi)return;busy=1;
   window.__acctApi('/csmm',{c:k}).then(function(r){busy=0;if(r&&r.ok)see(k,r)},function(){busy=0})},2500);
- window.__noHu={see:see,play:play};
+ window.__noHu={see:see};
 })();
 </script>
 <script>/* [CSMM] 2 nút + 2 bảng Con Số May Mắn */
@@ -33619,9 +33621,9 @@ function doHarvest(){if(busy||!nearNpc()||!canHarvest())return;busy=true;upd();
 function doDonate(){if(busy)return;var inp=PN.querySelector('#orAm'),a=Math.floor(+String(inp.value).replace(/\D/g,'')||0);
  if(upgrading()){popup('Vườn đang nâng cấp, chưa góp thêm được.','#ffb0a0');return}if(curLv()>=MAXLV){popup('Vườn đã đạt cấp tối đa.','#ffb0a0');return}
  a=Math.min(a,Math.floor(S.gold||0),Math.max(0,needG(ST.lv)-ST.gold));if(a<=0){popup('Nhập số vàng hợp lệ (bạn cần có đủ vàng).','#ffb0a0');return}
- busy=true;S.gold-=a;upd();
- call('donate',{amount:a}).then(function(r){busy=false;if(r&&r.ok){var used=(typeof r.used==='number')?r.used:a;if(a-used>0)S.gold+=a-used;S.orchDon=(S.orchDon||0)+used;applyS(r);popup('💰 Đã góp '+fmt(used)+' vàng cho Vườn Táo!');inp.value='';loadRank()}
-  else{S.gold+=a;popup((r&&r.msg)||'Góp vàng không thành công.','#ffb0a0');poll()}try{save();__saveNow()}catch(e){(self.__E||Object)(e)}upd()},function(){busy=false;S.gold+=a;try{save()}catch(e){(self.__E||Object)(e)}upd()})}
+ busy=true;upd();
+ (window.__svCall&&window.__svCall('/orchard/donate',{amount:a})||Promise.resolve({ok:false,msg:'Cần đăng nhập để góp vàng'})).then(function(r){busy=false;if(r&&r.ok){var used=(typeof r.used==='number')?r.used:a;S.orchDon=(S.orchDon||0)+used;applyS(r);popup('💰 Đã góp '+fmt(used)+' vàng cho Vườn Táo!');inp.value='';loadRank()}
+  else{popup((r&&(r.msg||r.err))||'Góp vàng không thành công.','#ffb0a0');poll()}try{save();__saveNow()}catch(e){(self.__E||Object)(e)}upd()},function(){busy=false;try{save()}catch(e){(self.__E||Object)(e)}upd()})}
 
 var cv=document.getElementById('cv'),cand=null;
 function okTap(){var M=document.getElementById('nvM');return String(window.MAPID||'')==='main'&&!PN&&!(M&&M.style.display==='flex')&&!(window.__acctHold&&window.__acctHold())}
