@@ -612,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-30-b';window.__BUILD=BUILD;
+ var BUILD='2026-12-30-c';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -17115,7 +17115,7 @@ let COL=BASE;
       c.drawImage(Lg.cv,0,0);c.restore()})}
     else c.drawImage(v.im,-v.gx*k,-v.h*k,v.w*k,v.h*k);c.restore()};
    const T=TOV[id];
-   if(dir==0||(dir==1&&T&&T.back)){o.rider&&o.rider(c,s,dir,now,mv);lion()}  /* nhìn thẳng / thú có đuôi che lưng: người ngồi sau, thú vẽ đè lên */
+   if(dir==1&&T&&T.back){o.rider&&o.rider(c,s,dir,now,mv);lion()}  /* nhìn thẳng / thú có đuôi che lưng: người ngồi sau, thú vẽ đè lên */
    else{lion();o.rider&&o.rider(c,s,dir,now,mv);if(dir==2&&T&&T.side)lion(T.side)}  /* (v82) đuôi bay lên che lưng người ngồi */
    c.restore()}};
  window.__mountImgs=IMGS;
