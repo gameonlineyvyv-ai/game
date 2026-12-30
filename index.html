@@ -241,9 +241,9 @@ window.__phaiPoll=function(is,body,d){var goc=body;body=function(){window.__cuaT
 
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Game tự tải lại cũng làm lại từ đầu. Tắt: đặt window.__rrOff=1 trước đoạn này. */
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
+if(ss.getItem('acct-go')==='1'){ss.removeItem('acct-go');window.__justIn=1;return}/* game tự tải lại sau đăng nhập: giữ phiên */
 try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];ty=n?n.type:(performance.navigation&&performance.navigation.type===1?'reload':'')}catch(e){}
 if(ty!=='reload')return;
-if(ss.getItem('acct-go')==='1'){ss.removeItem('acct-go');return}/* game tự tải lại sau đăng nhập: giữ phiên */
 
 ['sp-done','acct-token','acct-user','acct-lobby','acct-vt'].forEach(function(k){try{ss.removeItem(k)}catch(e){}})}catch(e){}})();
 </script>
@@ -1339,7 +1339,7 @@ function showAuth(note){
    var r=await api('/load');
    if(r.relogin){expire();return}
    if(r.ok){
-    if(r.data&&r.updated>(+g(TS)||0)){applyData(JSON.parse(await unpack(r.data)));s(TS,String(r.updated));reloadNow();return}
+    if(r.data&&r.updated>(+g(TS)||0)){applyData(JSON.parse(await unpack(r.data)));s(TS,String(r.updated));try{sessionStorage.setItem('acct-go','1')}catch(e){}reloadNow();return}
     if(!r.data)push(true);
    }
   }catch(e){}
@@ -1450,7 +1450,7 @@ function showAuth(note){
 
  window.__acct={open:menu,sync:function(){return push(true)}};
  var __rs=null;try{__rs=JSON.parse(LS.getItem('acct-rem')||'null')}catch(e){}
- if(!g(TK)||(__rs&&__rs.u&&__rs.t)){window.__noSave=1;window.__acctBlock=true;window.__authWait=g(TK)?1:0;showAuth()}
+ if(!g(TK)||(!window.__justIn&&__rs&&__rs.u&&__rs.t)){window.__noSave=1;window.__acctBlock=true;window.__authWait=g(TK)?1:0;showAuth()}
  else{cover();showBtn();start();lobby()}
 })();
 </script>
