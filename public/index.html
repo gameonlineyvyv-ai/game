@@ -612,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-29-n';window.__BUILD=BUILD;
+ var BUILD='2026-12-30-a';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
@@ -20143,6 +20143,22 @@ window.__vt34=function(ctx,o){if(window.__vt34Off||!N||!window.__VN)return false
  var w=60*o.s;ctx.drawImage(sprite(o.p,pick[o.p][o.q]),o.x-w/2,o.y-w*.75,w,w);return true}catch(e){console.error('vt34',e);return false}};
 window.__vt34plan=function(){if(!pick)plan();return pick};
 })();
+</script>
+<script id="nen-luu-lai">/* Ve nen map chinh ra anh dem rong hon man hinh, moi khung chi dan lai. Tat: localStorage.nenCache='0' */
+(function gan(){try{
+ if(localStorage.getItem('nenCache')==='0')return;
+ var I=window.__ISO;if(!I||!I.lite){if((window.__ncT=(window.__ncT|0)+1)<200)setTimeout(gan,100);return}var ve=I.lite,M=192,N=6,A=null,B=null,cu=document.createElement('canvas'),moi=document.createElement('canvas');
+ function tao(cv,x,y,w,h,s){var pw=Math.ceil((w+2*M)*s),ph=Math.ceil((h+2*M)*s);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  return{cv:cv,g:cv.getContext('2d',{alpha:false}),x:Math.floor(x-M),y:Math.floor(y-M),w:pw/s,h:ph/s,s:s,W:w,H:h,i:0,t:0}}
+ function mieng(b){var g=b.g,hp=Math.ceil(b.cv.height/N),py=b.i*hp;g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(0,py,b.cv.width,hp+1);g.clip();
+  g.setTransform(b.s,0,0,b.s,-b.x*b.s,-b.y*b.s);ve(g,b.x,b.y+py/b.s,b.w,(hp+1)/b.s);g.restore();if(++b.i>=N)b.t=performance.now()}
+ I.lite=function(c,x,y,w,h){
+  var m=c.getTransform(),s=Math.min(2,Math.hypot(m.a,m.b))||1;
+  if(!A||A.W!==w||A.H!==h||A.s!==s||x<A.x||y<A.y||x+w>A.x+A.w||y+h>A.y+A.h){B=null;A=tao(cu,x,y,w,h,s);while(A.i<N)mieng(A)}
+  else{if(!B&&(Math.abs(x-M-A.x)>M/2||Math.abs(y-M-A.y)>M/2||performance.now()-A.t>4000))B=tao(moi,x,y,w,h,s);
+   if(B){mieng(B);if(B.i>=N){var t=cu;cu=moi;moi=t;A=B;B=null}}}
+  c.drawImage(A.cv,A.x,A.y,A.w,A.h)};
+}catch(e){}})();
 </script>
 <script id="do-khung">
 setTimeout(function(){var T={},log=[],last=performance.now(),nr=0;
