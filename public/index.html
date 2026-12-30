@@ -20144,7 +20144,17 @@ window.__vt34=function(ctx,o){if(window.__vt34Off||!N||!window.__VN)return false
 window.__vt34plan=function(){if(!pick)plan();return pick};
 })();
 </script>
-</body></html>
+<script id="do-khung">
+setTimeout(function(){var T={},log=[],last=performance.now(),nr=0;
+var box=document.createElement('div');box.style.cssText='position:fixed;left:30%;top:2px;z-index:99999;background:rgba(0,0,0,.8);color:#fff;font:11px monospace;padding:4px;pointer-events:none;white-space:pre';document.body.appendChild(box);box.textContent='DO KHUNG: dang cho...';
+function boc(o,k,ten){var f=o&&o[k];if(typeof f!=='function')return;o[k]=function(){var a=performance.now(),r=f.apply(this,arguments);T[ten]=(T[ten]||0)+performance.now()-a;return r}}
+boc(window.__ISO,'lite','nen');boc(window,'__nen34','dat');boc(window.__ISO,'objs','vatthe');boc(window,'__vnMonDraw','quai');boc(window,'__mpMonDraw','quai2');boc(window,'__houseDraw','nha');boc(window,'__edgeDeco','vien');
+function f(){var n=performance.now(),g=n-last;last=n;var r=performance.getEntriesByType('resource').length,moi=r-nr;nr=r;
+if(g>60&&!document.hidden){var ds=Object.keys(T).sort(function(a,b){return T[b]-T[a]}).slice(0,3).map(function(k){return k+' '+Math.round(T[k])}).join(', ');
+log.unshift('khung '+Math.round(g)+'ms | '+ds+' | tai moi '+moi);log.length=Math.min(log.length,6);box.textContent=log.join('\n')}
+T={};requestAnimationFrame(f)}
+performance.setResourceTimingBufferSize&&performance.setResourceTimingBufferSize(5000);requestAnimationFrame(f)},6000);
+</script></body></html>
 
 <script id="phai7-chuy-lua">/* PHÁI 7: chiêu Chùy Bùng Cháy */
 (function(){
