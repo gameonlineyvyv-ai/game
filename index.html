@@ -625,7 +625,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-31-zz';window.__BUILD=BUILD;
+ var BUILD='2026-12-31-zzz';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1307,11 +1307,11 @@ function showAuth(note){
   window.__gv&&__gv('Bấm đăng nhập');s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
-   msg('acM','Đang tải nhân vật...',1);
-   var r=await api('/load');if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
+   msg('acM','Đang tải nhân vật...',1);var buoc='tải nhân vật';function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 20 giây'))},20000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
+   var r=await han(api('/load'));if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
-    if(same&&r.updated<=(+g(TS)||0)){await push(true)}
+    if(same&&r.updated<=(+g(TS)||0)){(buoc='lưu nhân vật',msg('acM','Đang lưu nhân vật...',1),await han(push(true)))}
     else{
      if(!same&&hasLocal()&&!confirm('Máy này đang có nhân vật chưa gắn với tài khoản nào. Đăng nhập "'+user+'" sẽ thay nhân vật trên máy bằng nhân vật của tài khoản. Tiếp tục?')){
       try{await api('/logout')}catch(e){}
@@ -1319,10 +1319,10 @@ function showAuth(note){
      applyData(JSON.parse(await unpack(r.data)));s(TS,String(r.updated))}
    }else{
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
-    else await push(true)
+    else (buoc='lưu nhân vật',msg('acM','Đang lưu nhân vật...',1),await han(push(true)))
    }
    s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}window.__gv&&__gv('Đã tải nhân vật, sắp tải lại trang');setTimeout(reloadNow,400);
-  }catch(e){fail('Không tải được dữ liệu, thử lại')}}
+  }catch(e){var why=String(e&&e.message||e||'máy chủ từ chối').slice(0,80);window.__gv&&__gv('Kẹt ở bước '+buoc+': '+why);fail('Lỗi ở bước '+buoc+' ['+why+']')}}
 
  function expire(msg){
   window.__acctBlock=true;window.__noSave=1;var tk0=g(TK);d(TK);dRem(tk0);
