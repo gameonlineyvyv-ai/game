@@ -112,6 +112,7 @@ window.__nl=function(c,t,col,x,y){
 
 <script id="img-warm">/* [GIẢM KHỰNG] Giải nén sẵn mỗi ảnh 1 lần thành ImageBitmap ngay khi tải xong; khi đi tới chỉ việc dán ra, không giải nén lại giữa khung hình. Tắt: localStorage.imgWarm='0' */
 (function(){
+return;/* [THỬ CHỐNG OUT] tắt giữ sẵn ImageBitmap */
 try{if(localStorage.getItem('imgWarm')==='0')return}catch(e){}
 if(!window.createImageBitmap||!window.HTMLImageElement)return;
 var BM=new WeakMap(),VER=new WeakMap(),HOOK=new WeakSet(),Q=[],busy=0,used=0,MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''),MAXPX=MOBILE?4e6:24e6/* Android ~16MB bitmap phụ; máy tính giữ ~96MB */;
@@ -261,7 +262,7 @@ if(ty!=='reload')return;
 function tiep(){if(i>68)return;var L=i++;fetch('assets/thu160/'+(L<10?'0':'')+L+'.webp').then(function(r){return r.blob()}).catch(function(){}).then(function(){xong++;tiep()})}
 for(var k=0;k<6;k++)tiep()}return xong>=68}})();
 </script><script>/* [GIẢI MÃ SẴN ẢNH] giảm khựng khi quái hiện lần đầu. Tắt: xoá cả khối này */
-(function(){var O=window.Image,Q=[],c=document.createElement('canvas');c.width=c.height=1;var g=c.getContext('2d');window.__warm=0;
+(function(){var O=window.Image,Q=[],c=document.createElement('canvas');c.width=c.height=1;var g=c.getContext('2d');window.__warm=0;return;/* [THỬ CHỐNG OUT] tắt giải mã sẵn mọi ảnh */
 function I(w,h){var im=arguments.length?new O(w,h):new O();Q.push(im);return im}I.prototype=O.prototype;window.Image=I;
 var busy=false;setInterval(function(){if(busy)return;for(var i=0;i<Q.length;i++){var im=Q[i];if(im.complete&&im.naturalWidth){Q.splice(i,1);busy=true;
 var done=function(){try{g.drawImage(im,0,0,1,1);window.__warm++}catch(e){}busy=false};if(im.decode)im.decode().then(done,function(){busy=false});else done();return}}},30)})();
@@ -612,7 +613,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-01-n';window.__BUILD=BUILD;
+ var BUILD='2027-01-01-p';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}

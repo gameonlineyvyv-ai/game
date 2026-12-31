@@ -112,6 +112,7 @@ window.__nl=function(c,t,col,x,y){
 
 <script id="img-warm">/* [GIẢM KHỰNG] Giải nén sẵn mỗi ảnh 1 lần thành ImageBitmap ngay khi tải xong; khi đi tới chỉ việc dán ra, không giải nén lại giữa khung hình. Tắt: localStorage.imgWarm='0' */
 (function(){
+return;/* [THỬ CHỐNG OUT] tắt giữ sẵn ImageBitmap */
 try{if(localStorage.getItem('imgWarm')==='0')return}catch(e){}
 if(!window.createImageBitmap||!window.HTMLImageElement)return;
 var BM=new WeakMap(),VER=new WeakMap(),HOOK=new WeakSet(),Q=[],busy=0,used=0,MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''),MAXPX=MOBILE?4e6:24e6/* Android ~16MB bitmap phụ; máy tính giữ ~96MB */;
@@ -261,7 +262,7 @@ if(ty!=='reload')return;
 function tiep(){if(i>68)return;var L=i++;fetch('assets/thu160/'+(L<10?'0':'')+L+'.webp').then(function(r){return r.blob()}).catch(function(){}).then(function(){xong++;tiep()})}
 for(var k=0;k<6;k++)tiep()}return xong>=68}})();
 </script><script>/* [GIẢI MÃ SẴN ẢNH] giảm khựng khi quái hiện lần đầu. Tắt: xoá cả khối này */
-(function(){var O=window.Image,Q=[],c=document.createElement('canvas');c.width=c.height=1;var g=c.getContext('2d');window.__warm=0;
+(function(){var O=window.Image,Q=[],c=document.createElement('canvas');c.width=c.height=1;var g=c.getContext('2d');window.__warm=0;return;/* [THỬ CHỐNG OUT] tắt giải mã sẵn mọi ảnh */
 function I(w,h){var im=arguments.length?new O(w,h):new O();Q.push(im);return im}I.prototype=O.prototype;window.Image=I;
 var busy=false;setInterval(function(){if(busy)return;for(var i=0;i<Q.length;i++){var im=Q[i];if(im.complete&&im.naturalWidth){Q.splice(i,1);busy=true;
 var done=function(){try{g.drawImage(im,0,0,1,1);window.__warm++}catch(e){}busy=false};if(im.decode)im.decode().then(done,function(){busy=false});else done();return}}},30)})();
@@ -612,7 +613,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-01-k';window.__BUILD=BUILD;
+ var BUILD='2027-01-01-p';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1294,8 +1295,8 @@ function showAuth(note){
   s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
-   msg('acM','Đang tải nhân vật...',1);var buoc='tải nhân vật';function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 20 giây'))},20000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
-   var r=await han(api('/load'));if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
+   msg('acM','Đang tải nhân vật...',1);var buoc='chờ máy chủ';var t0=Date.now(),dh=setInterval(function(){var m=$('acM');if(!m||!/^(Đang tải|Máy chủ chưa|Bước)/.test(m.textContent)){clearInterval(dh);return}msg('acM','Bước: '+buoc+' ('+Math.round((Date.now()-t0)/1000)+' giây)',1)},1000);/* [CHẨN ĐOÁN] hiện đang kẹt ở bước nào */function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 20 giây'))},20000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
+   var r;try{r=await han(api('/load'))}catch(e1){msg('acM','Máy chủ chưa trả lời, đang thử lại...',1);r=await han(api('/load'))}if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
     if(same&&r.updated<=(+g(TS)||0)){0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */}
@@ -1303,7 +1304,7 @@ function showAuth(note){
      if(!same&&hasLocal()&&!confirm('Máy này đang có nhân vật chưa gắn với tài khoản nào. Đăng nhập "'+user+'" sẽ thay nhân vật trên máy bằng nhân vật của tài khoản. Tiếp tục?')){
       try{await api('/logout')}catch(e){}
       return fail('Đã hủy. Muốn giữ nhân vật trên máy này, hãy bấm Đăng ký để tạo tài khoản mới.')}
-     applyData(JSON.parse(await unpack(r.data)));s(TS,String(r.updated))}
+     buoc='giải nén '+Math.round(r.data.length/1024)+' KB';var raw=await han(unpack(r.data));buoc='ghi vào máy';applyData(JSON.parse(raw));s(TS,String(r.updated))}
    }else{
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else 0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */
