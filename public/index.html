@@ -14411,11 +14411,7 @@ var A={"pole":{"x":244,"y":246,"w":215,"h":132,"b64":"UklGRgosAABXRUJQVlA4TP4rAA
 <script id="phai12-skill3">
 (function(){
 var R2=6.2832,MAP='mp:phai-12',NM='Long Phá Địa';
-var HI=new Image(),okH=false;
-HI.onload=function(){okH=true};
-HI.src="assets/emb_350ce1bae1.webp";
-var CW=250,CH=236,AS=2,NF=10,HCX=558.8,HCY=357.6,HW=1100,HH=733,HSP=5.140;
-var TIMP=.7,FT=.12,SU=2.9,DMG0=window.__P45['phai-12'].satThuong.c3,ROOT=1,RAD=135,DUR=1.45,STUN3=1,DRAGON_HIT=true,IMPACT_HIT=false;/* Vùng rồng quét = vùng sát thương: kẻ địch trong phạm vi rồng chịu DMG0 (220%) đúng 1 lần + choáng STUN3 giây + giữ chân ROOT giây · IMPACT_HIT=false: tâm chấn không gây sát thương riêng (tránh dính 2 lần) · rồng không làm chậm */
+var TIMP=.7,FT=.12,SU=2.9,DMG0=window.__P45['phai-12'].satThuong.c3,ROOT=1,RAD=135,DUR=1.45,STUN3=1,NOVA_HIT=true,IMPACT_HIT=false;/* Vùng rồng quét = vùng sát thương: kẻ địch trong phạm vi rồng chịu DMG0 (220%) đúng 1 lần + choáng STUN3 giây + giữ chân ROOT giây · IMPACT_HIT=false: tâm chấn không gây sát thương riêng (tránh dính 2 lần) · rồng không làm chậm */
 var SLOW_T=2,ARM_PCT=.05,ARM_T=3;
 var HEADS=[[-.7,-48.6],[76.6,-41],[91.9,-6.1],[85,32.9],[1.4,55.8],[-90.5,32.2],[-100,-6.1],[-79.4,-40.2]];
 function sst(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -14455,7 +14451,7 @@ function impact(){
  for(var k=0;k<26;k++)PT.push({x:G.cx+rnd(-20,20),y:G.cy+rnd(-6,6),vx:rnd(-190,190),vy:rnd(-230,-40),l:0,T:rnd(.4,.9),r:rnd(2,6)})}
 function reach(u){var k=Math.max(0,Math.min(1,(u-.04)/.7));return Math.min(1,(sst(0,1,k)*.55+ease(k)*.45)/.85)}
 function rdamage(u){
- if(!DRAGON_HIT)return;
+ if(!NOVA_HIT)return;
  var su=SU*HS(),gr=reach(u),HR=34*HS();if(u<.04||u>1.3)return;
  G.ds.forEach(function(d,j){var hx=G.cx+HEADS[j][0]*su*gr,hy=G.cy+HEADS[j][1]*su*gr,vx=hx-G.cx,vy=hy-G.cy,L2=vx*vx+vy*vy||1;
   try{mons.slice().forEach(function(m){if(m.dm||m.vtC)return;var key=m.id!=null?m.id:mons.indexOf(m);if(d.hit[key])return;
@@ -14523,7 +14519,7 @@ function drawBurst(u){
 var NS=null;/* NỔ SAO: 8 tia lửa trùng đúng vùng sát thương (HEADS) */
 function nsInit(){if(NS)return NS;NS=[['#ff9a14','#fff6c8'],['#ff5a00','#ffc531'],['#d92500','#ff6a00']].map(function(col){var k=document.createElement('canvas');k.width=k.height=128;var x=k.getContext('2d');
  [1,.55].forEach(function(s,n){x.save();x.translate(64,116);x.scale(s,s);x.fillStyle=col[n];x.beginPath();x.moveTo(6,-112);x.bezierCurveTo(-4,-78,44,-60,36,-26);x.bezierCurveTo(30,14,-30,14,-36,-26);x.bezierCurveTo(-42,-52,-14,-56,-18,-82);x.bezierCurveTo(-2,-70,-8,-90,6,-112);x.fill();x.restore()});return k});return NS}
-  function drawDragons(u,now){
+  function drawNova(u,now){
    var gr=reach(u),al=1-sst(.8,1.3,u),su=SU*HS(),hs=HS(),S=nsInit(),ox=G.cx,oy=G.cy-6;
    if(al<=.01||gr<=.001)return;
    c.save();c.globalCompositeOperation='lighter';
@@ -14542,7 +14538,7 @@ function nsInit(){if(NS)return NS;NS=[['#ff9a14','#fff6c8'],['#ff5a00','#ffc531'
  c.save();
  G.rk.forEach(function(r){if(r.l<=0||r.l>r.T+.2)return;var a=Math.max(0,1-r.l/(r.T+.2));c.save();c.globalAlpha=a;c.translate(r.x,r.y-r.z);c.rotate(r.a+r.l*6);
   c.fillStyle='#3a1a0c';c.strokeStyle='#ff8a2a';c.lineWidth=.8;c.beginPath();c.moveTo(-r.r,-r.r*.6);c.lineTo(r.r*.8,-r.r);c.lineTo(r.r,r.r*.7);c.lineTo(-r.r*.5,r.r);c.closePath();c.fill();c.stroke();c.restore()});
- drawDragons(u,now);
+ drawNova(u,now);
  drawBurst(u);
  c.globalCompositeOperation='lighter';
  glow(c,G.cx,G.cy-6,(60+30*Math.sin(now/90))*HS()*sst(.03,.25,u)*(1-sst(.6,1.1,u)),.3*(1-sst(.5,1.0,u)));
@@ -14581,8 +14577,8 @@ var IC=null;
 function mkIcon(){
  var S2=96,k=document.createElement('canvas');k.width=k.height=S2;var g=k.getContext('2d');
  var bg=g.createRadialGradient(48,50,4,48,50,70);bg.addColorStop(0,'#8a2a06');bg.addColorStop(.55,'#3a0e02');bg.addColorStop(1,'#120300');g.fillStyle=bg;g.fillRect(0,0,S2,S2);
- g.drawImage(HI,-12,13,120,80);return k.toDataURL('image/png')}
-__phaiPoll(function(){return isP11()},function(){try{var on=isP11();if(on&&!IC&&okH)IC=mkIcon();
+ g.lineCap='round';g.strokeStyle='#ffb030';for(var i=0;i<8;i++){var t=i*.7854;g.lineWidth=7;g.beginPath();g.moveTo(48,48);g.lineTo(48+Math.cos(t)*40,48+Math.sin(t)*40);g.stroke()}g.fillStyle='#fff4c8';g.beginPath();g.arc(48,48,13,0,6.2832);g.fill();return k.toDataURL('image/png')}
+__phaiPoll(function(){return isP11()},function(){try{var on=isP11();if(on&&!IC)IC=mkIcon();
  document.querySelectorAll('.skb[data-ik="ar2"]').forEach(function(x){var s=x.querySelector('s');
   if(on&&IC){if(x.__p11s!==1){x.__p11s=1;x.style.backgroundImage='url('+IC+')';x.style.backgroundSize='cover';x.style.backgroundPosition='center';x.style.borderColor='rgba(255,150,40,.95)'}
    x.__k=SKA.ar2;if(s&&s.textContent!==NM)s.textContent=NM}
