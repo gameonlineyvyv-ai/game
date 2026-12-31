@@ -625,7 +625,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-01-h';window.__BUILD=BUILD;
+ var BUILD='2027-01-01-i';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -16859,7 +16859,7 @@ function onClick(ev){var t=ev.target.closest('[data-a]');if(!t)return;ev.stopPro
  else if(a==='li'){key='$li'}else if(a==='lxday'){if(g.li===today())toast('Hôm nay bạn đã nhận lì xì');else if(g.srv&&window.__svOn&&window.__svOn()&&window.__svCall&&!window.__svLxBusy){
    window.__svLxBusy=1;var rqL=window.__svCall('/sv/lixi',{a:'day'},function(r){var w=r.rw||{};S.gold=(S.gold||0)+(w.gold||0);S.tn=(S.tn||0)+(w.tn||0);S.gem=(S.gem||0)+(w.gem||0);S.sta=Math.min(S.staMax||1000,(S.sta||0)+(w.sta||0));g.li=today();lg(g,'Nhận lì xì')});
    if(rqL){rqL.then(function(r){window.__svLxBusy=0;if(!r||!r.ok){toast((r&&r.err)||'Lỗi máy chủ');return}try{ui()}catch(e){(self.__E||Object)(e)}try{save()}catch(e){(self.__E||Object)(e)}var w=r.rw||{};toast('Lì xì: +'+fmt(w.gold||0)+' vàng +'+(w.gem||0)+' ngọc +'+fmt(w.tn||0)+' TN +'+(w.sta||0)+' thể lực');key=key})}else window.__svLxBusy=0}
-  else{toast('Chưa kết nối máy chủ — hãy đăng nhập lại để nhận lì xì');return;var b=g.b,gd=2000*b.kk,sta=50*b.cc,tn=300*b.ck,gm=2*b.tb;S.gold=(S.gold||0)+gd;S.tn=(S.tn||0)+tn;S.gem=(S.gem||0)+gm;S.sta=Math.min(S.staMax||1000,(S.sta||0)+sta);g.li=today();lg(g,'Nhận lì xì');save();try{ui()}catch(e){(self.__E||Object)(e)}toast('Lì xì: +'+fmt(gd)+'<svg class="cn" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#c9a24d" stroke="#5a431a" stroke-width="1.2"/><rect x="5.6" y="5.6" width="4.8" height="4.8" fill="#f1e8d3" stroke="#5a431a" stroke-width="1"/></svg> +'+gm+'<svg class="cn" viewBox="0 0 16 16"><path d="M8 1.5l5.5 4.8L8 14.5 2.5 6.3z" fill="#4f86c6" stroke="#1c3a64" stroke-width="1.1"/><path d="M2.5 6.3h11M5.5 6.3L8 14.5l2.5-8.2M5.5 6.3L8 1.5l2.5 4.8" fill="none" stroke="#dbe9fb" stroke-width=".8"/></svg> +'+fmt(tn)+' TN +'+sta+' thể lực')}}
+  else{toast('Chưa kết nối máy chủ — hãy đăng nhập lại để nhận lì xì');return;var b,gd,sta,tn,gm;}}
  else if(a==='xu'){key='$xu'}
  else if(a==='xup'){var xl=g.b.cd,xc=XU_UP(xl);
   if(!canMng(g))toast('Chỉ Giáo Chủ mới được nâng cấp lãnh địa');else if(xl>=10)toast('Bang đã đạt cấp tối đa');else if((g.xu||0)<xc)toast('Không đủ đồng tím ('+fmt(g.xu||0)+'/'+fmt(xc)+')');
@@ -16871,7 +16871,7 @@ function onClick(ev){var t=ev.target.closest('[data-a]');if(!t)return;ev.stopPro
   else if(g.srv&&window.__svOn&&window.__svOn()&&window.__svCall&&!window.__svLxBusy){
    window.__svLxBusy=1;var rqO=window.__svCall('/sv/lixi',{a:'open',id:k},function(r){var la=r.gold|0;lxe.got.push({n:'Bạn',a:la,t:Date.now(),me:1});S.gold=(S.gold||0)+la;lg(g,'Bạn mở lì xì của '+lxe.by+': +'+fmt(la)+' vàng')});
    if(rqO){rqO.then(function(r){window.__svLxBusy=0;if(!r||!r.ok){toast((r&&r.err)||'Lỗi máy chủ');return}try{ui()}catch(e){(self.__E||Object)(e)}try{save()}catch(e){(self.__E||Object)(e)}toast('🧧 Mở lì xì: +'+fmt(r.gold|0)+' vàng')})}else window.__svLxBusy=0}
-  else{toast('Chưa kết nối máy chủ — hãy đăng nhập lại để mở lì xì');return;var lxa=lxe.amts[lxe.got.length];lxe.got.push({n:'Bạn',a:lxa,t:Date.now(),me:1});S.gold=(S.gold||0)+lxa;lg(g,'Bạn mở lì xì của '+lxe.by+': +'+fmt(lxa)+' vàng');save();try{ui()}catch(e){(self.__E||Object)(e)}toast('🧧 Mở lì xì: +'+fmt(lxa)+' vàng')}}
+  else{toast('Chưa kết nối máy chủ — hãy đăng nhập lại để mở lì xì');return;var lxa;}}
  else if(a==='lxd'){key='$lxd:'+k}
  else if(a==='land'){toast('Lãnh địa chưa mở')}
  else if(a==='gcell'){if(canMng(g))key='$gi:'+k;else toast('Chỉ Giáo Chủ mới được phát quà')}
@@ -23075,9 +23075,8 @@ function doSell(i,price,cur){var B=bag(),it=B[i],m=M();if(!it){toast('Không tì
  var r=rf(it.lv,cur),lo=Math.max(1,Math.ceil(r*PMIN)),p=Math.floor(price);if(!(p>=lo&&p<=Math.floor(r*PMAX))){toast('Giá phải từ '+fmt(lo)+' đến '+fmt(Math.floor(r*PMAX)));return}
  var k=-1;for(var j=0;j<SLOTS;j++)if(!m.slots[j]){k=j;break}if(k<0){toast('Sạp đã đầy');return}
  if(ON){oSell(it,p,cur);return}B.splice(i,1);m.slots[k]={id:it.id,lv:it.lv,g:it.g,q:it.q,s:it.s,cur:cur,p:p,at:Date.now(),sellAt:sellDelay(p,it.lv,cur),sold:false};save();closeDlg();toast('Đã bày bán '+title(it.id,it.lv)+' · '+fmt(p)+' '+cn(cur));draw()}
-function collect(i){var m=M(),s=m.slots[i];if(!s||!s.sold)return;if(ON){oCollect(s.lid);return}toast('Cần đăng nhập để nhận tiền chợ');return;var g=net(s.p),K=s.cur==='gem'?'gem':'gold';S[K]=(S[K]||0)+g;m.slots[i]=null;save();try{ui()}catch(e){(self.__E||Object)(e)}
- try{say('+'+fmt(g)+(K==='gem'?' ngọc':' 🪙')+' (chợ)',h.x,h.y-80,'#ffd86b')}catch(e){(self.__E||Object)(e)}toast('Đã nhận '+fmt(g)+' '+cn(K));closeDlg();draw();dot()}
-function collectAll(){return null;var m=M(),g=0,e=0,n=0;m.slots.forEach(function(s,i){if(s&&s.sold){if(s.cur==='gem')e+=net(s.p);else g+=net(s.p);m.slots[i]=null;n++}});if(!n)return null;S.gold=(S.gold||0)+g;S.gem=(S.gem||0)+e;save();try{ui()}catch(x){(self.__E||Object)(x)}return{g:g,e:e}}
+function collect(i){var m=M(),s=m.slots[i];if(!s||!s.sold)return;if(ON){oCollect(s.lid);return}toast('Cần đăng nhập để nhận tiền chợ');return}
+function collectAll(){return null}
 function gtxt(o){return o?[o.g?fmt(o.g)+' vàng':'',o.e?fmt(o.e)+' ngọc xanh':''].filter(Boolean).join(' + '):''}
 function takeDown(i,lid){if(ON){oDown(lid);return}var m=M(),s=m.slots[i];if(!s||s.sold)return;if(!giveBack(s)){toast('Túi đã đầy');return}m.slots[i]=null;save();closeDlg();toast('Đã hạ sạp '+title2(s));draw()}
 function stopAll(){var m=M(),g=collectAll(),back=0,left=0;m.slots.forEach(function(s,i){if(!s)return;if(giveBack(s)){m.slots[i]=null;back++}else left++});save();
