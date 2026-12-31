@@ -612,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-01-k';window.__BUILD=BUILD;
+ var BUILD='2027-01-01-m';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1295,7 +1295,7 @@ function showAuth(note){
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
    msg('acM','Đang tải nhân vật...',1);var buoc='tải nhân vật';function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 20 giây'))},20000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
-   var r=await han(api('/load'));if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
+   var r;try{r=await han(api('/load'))}catch(e1){msg('acM','Máy chủ chưa trả lời, đang thử lại...',1);r=await han(api('/load'))}if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
     if(same&&r.updated<=(+g(TS)||0)){0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */}
