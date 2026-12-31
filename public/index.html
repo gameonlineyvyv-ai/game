@@ -305,10 +305,11 @@ try{if(sessionStorage.getItem('acct-ov')==='1')window.__ovOn()}catch(e){}})();</
  function refit(){[120,500,1200].forEach(function(t){setTimeout(function(){var s=innerWidth+'x'+innerHeight;if(s!==lastSig){lastSig=s;try{dispatchEvent(new Event('resize'))}catch(e){}}},t)})}
  function lock(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
  function closeGate(){gateDone=true;if(gate){try{gate.remove()}catch(e){}gate=null}}
- function sync(){if(btn)btn.style.display=(isFs()||typing())?'none':'block';if(isFs())closeGate()}
+ function sync(){if(btn)btn.style.display=(isFs()||typing()||onLogin())?'none':'block';if(gate)gate.style.display=onLogin()?'none':'flex';if(isFs())closeGate()}
  function say(m){try{if(!tip){tip=document.createElement('div');tip.style.cssText='position:fixed;left:50%;top:48px;transform:translateX(-50%);z-index:2147483647;max-width:80vw;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.8);color:#fff;font:600 13px system-ui,sans-serif;text-align:center;display:none;pointer-events:none';document.body.appendChild(tip)}tip.textContent=m;tip.style.display='block';clearTimeout(tip.__t);tip.__t=setTimeout(function(){tip.style.display='none'},5000)}catch(e){}}
+ function onLogin(){return !!document.getElementById('acctOv')}/* [CHỐNG NHÁY ĐEN] màn đăng nhập không tự bật toàn màn hình */
  function enter(explicit){
-  if(isFs()||busy)return;busy=true;
+  if(isFs()||busy||onLogin())return;busy=true;
   var p;try{p=rq.call(de,{navigationUI:'hide'})}catch(e){p=Promise.reject(e)}
   Promise.resolve(p).then(function(){fails=0;lock();refit()}).catch(function(){fails++;if(explicit)say('Trình duyệt này không cho toàn màn hình. Hãy mở game bằng Chrome, hoặc Thêm vào Màn hình chính.')}).then(function(){busy=false;sync()})}
  window.__fsEnter=function(){enter(false)};window.__fsIsFs=isFs;
@@ -326,7 +327,7 @@ try{if(sessionStorage.getItem('acct-ov')==='1')window.__ovOn()}catch(e){}})();</
    gate.addEventListener('click',function(e){e.stopPropagation();var skip=!!(e.target&&e.target.getAttribute&&e.target.getAttribute('data-skip'));if(!skip)enter(true);closeGate()});
    document.body.appendChild(gate);
   }
-  sync()}
+  sync();setInterval(sync,500)}
  if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);
  ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,function(){sync();refit();if(isFs())lock()})});
  ['focusin','focusout'].forEach(function(n){document.addEventListener(n,function(){setTimeout(sync,350)},true)});
@@ -613,7 +614,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-01-p';window.__BUILD=BUILD;
+ var BUILD='2027-01-01-r';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1295,8 +1296,8 @@ function showAuth(note){
   s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
-   msg('acM','Đang tải nhân vật...',1);var buoc='chờ máy chủ';var t0=Date.now(),dh=setInterval(function(){var m=$('acM');if(!m||!/^(Đang tải|Máy chủ chưa|Bước)/.test(m.textContent)){clearInterval(dh);return}msg('acM','Bước: '+buoc+' ('+Math.round((Date.now()-t0)/1000)+' giây)',1)},1000);/* [CHẨN ĐOÁN] hiện đang kẹt ở bước nào */function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 20 giây'))},20000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
-   var r;try{r=await han(api('/load'))}catch(e1){msg('acM','Máy chủ chưa trả lời, đang thử lại...',1);r=await han(api('/load'))}if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
+   msg('acM','Đang kết nối...',1);var buoc='tải nhân vật';function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 8 giây'))},8000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
+   var r=await han(api('/load'));if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
     if(same&&r.updated<=(+g(TS)||0)){0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */}
@@ -1304,7 +1305,7 @@ function showAuth(note){
      if(!same&&hasLocal()&&!confirm('Máy này đang có nhân vật chưa gắn với tài khoản nào. Đăng nhập "'+user+'" sẽ thay nhân vật trên máy bằng nhân vật của tài khoản. Tiếp tục?')){
       try{await api('/logout')}catch(e){}
       return fail('Đã hủy. Muốn giữ nhân vật trên máy này, hãy bấm Đăng ký để tạo tài khoản mới.')}
-     buoc='giải nén '+Math.round(r.data.length/1024)+' KB';var raw=await han(unpack(r.data));buoc='ghi vào máy';applyData(JSON.parse(raw));s(TS,String(r.updated))}
+     applyData(JSON.parse(await han(unpack(r.data))));s(TS,String(r.updated))}
    }else{
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else 0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */
