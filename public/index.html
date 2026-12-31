@@ -239,19 +239,6 @@ window.__phaiPoll=function(is,body,d){var goc=body;body=function(){window.__cuaT
 })();
 </script>
 
-<script id="ghi-vet">/* [GHI VẾT ĐĂNG NHẬP] tìm chỗ game bị văng. Tắt: xoá thẻ này */
-(function(){var K='gv-log';function get(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}}
-window.__gv=function(t){try{var a=get();if(!a.length&&t!=='Bấm đăng nhập')return;a.push(((Date.now()-a.t0)||new Date().toLocaleTimeString())+' '+t);if(t==='Bấm đăng nhập')a=[new Date().toLocaleTimeString()+' '+t];localStorage.setItem(K,JSON.stringify(a.slice(-25)))}catch(e){}};
-var go=0;try{go=sessionStorage.getItem('acct-go')==='1'}catch(e){}
-var old=get();
-if(go)__gv('Trang đã tải lại');
-else if(old.length){try{localStorage.removeItem(K)}catch(e){}addEventListener('load',function(){var d=document.createElement('pre');d.textContent='LẦN TRƯỚC BỊ VĂNG — chụp màn hình này\n'+old.join('\n')+'\n'+navigator.userAgent+'\n(chạm để đóng)';d.style.cssText='position:fixed;left:0;top:0;right:0;max-height:100%;overflow:auto;z-index:2147483647;background:#000;color:#0f0;font:12px monospace;white-space:pre-wrap;margin:0;padding:12px';d.onclick=function(){d.remove()};document.documentElement.appendChild(d)})}
-addEventListener('error',function(e){__gv('LỖI '+(e.message||'')+' dòng '+(e.lineno||''))});
-addEventListener('unhandledrejection',function(e){__gv('LỖI '+String(e.reason&&e.reason.message||e.reason).slice(0,100))});
-addEventListener('DOMContentLoaded',function(){__gv('Đọc xong trang')});
-addEventListener('load',function(){__gv('Tải xong trang')});
-})();
-</script>
 <script id="reload-reset">/* [TẢI LẠI TRANG = LÀM LẠI TỪ ĐẦU] Thêm mới. Người chơi tự tải lại trang (F5 / kéo xuống) thì xoá cờ phiên trong sessionStorage để hiện lại màn chào + thanh tiến độ + ô tài khoản / mật khẩu. Game tự tải lại cũng làm lại từ đầu. Tắt: đặt window.__rrOff=1 trước đoạn này. */
 (function(){try{var ss=window.sessionStorage,ty='';if(window.__rrOff||!ss)return;
 if(ss.getItem('acct-go')==='1'){ss.removeItem('acct-go');window.__justIn=1;return}/* game tự tải lại sau đăng nhập: giữ phiên */
@@ -625,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-01-j';window.__BUILD=BUILD;
+ var BUILD='2027-01-01-k';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1304,7 +1291,7 @@ function showAuth(note){
   if(note)msg('acM',note);}
 
  async function done(tok,user,retry){
-  window.__gv&&__gv('Bấm đăng nhập');s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
+  s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
    msg('acM','Đang tải nhân vật...',1);var buoc='tải nhân vật';function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 20 giây'))},20000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
@@ -1321,8 +1308,8 @@ function showAuth(note){
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else 0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */
    }
-   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}window.__gv&&__gv('Đã tải nhân vật, sắp tải lại trang');setTimeout(reloadNow,400);
-  }catch(e){var why=String(e&&e.message||e||'máy chủ từ chối').slice(0,80);window.__gv&&__gv('Kẹt ở bước '+buoc+': '+why);fail('Lỗi ở bước '+buoc+' ['+why+']')}}
+   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}setTimeout(reloadNow,400);
+  }catch(e){var why=String(e&&e.message||e||'máy chủ từ chối').slice(0,80);fail('Lỗi ở bước '+buoc+' ['+why+']')}}
 
  function expire(msg){
   window.__acctBlock=true;window.__noSave=1;var tk0=g(TK);d(TK);dRem(tk0);
@@ -1414,7 +1401,7 @@ function showAuth(note){
   if(!(cfg&&cfg.loginVideo&&cfg.loadImgs)){try{fetch(API+'/config?t='+Date.now()).then(function(r){return r.json()}).then(function(j){try{LS.setItem('acCfg',JSON.stringify(j))}catch(e){}if(cfg&&cfg.loginVideo)setBase(j);else mkv(j)}).catch(function(){})}catch(e){}}
   doc.documentElement.appendChild(L);
   var ready=true,busy=false,iv=0;
-  L.classList.add('rd');window.__gv&&__gv('Hiện sảnh');window.__ovOff&&window.__ovOff();$('acLbGo').textContent='Vào game';$('acLbHt').textContent='Bấm nút Vào game để bắt đầu';
+  L.classList.add('rd');window.__ovOff&&window.__ovOff();$('acLbGo').textContent='Vào game';$('acLbHt').textContent='Bấm nút Vào game để bắt đầu';
   var entering=false,WAIT_CALM=12,WAIT_MIN=3500,WAIT_MAX=240000,STALL=45000;/* [TẢI HẾT MỚI VÀO] còn đang tải thì chờ tiếp; mạng đứng 25s hoặc quá 4 phút mới mở *//* [SỬA] tối đa chờ 12s -> 30s: máy/mạng lag thì giữ màn chờ lâu hơn, không mở ra khi giao diện chưa dựng xong */
   function snapUI(){var m={},e=doc.querySelectorAll('#wrap *,body>*'),i,el,r,id,tg;
    for(i=0;i<e.length;i++){el=e[i];tg=el.tagName;id=el.id;
@@ -1425,7 +1412,7 @@ function showAuth(note){
     m[id||(tg+i)]=[r.left,r.top,r.width,r.height]}
    return m}
   function sameUI(a,b){if(!a||!b)return false;var k,n=0,j,x,y;for(k in b){n++;x=a[k];y=b[k];if(!x)return false;for(j=0;j<4;j++)if(Math.abs(x[j]-y[j])>2)return false}for(k in a)n--;return n===0}
-  function finishEnter(){window.__entryEnd=Date.now();window.__gv&&__gv('Vào game');setTimeout(function(){try{localStorage.removeItem('gv-log')}catch(e){}},15000);try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
+  function finishEnter(){window.__entryEnd=Date.now();try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
   function enter(){if(!ready||entering)return;entering=true;clearInterval(iv);
    var go=$('acLbGo'),ht=$('acLbHt');
    try{go.textContent='Đang vào game...';go.style.pointerEvents='none';go.style.animation='none';ht.textContent='Đang dựng giao diện, vui lòng chờ...'}catch(e){}
