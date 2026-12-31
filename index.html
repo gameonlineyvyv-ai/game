@@ -612,7 +612,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2026-12-31-x';window.__BUILD=BUILD;
+ var BUILD='2026-12-31-y';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -693,7 +693,7 @@ if(!mobile){
  var bg=ov.querySelector('.bg'),nm=ov.querySelector('.nm'),bar=ov.querySelector('.bw i'),tp=ov.querySelector('.tp');
  var T={cfg:{w:5,p:0,need:true,ok:false},vid:{w:55,p:0,need:false,ok:false,fail:false,el:null,url:''},aud:{w:40,p:0,need:false,ok:false,fail:false,url:''},img:{w:60,p:0,need:!!window.__IMGWARM,ok:!window.__IMGWARM}};
   var yen=0;/* [CHỜ ẢNH] chỉ vào game khi ảnh đã tải và giải nén xong (tối đa 25 giây) */
-  function soatAnh(){var I=window.__IMGWARM,A=T.img;if(!I||A.ok)return;var n=I.con();A.p=Math.max(A.p,I.tong?(I.tong-n)/I.tong:0);yen=n?0:yen+1;if((yen>=4&&Date.now()-t0>1500)||Date.now()-t0>25000){A.p=1;A.ok=true}}
+  function soatAnh(){var I=window.__IMGWARM,A=T.img;if(!I||A.ok)return;var n=I.con();A.p=Math.max(A.p,I.tong?(I.tong-n)/I.tong:0);yen=n?0:yen+1;if((yen>=4&&Date.now()-t0>1500&&(function(){try{var q=window['__P'+String(S.cls).split('-')[1]];return !q||!q.ready||q.ready()}catch(e){return true}})()/* (SUA) cho hinh phai minh tai xong, toi da 25s; NHAC: chi sua dung cho */)||Date.now()-t0>25000){A.p=1;A.ok=true}}
  function setImg(c){
   try{
    if(!c||bg.__s)return;var u='';
