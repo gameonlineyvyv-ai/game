@@ -1296,8 +1296,8 @@ function showAuth(note){
   s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
-   msg('acM','Đang kết nối...',1);var buoc='tải nhân vật';function han(p){return new Promise(function(ok,no){var h=setTimeout(function(){no(new Error('quá 8 giây'))},8000);p.then(function(v){clearTimeout(h);ok(v)},function(e){clearTimeout(h);no(e)})})}
-   var r=await han(api('/load'));if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
+   msg('acM','Đang kết nối...',1);var buoc='tải nhân vật';
+   var r=await api('/load');if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
     if(same&&r.updated<=(+g(TS)||0)){0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */}
@@ -1305,7 +1305,7 @@ function showAuth(note){
      if(!same&&hasLocal()&&!confirm('Máy này đang có nhân vật chưa gắn với tài khoản nào. Đăng nhập "'+user+'" sẽ thay nhân vật trên máy bằng nhân vật của tài khoản. Tiếp tục?')){
       try{await api('/logout')}catch(e){}
       return fail('Đã hủy. Muốn giữ nhân vật trên máy này, hãy bấm Đăng ký để tạo tài khoản mới.')}
-     applyData(JSON.parse(await han(unpack(r.data))));s(TS,String(r.updated))}
+     applyData(JSON.parse(await unpack(r.data)));s(TS,String(r.updated))}
    }else{
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else 0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */
