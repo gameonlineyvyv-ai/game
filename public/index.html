@@ -19471,7 +19471,7 @@ window.__nen34=function(c,x0,y0,W,H,CT,nenCM){if(window.__nen34Off)return;try{
  if(!cells)cells=build(CT);
  var see=cells.filter(function(e){return e.x1>x0-40&&e.x0<x0+W+40&&e.y1>y0-40&&e.y0<y0+H+40});
  c.save();
- see.forEach(function(e){if(e.id===undefined){if(nenCM){c.fillStyle=nenCM;c.fill(e.path)}return}if(!e.pat){e.pat=c.createPattern(mk(e.id),'repeat');e.pat.setTransform(new DOMMatrix([1/1.5,0,0,1/1.5,0,0]))}c.fillStyle=e.pat;c.fill(e.path)});
+ see.forEach(function(e){if(e.id===undefined){if(nenCM){c.fillStyle='#7aa250';c.fill(e.path);/* [SỬA NỀN XANH NƯỚC] lót cỏ, phòng ảnh nền bị trống */c.fillStyle=nenCM;c.fill(e.path)}return}if(!e.pat){e.pat=c.createPattern(mk(e.id),'repeat');e.pat.setTransform(new DOMMatrix([1/1.5,0,0,1/1.5,0,0]))}c.fillStyle=e.pat;c.fill(e.path)});
   loang(c,x0,y0,W,H);
  c.lineJoin='round';c.lineCap='round';
  [['#6d5a34',54],['#b39358',46],['#cfb377',34],['#e2cc94',14]].forEach(function(q){c.strokeStyle=q[0];c.lineWidth=q[1];see.forEach(function(e){c.stroke(e.path)})});
@@ -20674,7 +20674,7 @@ window.__R7J={
  try{
   var wrap=document.getElementById('wrap');if(!wrap)return;
   var cvm=document.createElement('canvas');cvm.id='mmap';
-  var D=Math.min(window.devicePixelRatio||1,2),CW=168,CH=64,mode='';
+  var D=1/* bản đồ nhỏ vẽ 1:1, máy có xoá tỉ lệ vẽ cũng không bị thu nhỏ */,CW=168,CH=64,mode='';
   wrap.appendChild(cvm);var g=cvm.getContext('2d');
   var PX=6,MX0=6,MW=156,MH=42,stat=null;
   function size(w,h){CW=w;CH=h;cvm.width=w*D;cvm.height=h*D;cvm.style.width=w+'px';cvm.style.height=h+'px';g.setTransform(D,0,0,D,0,0)}
@@ -20693,7 +20693,7 @@ window.__R7J={
   function MMP(){return String(window.MAPID)==='mp:act-tcl'?['#4a7fae','rgba(226,244,255,.62)']:['#3d7a4a','rgba(170,235,150,.5)']}
   function drawRound(now){
    if(mode!=='round'){mode='round';size(96,96);stat=null;loc=null;var s=document.getElementById('mmvn');if(s)s.media='all'}
-   var V=window.__VN,vn=V&&V.on&&V.on();g.clearRect(0,0,96,96);g.save();g.beginPath();g.arc(48,48,46,0,7);g.clip();
+   var V=window.__VN,vn=V&&V.on&&V.on();g.setTransform(cvm.width/96,0,0,cvm.height/96,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';/* [SỬA BẢN ĐỒ NHỎ] máy có thể tự xoá tỉ lệ vẽ → đặt lại mỗi khung */g.clearRect(0,0,96,96);g.save();g.beginPath();g.arc(48,48,46,0,7);g.clip();
    if(vn){
     var cs=Math.ceil(96*1.7*D),half=96*1.7/2;
     if(!loc){loc={cv:document.createElement('canvas'),cx:1e12,cy:1e12};loc.cv.width=loc.cv.height=cs}
@@ -21277,16 +21277,7 @@ function buildRock3D(o){
      for(i=OB.length-1;i>=0;i--){q=OB[i];if(q.k==='scene'||q.k==='rockb')continue;if(__ptHit(q.x,q.y,40))OB.splice(i,1)}
      for(i=0;i<PT.length;i++)OB.push(PT[i]);OB.sort(function(a,b){return a.y-b.y});__NS=null;__GRS=null}catch(e){console.error('cay-tinh',e)}})();
 
-   function __gnd(){/* [NỀN GHÉP MIẾNG] dựng 1 miếng đất 1024px một lần, sau đó chỉ dán lặp */
-    if(window.__gpOff||window.MAPID!=='main'||window.__dpOff||!window.__dpTex||!window.__tuoi)return null;if(window.__gp)return window.__gp;
-    var T=1024,v=document.createElement('canvas');v.width=v.height=T;var g=v.getContext('2d'),r,k;g.fillStyle='#7aa250';g.fillRect(0,0,T,T);
-    if(DIRT[0]&&DIRT[0].naturalWidth)for(r=-1;r<=32;r++)for(k=-1;k<=8;k++)g.drawImage(DIRT[Math.min(2,Math.floor(hash((k+8)%8,(r+32)%32)*3))],k*128+(r&1)*64-65,r*32-32.5,130,65);
-    g.globalCompositeOperation='overlay';g.fillStyle='rgba(70,190,30,.5)';g.fillRect(0,0,T,T);g.globalCompositeOperation='source-over';
-    g.fillStyle=g.createPattern(window.__dpTex,'repeat');g.fillRect(0,0,T,T);g.fillStyle=window.__coTuoi||'rgba(126,210,80,.38)';g.fillRect(0,0,T,T);
-    g.globalCompositeOperation='multiply';g.fillStyle='rgb(228,244,216)';g.fillRect(0,0,T,T);g.globalCompositeOperation='source-over';
-    window.__tuoi(g,T);return window.__gp=v}
-   /* [BO BIEN NHE] */
-  var CP=null,CB=null,CR=null;
+   var CP=null,CB=null,CR=null;
   function coast(x,y,w,h){
     if(CB&&x>=CB[0]&&y>=CB[1]&&x+w<=CB[2]&&y+h<=CB[3])return CR;
     if(!CP){var a=[NB[NB.length-1]].concat(CO),i,k,t,u,p0=a[0],m;CP=NB.slice();
@@ -21301,15 +21292,7 @@ function buildRock3D(o){
         if(ia!==ib){t=(v-A[ax])/(B[ax]-A[ax]);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}
       P=out});
     CR=new Path2D();P.forEach(function(q,i){i?CR.lineTo(q[0],q[1]):CR.moveTo(q[0],q[1])});CR.closePath();return CR}
-  ISO.lite=function(c,x0,y0,W,H){/* [NỀN NẠP 1 LẦN] dán thẳng miếng cỏ, không dựng ô */
-    var q=__cellQ(x0,y0,W,H),p=c.__gpPat||(c.__gpPat=c.createPattern(window.__gp,'repeat')),all=inside(x0,y0)&&inside(x0+W,y0)&&inside(x0,y0+H)&&inside(x0+W,y0+H)&&inside(x0+W/2,y0+H/2);
-    c.save();if(!all){c.fillStyle='#2778b0';c.fillRect(x0-2,y0-2,W+4,H+4);__nuocNong(c,q.sh);c.clip(coast(x0,y0,W,H))}if(window.__nen34&&!window.__nen34Off)window.__nen34(c,x0,y0,W,H,CITIES,p);/* cỏ chung chỉ cho Cà Mau, 33 tỉnh vẽ đất riêng */else{c.fillStyle=p;c.fillRect(x0-2,y0-2,W+4,H+4)}c.restore();
-    if(!all)__vienCat(c,q.sh);
-    c.save();c.lineCap='round';c.lineJoin='round';
-    if(q.rv){__songCat(c,q.rv);}
-    if(q.rd){c.strokeStyle='#8e7a52';c.lineWidth=40;c.stroke(q.rd);c.strokeStyle='#c4ae7e';c.lineWidth=33;c.stroke(q.rd)}
-    c.restore()};
-  ISO.bgTo=function(c,x0,y0,W,H,now,far){var GP=!far&&__gnd(),r,k,__q=far?__ALLP:__cellQ(x0,y0,W,H);
+  ISO.bgTo=function(c,x0,y0,W,H,now,far){var GP=null,r,k,__q=far?__ALLP:__cellQ(x0,y0,W,H);
    c.fillStyle='#2778b0';c.fillRect(x0-2,y0-2,W+4,H+4);
    c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=2;c.beginPath();
    var a0=Math.floor(x0/150)-1,a1=Math.ceil((x0+W)/150)+1,b0=Math.floor(y0/70)-1,b1=Math.ceil((y0+H)/70)+1;
@@ -21347,7 +21330,7 @@ function buildRock3D(o){
       t.lineCap='round';t.lineWidth=1.6;
       for(n=0;n<900;n++){x=8+R()*(T-16);y=12+R()*(T-16);t.strokeStyle=R()<.5?'rgba(35,100,30,.55)':'rgba(205,240,110,.6)';t.beginPath();t.moveTo(x-4,y-5);t.lineTo(x,y);t.lineTo(x+1,y-8);t.moveTo(x,y);t.lineTo(x+5,y-5);t.stroke()}
       window.__dpTex=tv}
-     if(!GP&&!far&&(GP=__gnd())){c.fillStyle=c.createPattern(GP,'repeat');c.fillRect(x0-2,y0-2,W+4,H+4)}
+     
      c.save();if(!GP){c.globalCompositeOperation='overlay';c.fillStyle='rgba(70,190,30,.5)';c.fillRect(x0-2,y0-2,W+4,H+4);c.globalCompositeOperation='source-over';
      c.fillStyle=c.createPattern(window.__dpTex,'repeat');c.fillRect(x0-2,y0-2,W+4,H+4);
       c.fillStyle=window.__coTuoi||'rgba(126,210,80,.38)';c.fillRect(x0-2,y0-2,W+4,H+4);/* [CỎ TƯƠI] lớp phủ xanh tươi. Tươi hơn: tăng .38 lên .5 · Nhạt hơn: giảm còn .25 */
@@ -24258,14 +24241,14 @@ window.__cityShops={openItems:function(key,k){var T=TYPES.filter(function(x){ret
 window.__tuoi=tuoi;
 function tstep(t,dl){var a=performance.now();tstep0(t,dl);window.__tNen=(window.__tNen||0)+performance.now()-a}
  function tstep0(t,dl){var g=t.g;
-   while(t.done<t.nb){if(performance.now()>=dl)break;if(t.done===t.nb-1){/* [BỚT KHỰNG] tô màu cỏ ở khung hình riêng */if(!t.bad&&!(window.__gp&&window.MAPID==='main'))tuoi(g,t.sz);t.ok=t.okA&&!t.bad;t.done=t.nb;break}var y1=t.done*t.bp,hp=Math.min(t.bp,t.sz-y1);
+   while(t.done<t.nb){if(performance.now()>=dl)break;if(t.done===t.nb-1){/* [BỚT KHỰNG] tô màu cỏ ở khung hình riêng */if(!t.bad)tuoi(g,t.sz);t.ok=t.okA&&!t.bad;t.done=t.nb;break}var y1=t.done*t.bp,hp=Math.min(t.bp,t.sz-y1);
     try{g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(0,y1,t.sz,hp);g.clip();g.setTransform(t.k,0,0,t.k,-t.bx*t.k,-t.by*t.k);
      if(!ISO0.bgTo(g,t.bx,t.by+y1/t.k,t.w,hp/t.k+.5,0))t.okA=false;g.restore()}
     catch(e){t.bad=true;t.okA=false;t.done=t.nb;break}
     t.done++;
     if(t.done===t.nb-1)break}}
   ISO0.bg=function(){
-   if(window.__gp&&window.MAPID==='main'&&ISO0.lite){ISO0.lite(c,CAM,window.CAMY||0,W,H);return}
+   
    window.__bgG0=0;var s=window.__IOSLOW?1:Math.min(1.5,Math.max(1,window.DPR||1));if(Math.abs(s-SC)>=.2){TC.clear();POOL.length=0;SC=s;STALE=null}/* [SỬA HẾT TẢI LẠI NỀN XANH] DPR=bw/W là số lẻ, đổi cửa sổ/thu nhỏ/focus làm resize lệch vài phần nghìn → trước đây so sánh s!==SC luôn đúng → xoá sạch bộ nhớ nền, vẽ lại cỏ xanh. Giờ chỉ xoá khi độ nét đổi thật (>=0.2) *//* [v38 FIX LAG ZOOM] zoom xa -> mảnh phủ vùng rộng hơn (512/1024/1536) nên số mảnh luôn ~12-20, không tràn bộ đệm; ảnh mảnh hạ độ phân giải theo zoom (đúng độ nét màn hình, nhẹ gấp 3-4 lần) */var zz=(window.H||450)/450,nt=zz<3?(window.BG_TILE||512):1536,zk=Math.max(1,Math.round(zz*10)/10);if(nt!==TS||zk!==ZK){TS=nt;ZK=zk;TC.clear();POOL.length=0;STALE=null}{var __sg=window.__bkSig?window.__bkSig():0;if(__sg!==SG){SG=__sg;TC.clear();POOL.length=0;STALE=null}}/* [v200] đổi kiểu map (có/không có vách đá/cây gộp) → dựng lại mảnh nền */
    var x0=CAM,y0=window.CAMY||0,i0=Math.floor((x0-PD)/TS),i1=Math.floor((x0+W+PD)/TS),j0=Math.floor((y0-PD)/TS),j1=Math.floor((y0+H+PD)/TS),t0=performance.now(),now=t0,i,j,key,t,w=TS+PD*2,sz=Math.max(200,Math.ceil(w*SC/ZK)),k=sz/w,built=0,incV=false,bud=BUD;VIS=[i0,i1,j0,j1];VIST=t0;
    {var nI=0,tt;for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){tt=TC.get(i+','+j);if(!tt||tt.done<tt.nb)nI++}if(nI>=3)bud=10}/* nạp lần đầu / dịch chuyển / zoom: nhiều mảnh thiếu → cho dựng nhanh hơn (≤10ms/khung) */var __bo=false;{var __np=performance.now();if(__ldUp())LDT=__np;__bo=LDT>0&&__np-LDT<5000}if(__bo)bud=45;/* [HẾT NHÁY XANH] 5s đầu sau khi màn chờ tắt: dựng nền nhanh, không để mảnh nào kịp hiện xanh (đổi lại khựng nhẹ lúc mới vào) */
