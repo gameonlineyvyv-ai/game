@@ -223,12 +223,12 @@ if(ty!=='reload')return;
 <html lang="vi"><head><script id="do-loi">(function(){var K='dbg-log',L=localStorage,on=false,t0=0,iv=0;
 function rd(){try{return JSON.parse(L.getItem(K)||'[]')}catch(e){return[]}}
 var cu=rd();
-window.__dbg=function(m){try{if(m==='BẤM ĐĂNG NHẬP'){on=true;t0=Date.now();L.removeItem(K);L.removeItem(K+'s');clearInterval(iv);iv=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);L.setItem(K+'s',String(s));if(s>=120)clearInterval(iv)},500)}if(!on)return;var a=rd();if(a.length<40){a.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m);L.setItem(K,JSON.stringify(a))}}catch(e){}};
+window.__dbg=function(m){try{if(m==='BẤM ĐĂNG NHẬP'){on=true;t0=Date.now();L.removeItem(K);L.removeItem(K+'s');L.removeItem(K+'p');clearInterval(iv);iv=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);L.setItem(K+'s',String(s));var P=window.__PL,M=performance.memory;L.setItem(K+'p','ảnh '+(P?P.done+'/'+P.total:'?')+(M?' · RAM JS '+Math.round(M.usedJSHeapSize/1048576)+'MB':''));if(s>=120)clearInterval(iv)},500)}if(!on)return;var a=rd();if(a.length<40){a.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m);L.setItem(K,JSON.stringify(a))}}catch(e){}};
 addEventListener('error',function(e){window.__dbg('LỖI: '+(e.message||'tải tệp hỏng')+' @'+(e.lineno||''))});
 addEventListener('unhandledrejection',function(e){window.__dbg('LỖI: '+String(e.reason&&e.reason.message||e.reason).slice(0,120))});
 addEventListener('pagehide',function(){window.__dbg('trang bị đóng / tải lại')});
 if(!cu.length)return;var song=L.getItem(K+'s')||'0';
-setTimeout(function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;top:8px;max-width:70vw;max-height:80vh;overflow:auto;z-index:2147483647;background:#000d;color:#7f7;font:12px monospace;padding:8px;border:1px solid #7f7;white-space:pre-wrap';d.textContent='DÒ LỖI (lần đăng nhập trước)\n'+cu.join('\n')+'\nGame còn chạy tới: '+song+'s\n';var b=document.createElement('button');b.textContent='ĐÓNG';b.style.cssText='font-size:16px;padding:6px 20px';b.onclick=function(){L.removeItem(K);d.remove()};d.appendChild(b);document.documentElement.appendChild(d)},1500)})();</script><script>/* [TAI SAN QUAI] */
+setTimeout(function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;top:8px;max-width:70vw;max-height:80vh;overflow:auto;z-index:2147483647;background:#000d;color:#7f7;font:12px monospace;padding:8px;border:1px solid #7f7;white-space:pre-wrap';d.textContent='DÒ LỖI (lần đăng nhập trước)\n'+cu.join('\n')+'\nGame còn chạy tới: '+song+'s\n'+(L.getItem(K+'p')||'')+'\n';var b=document.createElement('button');b.textContent='ĐÓNG';b.style.cssText='font-size:16px;padding:6px 20px';b.onclick=function(){L.removeItem(K);d.remove()};d.appendChild(b);document.documentElement.appendChild(d)},1500)})();</script><script>/* [TAI SAN QUAI] */
 (function(){var on=false,xong=0;window.__preQuai=function(){if(!on){on=true;var i=1;
 function tiep(){if(i>68)return;var L=i++;fetch('assets/thu160_c/'+(L<10?'0':'')+L+'.webp').then(function(r){return r.blob()}).catch(function(){}).then(function(){xong++;tiep()})}
 for(var k=0;k<6;k++)tiep()}return xong>=68}})();
@@ -580,7 +580,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-j';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-k';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -18208,7 +18208,7 @@ lk()})();
     PL.total=L.length;if(!L.length){PL.fin=true;return}
     var i=0,act=0,MAXC=6;
     var one=function(){PL.done++;act--;if(PL.done>=PL.total)PL.fin=true;nx()};
-    var ld1=function(p,tr){act++;var im=new Image();im.__ldSkip=1;try{im.fetchPriority="low"}catch(_){}im.onload=one;im.onerror=function(){if(tr<2){PL.retry=(PL.retry||0)+1;setTimeout(function(){act--;ld1(p,tr+1)},700*(tr+1));return}PL.err=(PL.err||0)+1;one()};im.src=p.indexOf('%')<0?encodeURI(p):p};
+    var ld1=function(p,tr){act++;var u=p.indexOf('%')<0?encodeURI(p):p;/* [NHẸ RAM] chỉ tải về bộ nhớ đệm, không tạo Image */fetch(u,{priority:'low'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(one,function(){if(tr<2){PL.retry=(PL.retry||0)+1;setTimeout(function(){act--;ld1(p,tr+1)},700*(tr+1));return}PL.err=(PL.err||0)+1;one()})};
     var nx=function(){while(act<MAXC&&i<L.length){ld1(L[i++],0)}};
     nx()
    }catch(e){PL.fin=true;try{console.error('preload',e)}catch(_){}}};
