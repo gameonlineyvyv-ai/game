@@ -572,7 +572,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-h';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-i';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -2547,9 +2547,9 @@ P.drawImage=function(){
 <script>
 /* [FIX CHỚP ĐEN KHI GÕ TK/MK] đang gõ (ô nhập có focus / vừa bật-tắt bàn phím) thì KHÔNG ép vào toàn màn hình nữa */window.__kbTarget=function(e){try{var t=e&&e.target;if(!t||!t.closest)return false;var i=t.closest('input,textarea,select,label');if(!i)return false;if(i.tagName==='INPUT'){var ty=(i.type||'').toLowerCase();if(/^(checkbox|radio|range|button|submit|file|color)$/.test(ty))return false}return true}catch(x){return false}};window.__kbBusy=function(){try{var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|range|button|submit|file|color)$/.test((a.type||'').toLowerCase()))return true}catch(e){(self.__E||Object)(e)}return Date.now()<(window.__kbUntil||0)};['focusin','focusout'].forEach(function(n){document.addEventListener(n,function(){window.__kbUntil=Date.now()+1500},true)});
 window.__isApp=function(){if(window.__FSAPP!==true)return false;/* [KHOÁ CỨNG TOÀN MÀN HÌNH] luôn gọi requestFullscreen (có thông báo "Kéo từ trên xuống...") kể cả khi chạy dạng app; muốn bỏ qua khi là app: window.__FSAPP=true */try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
-async function forceLandscape(){if(window.__kbBusy&&window.__kbBusy())return;try{if(!document.fullscreenElement&&!window.__isApp()){await document.documentElement.requestFullscreen();}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){(self.__E||Object)(e)} }catch(e){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){(self.__E||Object)(e)}}}
+async function forceLandscape(){if(document.getElementById('acctOv'))return;/* [ĐĂNG NHẬP KHÔNG ÉP TOÀN MÀN HÌNH] */if(window.__kbBusy&&window.__kbBusy())return;try{if(!document.fullscreenElement&&!window.__isApp()){await document.documentElement.requestFullscreen();}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){(self.__E||Object)(e)} }catch(e){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){(self.__E||Object)(e)}}}
 document.getElementById('fs').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await forceLandscape();}}catch(e){(self.__E||Object)(e)}};
-(function(){var tries=0;function h(ev){if(window.__kbTarget&&window.__kbTarget(ev))return;if(tries>=6||document.fullscreenElement){if(document.fullscreenElement)document.removeEventListener('pointerup',h,true);return}
+(function(){var tries=0;function h(ev){if(document.getElementById('acctOv'))return;if(window.__kbTarget&&window.__kbTarget(ev))return;if(tries>=6||document.fullscreenElement){if(document.fullscreenElement)document.removeEventListener('pointerup',h,true);return}
  tries++;try{var p=forceLandscape();if(p&&p.then)p.then(function(){if(document.fullscreenElement)document.removeEventListener('pointerup',h,true)})}catch(e){(self.__E||Object)(e)}}
  document.addEventListener('pointerup',h,true)})();
 let __landscapeOnce=false;function __startLandscape(ev){if(__landscapeOnce)return;if(window.__kbTarget&&window.__kbTarget(ev))return;__landscapeOnce=true;forceLandscape();}
@@ -18143,7 +18143,7 @@ addEventListener('resize',show);addEventListener('orientationchange',function(){
 <script id="khoa-ngang-cung">
 (function(){function lk(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){(self.__E||Object)(e)}}
 function port(){return matchMedia('(orientation:portrait)').matches}
-function fs(){if(!port()&&window.__kbBusy&&window.__kbBusy())return;try{var d=document.documentElement;if(!document.fullscreenElement&&!(window.__isApp&&window.__isApp())&&d.requestFullscreen)return d.requestFullscreen({navigationUI:'hide'}).then(lk).catch(lk)}catch(e){(self.__E||Object)(e)}lk()}
+function fs(){if(document.getElementById('acctOv'))return;if(!port()&&window.__kbBusy&&window.__kbBusy())return;try{var d=document.documentElement;if(!document.fullscreenElement&&!(window.__isApp&&window.__isApp())&&d.requestFullscreen)return d.requestFullscreen({navigationUI:'hide'}).then(lk).catch(lk)}catch(e){(self.__E||Object)(e)}lk()}
 document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement)lk();setTimeout(function(){dispatchEvent(new Event('resize'))},200)});
 ['pointerup','touchend','click'].forEach(function(ev){document.addEventListener(ev,function h(e){if(!port()&&window.__kbTarget&&window.__kbTarget(e))return;/* đang cầm dọc thì chạm đâu (kể cả ô nhập) cũng khoá ngang */if(document.fullscreenElement){lk();return}fs()},{passive:true})});
 lk()})();
