@@ -2585,7 +2585,6 @@ window.__RT=(function(){
    out.push(q)}
   return out.sort(function(a,b){return a.k-b.k})};
  R.base=null;/* khung vẽ trước khi dời theo người/vật */
-  R.skW=function(h0,fn){var B=R.base;if(!B){fn();return}c.save();c.setTransform(B);R.fxOn(h0);try{fn()}finally{R.fxOff();c.restore()}};
   /* [SKILL NGƯỜI KHÁC] tâm góc nhìn = người tung (ax,ay), không phải nhân vật mình; giữ nguyên khung đã dời theo người tung */
   R.skWAt=function(h0,ax,ay,fn){if(!R.base||!R.on()){fn();return}c.save();R.fxOn(h0);R.hx=ax;R.hy=ay;try{fn()}finally{R.fxOff();R.upd();c.restore()}};
   R.sn=function(v,ax){/* v84: căn vị trí vẽ vào đúng điểm ảnh thật của máy -> hết nhoè do nội suy nửa điểm ảnh */var cam=ax?(window.CAMY||0):(window.CAM||0),D=ax?(cv.height/(window.H||1)):(window.DPR||1);/* [v74] bám đúng mốc camera đã làm tròn như c.translate + nền GL -> hết rung nửa điểm ảnh */if(window.H>700||window.__MV)return v;cam=Math.round(cam*D)/D;return Math.round((v-cam)*D)/D+cam};
@@ -17704,7 +17703,7 @@ L.on('st',function(m){try{var p=m.pk?(window.__pkPeer&&window.__pkPeer(m)):(wind
   if(m.du&&m.du[4]!==undefined)p.khienT=performance.now()+(+m.du[4]||0)*1000;/* ký hiệu khiên, mọi phái */
   if(m.du&&m.du[4]!==undefined){if(+m.du[4]>0)p.shOff=false;else{/* [SỬA KHIÊN TRỄ] báo hết → xoá ở mọi nơi đang giữ khiên, cả ký hiệu */p.shOff=true;p.shUntil=0;if(p.sks)delete p.sks[4];if(p.g3)p.g3.sh=0;if(p.env)p.env.SK.t.shield=0;if(p.ic)p.ic=p.ic.filter(function(k){return k!=='shield'})}}
    if(m.du)for(var s in m.du)if(FULL[s])sync(p,+s,+m.du[s]);
- if(Array.isArray(m.ic)){var co=m.ic.indexOf('shield')>=0;/* [MỘT NGUỒN] máy người đó báo hết khiên → tắt ngay vòng khiên */
+ if(Array.isArray(m.ic)){if(m.ic.indexOf('die')>=0){p.dieT=performance.now()+5000;p.sks=null;p.at=null;p.shUntil=0;p.susT=0;p.khienT=0;p.bsk=null;p.bskQ=[]}else p.dieT=0;p.mauT=0;m.ic=m.ic.filter(function(k){if(/^zz[a-z]{2}$/.test(k)){p.mau=Math.min(1,((k.charCodeAt(2)-97)*26+k.charCodeAt(3)-97)/50);p.mauT=performance.now()+5000;return false}return k!=='die'});var co=m.ic.indexOf('shield')>=0;/* [MỘT NGUỒN] máy người đó báo hết khiên → tắt ngay vòng khiên */
    if(co)p.shOff=false;else if(p.ic&&p.ic.indexOf('shield')>=0){p.shOff=true;p.shUntil=0;if(p.sks)delete p.sks[4];if(p.g3)p.g3.sh=0;if(p.env)p.env.SK.t.shield=0}
    p.ic=m.ic.slice(0,20);p.icT=performance.now();if(p.ic.indexOf('clr')>=0&&window.__stClr)window.__stClr(p)}if(m.bs&&REAL)addBsk(p,m.bs,m.f)}catch(e){err('st nhan',e)}});
 }catch(e){(self.__E||Object)(e)}})();
@@ -17758,11 +17757,11 @@ function drawP0(p,t){
  /* đang cừu sát người này vẫn vẽ đủ thân, thú cưỡi, thú cưng; drawPk chỉ vẽ thêm thanh máu */
  window.__opDrawn=(window.__opDrawn||0)+1;
   var x=p.x,y=p.y,lift=0,r1=false;
-  if(p.deadUntil>performance.now()){/* [BOSS MÁY] chết: tô đen, đứng im, không vẽ skill */c.save();if('filter' in c)c.filter='brightness(0.12)';else c.globalAlpha=.35;var ok=false;try{ok=window.__drawOther&&window.__drawOther({x:x,y:y,face:face,atk:0,mv:false,dist:0,name:'',src:p,cls:p.c,ride:null},t)}catch(e){}if(!ok){c.fillStyle='#111';c.fillRect(x-9,y-42,18,42)}c.restore();c.save();lbl(p.n,x,y-62);c.restore();p.nx=x;p.ny=y-62;p.nt=performance.now();return}
+  if(p.deadUntil>performance.now()||p.dieT>performance.now()){/* [BOSS MÁY] chết: tô đen, đứng im, không vẽ skill */c.save();if('filter' in c)c.filter='brightness(0.12)';else c.globalAlpha=.35;var ok=false;try{ok=window.__drawOther&&window.__drawOther({x:x,y:y,face:face,atk:0,mv:false,dist:0,name:'',src:p,cls:p.c,ride:null},t)}catch(e){}if(!ok){c.fillStyle='#111';c.fillRect(x-9,y-42,18,42)}c.restore();c.save();lbl(p.n,x,y-62);c.restore();__hpJ(x-20,y-59,40,6,0,'red',p);p.nx=x;p.ny=y-62;p.nt=performance.now();return}
  try{r1=!!(window.__rfx1&&window.__rfx1.is(p)&&p.sks);if(r1){window.__RT.skWAt(.01,x,y,function(){window.__rfx1.back(p,x,y,face)});lift=window.__rfx1.lift(p)}}catch(e){(self.__E||Object)(e)}/* [SKILL THẬT PHÁI 1] nửa sau của skill (Susano, trận băng, trăng) vẽ TRƯỚC thân người */
  if((r1&&window.__rfx1.body9&&window.__rfx1.body9(p,x,y,face,atk,t)&&((p.__face=face),true))||window.__drawOther&&window.__drawOther({x:x,y:y-lift,face:face,atk:atk,mv:p.mv&&!atk,dist:p.dist,name:'',src:p,cls:p.c,ride:p.rd||null},t)){if(r1){try{window.__RT.skWAt(40,x,y,function(){window.__rfx1.front(p,x,y,face)})}catch(e){(self.__E||Object)(e)}}else if(a&&!(window.__rfx1&&window.__rfx1.is(p)))remoteFx(p,x,y,a,el);try{if(p.pt&&window.__petOther)window.__petOther(p,x,y,t)}catch(e){(self.__E||Object)(e)}/* [ĐỒNG BỘ THÚ CƯNG] */
   var ny=y-lift-108*1.034*(typeof HSC==='number'?HSC:.45)-4-(p.rd?18:0);p.nx=x;p.ny=ny;p.nt=performance.now();/* [SỬA PK] nhớ chỗ tên để nhãn PK xếp trên đầu */c.save();lbl(p.n,x,ny);gIco(p,x,ny);c.restore();
-   var pk=performance.now()-(p.pkT||0)<300;if(pk||p.bmax>0&&performance.now()-(p.bhpT||0)<2500){/* thanh máu đỏ khi đang PK */var bw=40,bk=pk?p.pkF:Math.max(0,Math.min(1,p.bhp/p.bmax));__hpJ(x-bw/2,ny+3,bw,6,bk,'red',p)}
+   var pk=performance.now()-(p.pkT||0)<300;var co=p.mauT>performance.now();if(co||pk||p.bmax>0&&performance.now()-(p.bhpT||0)<2500){/* thanh máu đỏ khi đang PK */var bw=40,bk=co?p.mau:pk?p.pkF:Math.max(0,Math.min(1,p.bhp/p.bmax));__hpJ(x-bw/2,ny+3,bw,6,bk,'red',p)}
   if(p.g){c.save();c.font='bold 9px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.fillStyle='#ffd35a';c.strokeText(p.g,x,ny-13);c.fillText(p.g,x,ny-13);c.restore()}
   return}
  if(window.__drawStill&&window.__drawStill(p.c,x,y,(p.dir||1)<0)){p.nx=x;p.ny=y-108*1.034*(typeof HSC==='number'?HSC:.45)-4;p.nt=performance.now();lbl(p.n,x,p.ny);return}
@@ -17798,7 +17797,7 @@ setInterval(function(){try{var pr=window.__rosPend;if(pr&&pr.m===mapNow()){windo
 try{window.__live&&(window.__live.on('open',function(){lastPos='';_pm='';window.__msT=0;}),window.__live.on('roster',function(m){if(m.m!==mapNow()){window.__rosPend=m;return}window.__rosPend=null;var np={};(m.list||[]).forEach(function(o){var p=P[o.n]||{x:o.x,y:o.y,dir:1,mv:0,ph:Math.random()*6};p.tx=o.x;p.ty=o.y;p.n=o.n;if(o.kh>0){p.khienT=performance.now()+o.kh;p.shOff=false}if(o.su>0)p.susT=performance.now()+o.su;if(o.f){p.g=o.g||'';p.gi=o.gi||'';p.lv=o.lv||1;p.rd=o.rd||'';p.pt=o.pt||'';p.pk=o.pk||'';p.eq=o.eq||''}if(o.c){p.c=o.c;try{window.__nameCls&&window.__nameCls(o.n,o.c)}catch(e){}}np[o.n]=p});for(var k in P)if(!np[k])delete P[k];for(var k2 in np)P[k2]=np[k2];window.__opP=P}),window.__live.on('gone',function(m){if(m&&m.n&&m.m===mapNow()){delete P[m.n];window.__opP=P}}),window.__live.on('top',function(m){if(mapNow()==='main')window.__wbTopAtk=+m.v||0}))}catch(e){}/* [MÁY CHỦ ĐẨY VỊ TRÍ] roster = danh sách lúc vào map · gone = ai rời · top = tấn công cao nhất map */
 try{window.__live&&window.__live.on('fx',function(m){var p=P[m.n];if(!p||m.m!==mapNow())return;var t=performance.now(),f=p.fx||(p.fx={});['stun','root','slow','para','heal'].forEach(function(k){if(m[k]>0)f[k]=Math.max(f[k]||0,t+m[k]*1000)})})}catch(e){}
  try{window.__live&&window.__live.on('bhp',function(m){var p=P[m.n];if(!p||m.m!==mapNow())return;var t=performance.now();p.bhp=+m.hp||0;p.bmax=+m.max||0;p.bhpT=t;p.deadUntil=m.dead>0?t+(+m.dead):0;if(p.deadUntil){p.sks=null;p.at=null}})}catch(e){}
- try{window.__live&&window.__live.on('at',function(m){var p=P[m.n];if(p&&m.m===mapNow())setTimeout(function(){if(P[m.n]!==p||m.m!==mapNow()||p.deadUntil>performance.now())return;p.at={t:performance.now(),s:+m.s||0,f:m.f?1:0,tp:m.tp||null,tn:m.tn||''};try{if(+m.s===4){p.shOff=false;p.khienT=performance.now()+10000}if(+m.s===5)p.susT=performance.now()+20000;if(+m.s>0&&window.__rfx1)window.__rfx1.add(p,+m.s,m.f,m.ax,m.ay,m)}catch(e){(self.__E||Object)(e)}/* [SKILL THẬT PHÁI 1] */},p.tre||200)})}catch(e){}
+ try{window.__live&&window.__live.on('at',function(m){var p=P[m.n];if(p&&m.m===mapNow())setTimeout(function(){if(P[m.n]!==p||m.m!==mapNow()||p.deadUntil>performance.now()||p.dieT>performance.now())return;p.at={t:performance.now(),s:+m.s||0,f:m.f?1:0,tp:m.tp||null,tn:m.tn||''};try{if(+m.s===4){p.shOff=false;p.khienT=performance.now()+10000}if(+m.s===5)p.susT=performance.now()+20000;if(+m.s>0&&window.__rfx1)window.__rfx1.add(p,+m.s,m.f,m.ax,m.ay,m)}catch(e){(self.__E||Object)(e)}/* [SKILL THẬT PHÁI 1] */},p.tre||200)})}catch(e){}
  var pa=0,pcd=[];(function watch(){requestAnimationFrame(watch);try{if(!window.__live||!window.__live.send)return;var pkTo=!SHARED.test(mapNow())&&window.__pkAt&&window.__pkAt();if(!SHARED.test(mapNow())&&!pkTo)return;var s=-1,at=h.atkT||0,i;if(at>pa+.2)s=0;pa=at;for(i=0;i<5;i++){var v=(typeof SK!=='undefined'&&SK.cd[i])||0;if(v>(pcd[i]||0)+.2)s=i+1;pcd[i]=v}if(s>=0){var q=(window.__g3&&window.__g3.aim(s))||(s===1?(SK.scy||SK.wave):s===2?SK.wolf:s===3?SK.venom:null),o={k:'at',a:2,f:(h.adir===2?h.aface:h.face)?1:0,s:s};var mt=window.__mtNow&&window.__mtNow();if(mt){o.tp=[Math.round(mt.x),Math.round(mt.y)];if(mt.pk&&mt.name)o.tn=String(mt.name)}if(s===0&&!pkTo&&h.aimT&&h.aimT!==mt){o.tp=[Math.round(h.aimT.x),Math.round(h.aimT.y)];delete o.tn}var q4=(window.__R4&&window.__R4.aim(s))||(window.__P5R&&window.__P5R.aim(s))||(window.__R8&&window.__R8.aim(s))||(String(window.__CM()).indexOf('phai-1')>=0&&window.__V1&&window.__V1[s]&&window.__V1[s].aim&&window.__V1[s].aim());if(q4){o.ax=q4[0];o.ay=q4[1]}else if(q){o.ax=Math.round(q.ax*100)/100;o.ay=Math.round((s===2?q.ay/.6:q.ay)*100)/100}/* [NGAM SKILL NGUOI KHAC] phai chua gui huong thi gui huong toi muc tieu dang chon */if(s>0&&o.ax===undefined){try{var dx,dy;if(o.tp){dx=o.tp[0]-h.x;dy=o.tp[1]-h.y}else{var am=skAim();dx=am.x;dy=am.y}var dd=Math.hypot(dx,dy);if(dd){o.ax=Math.round(dx/dd*100)/100;o.ay=Math.round(dy/dd*100)/100;if(Math.abs(o.ax)>.1)o.f=o.ax<0?1:0}}catch(e){(self.__E||Object)(e)}}if(!q4&&s>0){var cm=String(window.__CM());if((s===3&&cm==='mp:phai-1')||(s===1&&cm==='mp:phai-5')||(s===2&&(cm==='mp:phai-6'||cm==='mp:phai-8'))){var ox=o.tp?o.tp[0]-h.x:(o.ax||0)*190,oy=o.tp?o.tp[1]-h.y:(o.ay||0)*190;o.ax=Math.max(-1,Math.min(1,Math.round(ox)/1000));o.ay=Math.max(-1,Math.min(1,Math.round(oy)/1000))}}if(window.__R8&&s>=1&&s<=3&&String(window.__CM())==='mp:phai-8')window.__R8.extra(o,s);if(window.__R9)window.__R9.send(o,s);if(pkTo){o.to=pkTo;o.pc=(typeof S!=='undefined'&&S&&S.cls)||''}window.__live.send(o)}}catch(e){}})();
  try{window.__live&&window.__live.on('pos',function(m){window.__posRx=Date.now();var p=P[m.n];if(!p&&m.m===mapNow()&&SHARED.test(m.m)&&m.n&&m.n!==(typeof S!=='undefined'&&S&&S.name)&&isFinite(m.x)&&isFinite(m.y)){p=P[m.n]={x:m.x,y:m.y,tx:m.x,ty:m.y,dir:1,mv:0,ph:Math.random()*6,n:m.n,g:'',lv:1};window.__opP=P;window.__msT=0}if(p&&m.m===mapNow()){if(m.t>0)nhan(p,m.x,m.y,m.t);p.tx=m.x;p.ty=m.y;p.lt=Date.now();if(m.lv)p.lv=m.lv;if(m.rd!==undefined){p.rd=m.rd||'';p.pt=m.pt||'';p.pk=m.pk||''}if(m.eq!=null)p.eq=m.eq;if(m.g!=null)p.g=m.g;if(m.gi!=null)p.gi=m.gi;if(m.c){p.c=m.c;try{window.__nameCls&&window.__nameCls(m.n,m.c)}catch(e){}try{var PL=window.__PLD||(window.__PLD={}),PC=window['__P'+String(m.c).slice(5)];if(!PL[m.c]&&PC&&PC.load){PL[m.c]=1;PC.load()}}catch(e){}}}})}catch(e){}
 /* [SỬA] bỏ báo 'rời map' khi pagehide: bấm Home chưa phải thoát game; máy chủ tự gỡ nhân vật khi hết thời gian chờ */
@@ -19733,6 +19732,17 @@ setInterval(function(){if(ov&&(!D||srv()>end||(!D.res&&srv()>=D.shut)||Date.now(
 (function add(){var row=document.getElementById('ftRow');if(!row){setTimeout(add,500);return}
  [['gem','💎','CSMM KC'],['gold','🪙','CSMM Vàng']].forEach(function(x){var b=el('button',row);b.type='button';b.title=x[2].toLowerCase();b.className='svB csB';b.setAttribute('data-lb',x[2]);el('span',b,x[1],'svG');b.onclick=function(e){e.stopPropagation();open(x[0])}});pre('gem',0);pre('gold',0)})();
 })();
+</script>
+<script id="rfx-neo-diem-tung">
+/* [MỌI PHÁI · NGƯỜI XEM] trong lúc chiêu 1-3 còn chạy: hiệu ứng đặt như một khối tại ĐIỂM TUNG, không chiếu theo người đang chạy (hết méo, trượt). Tắt: xoá nguyên thẻ này. */
+(function(){var het=setInterval(function(){var R=window.__rfx1;if(!R||!window.__RT)return;clearInterval(het);
+ var add=R.add;R.add=function(p,s,f,ax,ay,ex){var r=add.apply(this,arguments);
+  if(s>=1&&s<=3){var o=ex&&ex.o&&Math.hypot(ex.o[0]-p.x,ex.o[1]-p.y)<300?ex.o:[p.x,p.y];(p.neo||(p.neo={}))[s]={x:o[0],y:o[1],t:performance.now()}}return r};
+ [['back',.01],['front',40]].forEach(function(m){var goc=R[m[0]];R[m[0]]=function(p,x,y){var T=window.__RT,n=null,a=arguments,self=this,i;
+  for(i=1;i<4;i++){var g=p.g3,q=(p.sks&&p.sks[i]||g&&(g.FX.length||g.IMP.length))&&p.neo&&p.neo[i];if(q&&(!n||q.t>n.t))n=q}
+  if(!n||!T.base)return goc.apply(self,a);
+  var B=T.base;c.save();T.fxOff();c.setTransform(B);
+  try{T.wrap(n.x,n.y,function(){goc.apply(self,a)})}finally{c.restore();T.base=B;T.fxOn(m[1]);T.hx=x;T.hy=y}}})},400)})();
 </script>
 </body></html>
 
@@ -34752,7 +34762,7 @@ var TT=['stun','root','slow','para','sil','heal','pull','shield','inv','imm','su
 function on(o,L){var n=performance.now(),g=o.__giu||(o.__giu={});L.forEach(function(k){if(GIU[k])g[k]=n+GIU[k]});return TT.filter(function(k){return GIU[k]?g[k]>n:L.indexOf(k)>=0})}
 var toi={},doiThu={},batTu=false;
 function stAny(a){return !!a&&a.some(function(f){try{return f()}catch(e){return false}})}
-function mine(){window.__stMine=[];if(!(h.hp>0)){toi.__giu=null;gui([]);return}var n=performance.now(),S_=window.__simSt&&window.__simSt(),T=SK.t,L=[];
+function mine(){window.__stMine=[];if(!(h.hp>0)||(window.__dead&&window.__dead.is())){toi.__giu=null;gui(['die','zzaa']);return}/* [CHẾT ĐEN] mọi kiểu chết đều báo cho người khác */var n=performance.now(),S_=window.__simSt&&window.__simSt(),T=SK.t,L=[];
  /* [SỬA ICON KIẾM] buff Hổ chỉ phái 2 mới có, Gồng Khí chỉ phái 9 mới có → phái khác còn sót giá trị thì xoá */
  var pc=String((typeof S!=='undefined'&&S&&S.cls)||'');if(pc&&pc!=='phai-2')T.dmgBuff=0;if(pc&&pc!=='phai-9')T.d9=0;
  if((window.__stunned&&window.__stunned())||n<(window.__stunEnd||0))L.push('stun');
@@ -34761,7 +34771,7 @@ function mine(){window.__stMine=[];if(!(h.hp>0)){toi.__giu=null;gui([]);return}v
  if(window.__kiemBT&&window.__kiemBT.t>0)L.push('dr','dodge');if(window.__p4Immune>0)L.push('imm');if(window.__SPDM>1)L.push('spd');
  var A=document.getElementById('p11arm');if(A&&A.style.opacity!=='0'&&L.indexOf('arm')<0)L.push('arm');
  if(lastHp>0&&h.hp-lastHp>=h.max*.02)healT=n+900;lastHp=h.hp;if(n<healT)L.push('hp');if(S_&&S_.pull)L.push('pull');
- L=on(toi,L);window.__stMine=L;gui(L);row(h.x,h.y-(h.z||0)-(window.__rideLift||0)-108*PS()-46,L)}
+ L=on(toi,L);window.__stMine=L;/* [MÁU] gửi % máu khi chưa đầy (bậc 2%) */var mv=h.max>0&&h.hp<h.max?Math.max(1,Math.ceil(h.hp/h.max*50)):-1;gui(mv<0?L:L.concat((function(v){return'zz'+String.fromCharCode(97+Math.floor(v/26),97+v%26)})(mv)));row(h.x,h.y-(h.z||0)-(window.__rideLift||0)-108*PS()-46,L)}
 function foes(){mons.forEach(function(m){if(!m)return;if(m.dead||m.hp<=0){m.__giu=null;return}var L=[];
  if(m.stun>0||m.__stunU>performance.now())L.push('stun');if(m.root>0&&!(m.__stunU>performance.now()))L.push('root');if(m.slow>0||m.slow4>0)L.push('slow');if(m.para>0)L.push('para');if(m.healCut>0)L.push('heal');
   var pk=laNguoi(m);if(pk)nguoi(m.name,L);
