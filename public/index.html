@@ -17730,7 +17730,7 @@ function step(p){var now=performance.now(),B=p.buf||(p.buf=[{t:now,x:p.x,y:p.y}]
     if(Math.hypot(p.tx-L.x,p.ty-L.y)>260){B.length=0;B.push({t:now-500,x:p.tx,y:p.ty});p.x=p.tx;p.y=p.ty}/* dịch chuyển xa: nhảy thẳng */
     else{if(now-L.t>500)B.push({t:now-(p.ni||150),x:L.x,y:L.y});/* vừa đứng yên lâu: bắt đầu đi từ đây, không nhảy cóc */
       B.push({t:now,x:p.tx,y:p.ty})}}
-  /* [TRỄ TỐI ĐA 0,1s] game chỉ đệm cố định 60ms; riêng nhân vật máy (gửi 300ms/lần) đệm theo nhịp của nó để không giật */var tre=p.ni>220?Math.min(400,p.ni+40):60;p.tre=p.tre==null?tre:p.tre+(tre-p.tre)*.05;
+  /* [TRỄ TỐI ĐA 0,1s] game chỉ đệm cố định 60ms; riêng nhân vật máy (gửi 300ms/lần) đệm theo nhịp của nó để không giật */var tre=Math.max(250,Math.min(400,(p.ni||40)+40));/* đệm 250ms: mạng 4G khựng thoáng qua vẫn đi đều (đổi lại thấy người khác trễ hơn ~0,2s) */p.tre=p.tre==null?tre:p.tre+(tre-p.tre)*.05;
   var rt=now-p.tre;while(B.length>2&&B[1].t<=rt)B.shift();
   var A=B[0],N=B[1]||A,u=N.t>A.t?Math.max(0,Math.min(1,(rt-A.t)/(N.t-A.t))):1,x=A.x+(N.x-A.x)*u,y=A.y+(N.y-A.y)*u,mx=x-p.x,d=Math.hypot(mx,y-p.y);
   p.x=x;p.y=y;if(d>.05){p.dist=(p.dist||0)+d*.8;p.mvT=now}
