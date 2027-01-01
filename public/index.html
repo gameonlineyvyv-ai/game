@@ -15883,7 +15883,7 @@ function armKit(base,key,tbl,cache){var CA=cache||ARMK,a=(tbl||ARMS)[key];if(!a)
 /* [ĐÃ XOÁ MAP TRỐNG] cỏ ô thoi, đường đất, cây/đá/bụi vẽ tạm đã bỏ. Bản đồ thật do module vn-map nạp phía sau; trong lúc chờ chỉ tô nền tối. */
  ISO.objs=function(){return []};
  ISO.tick=function(){if(!ISO.on())return;GY=G0;GYM=G1};
- ISO.bg=function(){c.fillStyle='#0b1210';c.fillRect(CAM,window.CAMY||0,W,H+2)};
+ ISO.bg=function(){c.fillStyle='#5f8f4e';/* [SỬA] nền chờ màu cỏ, không đen */c.fillRect(CAM,window.CAMY||0,W,H+2)};
  var _cam=window.__camY;
  window.__camY=function(dt){
   if(!ISO.on()){if(_cam)_cam(dt);return}
@@ -18137,7 +18137,7 @@ lk()})();
     PL.total=L.length;if(!L.length){PL.fin=true;return}
     var i=0,act=0,MAXC=6;
     var one=function(){PL.done++;act--;if(PL.done>=PL.total)PL.fin=true;nx()};
-    var ld1=function(p,tr){act++;var im=new Image();im.__ldSkip=1;try{im.fetchPriority="low"}catch(_){}im.onload=one;im.onerror=function(){if(tr<2){PL.retry=(PL.retry||0)+1;setTimeout(function(){act--;ld1(p,tr+1)},700*(tr+1));return}PL.err=(PL.err||0)+1;one()};im.src=p.indexOf('%')<0?encodeURI(p):p};
+    var ld1=function(p,tr){act++;var im=new Image();im.__ldSkip=1;try{im.fetchPriority="low"}catch(_){}im.onload=function(){im.onload=im.onerror=null;one()};im.onerror=function(){im.onload=im.onerror=null;/* [SỬA] mỗi ảnh tải trước chỉ báo 1 lần, tránh nhân bản lượt tải khi thiếu ảnh */if(tr<2){PL.retry=(PL.retry||0)+1;setTimeout(function(){act--;ld1(p,tr+1)},700*(tr+1));return}PL.err=(PL.err||0)+1;one()};im.src=p.indexOf('%')<0?encodeURI(p):p};
     var nx=function(){while(act<MAXC&&i<L.length){ld1(L[i++],0)}};
     nx()
    }catch(e){PL.fin=true;try{console.error('preload',e)}catch(_){}}};
