@@ -220,7 +220,15 @@ if(ty!=='reload')return;
  4. Muốn xoá/thay code ngoài yêu cầu thì phải hỏi người dùng trước.
  5. MỖI LẦN SỬA file này PHẢI đổi số BUILD (tìm var BUILD='...' ở đầu file, ví dụ 2026-12-12-b → đổi chữ cái cuối hoặc ngày) để game báo "Có bản mới" và ô ⚙ Cài đặt hiện đúng số phiên bản (dòng "Phiên bản" ở cuối MỖI tab của khung ⚙ Cài đặt, tự lấy từ BUILD; hàm render() trong khung settings-pro). Báo số BUILD mới cho người dùng khi giao file. KHÔNG xoá dòng "Phiên bản" này.
 -->
-<html lang="vi"><head><script>/* [TAI SAN QUAI] */
+<html lang="vi"><head><script id="do-loi">(function(){var K='dbg-log',L=localStorage,on=false,t0=0,iv=0;
+function rd(){try{return JSON.parse(L.getItem(K)||'[]')}catch(e){return[]}}
+var cu=rd();
+window.__dbg=function(m){try{if(m==='BẤM ĐĂNG NHẬP'){on=true;t0=Date.now();L.removeItem(K);L.removeItem(K+'s');clearInterval(iv);iv=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);L.setItem(K+'s',String(s));if(s>=120)clearInterval(iv)},500)}if(!on)return;var a=rd();if(a.length<40){a.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m);L.setItem(K,JSON.stringify(a))}}catch(e){}};
+addEventListener('error',function(e){window.__dbg('LỖI: '+(e.message||'tải tệp hỏng')+' @'+(e.lineno||''))});
+addEventListener('unhandledrejection',function(e){window.__dbg('LỖI: '+String(e.reason&&e.reason.message||e.reason).slice(0,120))});
+addEventListener('pagehide',function(){window.__dbg('trang bị đóng / tải lại')});
+if(!cu.length)return;var song=L.getItem(K+'s')||'0';
+setTimeout(function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;top:8px;max-width:70vw;max-height:80vh;overflow:auto;z-index:2147483647;background:#000d;color:#7f7;font:12px monospace;padding:8px;border:1px solid #7f7;white-space:pre-wrap';d.textContent='DÒ LỖI (lần đăng nhập trước)\n'+cu.join('\n')+'\nGame còn chạy tới: '+song+'s\n';var b=document.createElement('button');b.textContent='ĐÓNG';b.style.cssText='font-size:16px;padding:6px 20px';b.onclick=function(){L.removeItem(K);d.remove()};d.appendChild(b);document.documentElement.appendChild(d)},1500)})();</script><script>/* [TAI SAN QUAI] */
 (function(){var on=false,xong=0;window.__preQuai=function(){if(!on){on=true;var i=1;
 function tiep(){if(i>68)return;var L=i++;fetch('assets/thu160_c/'+(L<10?'0':'')+L+'.webp').then(function(r){return r.blob()}).catch(function(){}).then(function(){xong++;tiep()})}
 for(var k=0;k<6;k++)tiep()}return xong>=68}})();
@@ -572,7 +580,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-i';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-j';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1265,8 +1273,8 @@ function showAuth(note){
   s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=1;/* [GIẢM TẢI LÚC ĐĂNG NHẬP] chưa cho game phía sau chạy, tạm dừng video nền */try{doc.querySelectorAll('#acBg video').forEach(function(v){v.pause()})}catch(e){}
   function fail(t){window.__acctBlock=true;try{doc.querySelectorAll('#acBg video').forEach(function(v){v.play().catch(function(){})})}catch(e){}d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
-   msg('acM','Đang kết nối...',1);var buoc='tải nhân vật';
-   var r=await api('/load');if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
+   msg('acM','Đang kết nối...',1);var buoc='tải nhân vật';window.__dbg&&window.__dbg('BẤM ĐĂNG NHẬP');window.__dbg&&window.__dbg('đang gọi /load');
+   var r=await api('/load');window.__dbg&&window.__dbg('/load trả về ok='+!!r.ok+' dữ liệu='+String(r.data||'').length);if(r.relogin){if(retry&&retry())return;dRem(tok);return fail('Đăng nhập đã hết hạn, hãy nhập lại tài khoản và mật khẩu')}if(!r.ok)throw 0;window.__acctBlock=false;
    var same=g(LK)===user;
    if(r.data){
     if(same&&r.updated<=(+g(TS)||0)){0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */}
@@ -1279,8 +1287,8 @@ function showAuth(note){
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else 0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */
    }
-   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}/* [VÀO SẢNH KHÔNG TẢI LẠI] dọn sạch màn đăng nhập + video rồi mới dựng sảnh */if(same&&(!r.data||r.updated<=(+g(TS)||0))){try{doc.querySelectorAll('#acctOv video,#acBg video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()})}catch(e){}doc.querySelectorAll('#acctOv,#acBg').forEach(function(x){x.remove()});window.__authWait=0;window.__noSave=0;showBtn();start();lobby();return}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}setTimeout(reloadNow,400);
-  }catch(e){var why=String(e&&e.message||e||'máy chủ từ chối').slice(0,80);fail('Lỗi ở bước '+buoc+' ['+why+']')}}
+   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}/* [VÀO SẢNH KHÔNG TẢI LẠI] dọn sạch màn đăng nhập + video rồi mới dựng sảnh */if(same&&(!r.data||r.updated<=(+g(TS)||0))){try{doc.querySelectorAll('#acctOv video,#acBg video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()})}catch(e){}doc.querySelectorAll('#acctOv,#acBg').forEach(function(x){x.remove()});window.__authWait=0;window.__noSave=0;window.__dbg&&window.__dbg('dựng sảnh');showBtn();start();lobby();window.__dbg&&window.__dbg('sảnh đã hiện');return}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}window.__dbg&&window.__dbg('tải lại trang');setTimeout(reloadNow,400);
+  }catch(e){var why=String(e&&e.message||e||'máy chủ từ chối').slice(0,80);window.__dbg&&window.__dbg('LỖI đăng nhập: '+why);fail('Lỗi ở bước '+buoc+' ['+why+']')}}
 
  function expire(msg){
   window.__acctBlock=true;window.__noSave=1;var tk0=g(TK);d(TK);dRem(tk0);
@@ -1383,8 +1391,8 @@ function showAuth(note){
     m[id||(tg+i)]=[r.left,r.top,r.width,r.height]}
    return m}
   function sameUI(a,b){if(!a||!b)return false;var k,n=0,j,x,y;for(k in b){n++;x=a[k];y=b[k];if(!x)return false;for(j=0;j<4;j++)if(Math.abs(x[j]-y[j])>2)return false}for(k in a)n--;return n===0}
-  function finishEnter(){window.__entryEnd=Date.now();try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
-  function enter(){if(!ready||entering)return;entering=true;clearInterval(iv);
+  function finishEnter(){window.__dbg&&window.__dbg('đã vào game');window.__entryEnd=Date.now();try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
+  function enter(){if(!ready||entering)return;entering=true;window.__dbg&&window.__dbg('bấm Vào game');clearInterval(iv);
    var go=$('acLbGo'),ht=$('acLbHt');
    try{go.textContent='Đang vào game...';go.style.pointerEvents='none';go.style.animation='none';ht.textContent='Đang dựng giao diện, vui lòng chờ...'}catch(e){}
    try{window.dispatchEvent(new Event('resize'))}catch(e){}
