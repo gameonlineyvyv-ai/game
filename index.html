@@ -580,7 +580,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-k';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-l';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1392,7 +1392,7 @@ function showAuth(note){
    return m}
   function sameUI(a,b){if(!a||!b)return false;var k,n=0,j,x,y;for(k in b){n++;x=a[k];y=b[k];if(!x)return false;for(j=0;j<4;j++)if(Math.abs(x[j]-y[j])>2)return false}for(k in a)n--;return n===0}
   function finishEnter(){window.__dbg&&window.__dbg('đã vào game');window.__entryEnd=Date.now();try{sessionStorage.removeItem('acct-lobby')}catch(e){}L.style.opacity='0';setTimeout(function(){L.remove();st.remove()},470)}
-  function enter(){if(!ready||entering)return;entering=true;window.__dbg&&window.__dbg('bấm Vào game');clearInterval(iv);
+  function enter(){if(!ready||entering)return;entering=true;window.__dbg&&window.__dbg('bấm Vào game · bản '+window.__BUILD);clearInterval(iv);
    var go=$('acLbGo'),ht=$('acLbHt');
    try{go.textContent='Đang vào game...';go.style.pointerEvents='none';go.style.animation='none';ht.textContent='Đang dựng giao diện, vui lòng chờ...'}catch(e){}
    try{window.dispatchEvent(new Event('resize'))}catch(e){}
@@ -18212,7 +18212,7 @@ lk()})();
     var nx=function(){while(act<MAXC&&i<L.length){ld1(L[i++],0)}};
     nx()
    }catch(e){PL.fin=true;try{console.error('preload',e)}catch(_){}}};
-   window.__plStart=function(){try{if(PL.go)return;PL.go=1;PL.fin=false;if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',plGo);else plGo()}catch(e){PL.fin=true}};
+   window.__plStart=function(){try{if(PL.go)return;PL.go=1;/* [TẮT NẠP TRƯỚC – thử sửa đen màn hình] muốn bật lại: xoá 2 lệnh sau */PL.fin=true;return;PL.fin=false;if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',plGo);else plGo()}catch(e){PL.fin=true}};
   }catch(e){}
  function fill(host){
   var L=getList(),url='';
