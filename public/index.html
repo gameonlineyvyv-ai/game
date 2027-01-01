@@ -572,7 +572,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-a';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-d';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -1262,7 +1262,7 @@ function showAuth(note){
   if(note)msg('acM',note);}
 
  async function done(tok,user,retry){
-  s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=0;
+  s(TK,tok);s(UK,user);window.__acctBlock=!!retry;window.__authWait=1;/* [CHỐNG RUNG] đang kết nối thì chưa cho game phía sau chạy */
   function fail(t){window.__acctBlock=true;d(TK);d(UK);var b=$('acG');if(b)b.disabled=false;msg('acM',t)}
   try{
    msg('acM','Đang kết nối...',1);var buoc='tải nhân vật';
@@ -1279,7 +1279,7 @@ function showAuth(note){
     if(!same){window.__noSave=1;gameKeys().forEach(d)}
     else 0/* [ĐĂNG NHẬP KHÔNG CHỜ LƯU] dữ liệu còn trên máy, game tự lưu sau khi tải lại */
    }
-   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}/* [KHÔNG TẢI LẠI 2 LẦN] dữ liệu trên máy đã đúng tài khoản và không cũ hơn máy chủ → vào sảnh luôn */if(same&&(!r.data||r.updated<=(+g(TS)||0))){window.__noSave=0;var ov=$('acctOv');if(ov)ov.remove();cover();showBtn();start();lobby();return}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}setTimeout(reloadNow,400);
+   s(LK,user);try{sessionStorage.setItem('acct-lobby','1')}catch(e){}/* [KHÔNG TẢI LẠI 2 LẦN] dữ liệu trên máy đã đúng tài khoản và không cũ hơn máy chủ → vào sảnh luôn */if(same&&(!r.data||r.updated<=(+g(TS)||0))){window.__authWait=0;window.__noSave=0;var ov=$('acctOv');if(ov)ov.remove();cover();showBtn();start();lobby();return}try{var _bv=doc.querySelector('#acBg video'),_ba=window.__bgm&&window.__bgm.a;sessionStorage.setItem('acct-vt',JSON.stringify({v:_bv&&_bv.currentTime||0,a:_ba&&_ba.currentTime||0,s:window.__bgm&&window.__bgm.src||'',t:Date.now()}))}catch(e){}try{sessionStorage.setItem('acct-bg',JSON.stringify([window.__rndLoginU||'',String(API)]))}catch(e){}try{sessionStorage.setItem('acct-ov','1')}catch(e){}window.__noSave=1;window.__ovOn&&window.__ovOn();try{sessionStorage.setItem('acct-go','1')}catch(e){}/* [NHẸ MÁY TRƯỚC KHI TẢI LẠI] giải phóng video + nhạc đăng nhập */try{document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});var _a=window.__bgm&&window.__bgm.a;if(_a){_a.pause();_a.removeAttribute('src');_a.load()}}catch(e){}setTimeout(reloadNow,400);
   }catch(e){var why=String(e&&e.message||e||'máy chủ từ chối').slice(0,80);fail('Lỗi ở bước '+buoc+' ['+why+']')}}
 
  function expire(msg){
