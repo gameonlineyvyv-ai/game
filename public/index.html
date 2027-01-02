@@ -572,7 +572,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-c';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-d';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -17757,7 +17757,7 @@ function drawP0(p,t){
  /* đang cừu sát người này vẫn vẽ đủ thân, thú cưỡi, thú cưng; drawPk chỉ vẽ thêm thanh máu */
  window.__opDrawn=(window.__opDrawn||0)+1;
   var x=p.x,y=p.y,lift=0,r1=false;
-  if(p.deadUntil>performance.now()||p.dieT>performance.now()){/* [BOSS MÁY] chết: tô đen, đứng im, không vẽ skill */c.save();if('filter' in c)c.filter='brightness(0.12)';else c.globalAlpha=.35;var ok=false;try{ok=window.__drawOther&&window.__drawOther({x:x,y:y,face:face,atk:0,mv:false,dist:0,name:'',src:p,cls:p.c,ride:null},t)}catch(e){}if(!ok){c.fillStyle='#111';c.fillRect(x-9,y-42,18,42)}c.restore();c.save();lbl(p.n,x,y-62);c.restore();__hpJ(x-20,y-59,40,6,0,'red',p);p.nx=x;p.ny=y-62;p.nt=performance.now();return}
+  if(p.deadUntil>performance.now()||p.dieT>performance.now()){/* [BOSS MÁY] chết: tô đen, đứng im, không vẽ skill */c.save();var K=c,kh=false;if('filter' in K){K.filter='brightness(0.12)';Object.defineProperty(K,'filter',{configurable:true,get:function(){return 'brightness(0.12)'},set:function(){}});kh=true}else K.globalAlpha=.35;var ok=false;try{ok=window.__drawOther&&window.__drawOther({x:x,y:y,face:face,atk:0,mv:false,dist:0,name:'',src:p,cls:p.c,ride:null},t)}catch(e){}finally{if(kh)delete K.filter}if(!ok){c.fillStyle='#111';c.fillRect(x-9,y-42,18,42)}c.restore();c.save();lbl(p.n,x,y-62);c.restore();__hpJ(x-20,y-59,40,6,0,'red',p);p.nx=x;p.ny=y-62;p.nt=performance.now();return}
  try{r1=!!(window.__rfx1&&window.__rfx1.is(p)&&p.sks);if(r1){window.__RT.skWAt(.01,x,y,function(){window.__rfx1.back(p,x,y,face)});lift=window.__rfx1.lift(p)}}catch(e){(self.__E||Object)(e)}/* [SKILL THẬT PHÁI 1] nửa sau của skill (Susano, trận băng, trăng) vẽ TRƯỚC thân người */
  if((r1&&window.__rfx1.body9&&window.__rfx1.body9(p,x,y,face,atk,t)&&((p.__face=face),true))||window.__drawOther&&window.__drawOther({x:x,y:y-lift,face:face,atk:atk,mv:p.mv&&!atk,dist:p.dist,name:'',src:p,cls:p.c,ride:p.rd||null},t)){if(r1){try{window.__RT.skWAt(40,x,y,function(){window.__rfx1.front(p,x,y,face)})}catch(e){(self.__E||Object)(e)}}else if(a&&!(window.__rfx1&&window.__rfx1.is(p)))remoteFx(p,x,y,a,el);try{if(p.pt&&window.__petOther)window.__petOther(p,x,y,t)}catch(e){(self.__E||Object)(e)}/* [ĐỒNG BỘ THÚ CƯNG] */
   var ny=y-lift-108*1.034*(typeof HSC==='number'?HSC:.45)-4-(p.rd?18:0);p.nx=x;p.ny=ny;p.nt=performance.now();/* [SỬA PK] nhớ chỗ tên để nhãn PK xếp trên đầu */c.save();lbl(p.n,x,ny);gIco(p,x,ny);c.restore();
@@ -22900,7 +22900,7 @@ function blk(e){if(!st||bypass)return;if(dlg&&dlg.contains(e.target))return;try{
  if(e.type==='pointerdown'||e.type==='mousedown'||e.type==='touchstart'||e.type==='keydown')show()}
 ['pointerdown','pointermove','mousedown','mousemove','touchstart','touchmove','click','keydown'].forEach(function(n){window.addEventListener(n,blk,{capture:true,passive:false})});
 (function(){var _hd=window.heroDraw;if(typeof _hd!=='function')return;
- window.heroDraw=function(){if(!st||window.__odBusy)return _hd.apply(this,arguments);c.save();try{c.filter='grayscale(1) brightness(.35)'}catch(e){(self.__E||Object)(e)}try{return _hd.apply(this,arguments)}finally{c.restore()}}})();
+ window.heroDraw=function(){if(!st||window.__odBusy)return _hd.apply(this,arguments);var K=c,kh=false;K.save();try{if('filter' in K){K.filter='brightness(0.12)';Object.defineProperty(K,'filter',{configurable:true,get:function(){return 'brightness(0.12)'},set:function(){}});kh=true}}catch(e){(self.__E||Object)(e)}try{return _hd.apply(this,arguments)}finally{if(kh)delete K.filter;K.restore()}}})();
 (function(){var _s=window.say;if(typeof _s!=='function')return;
  window.say=function(t){if((st||performance.now()<safe)&&(t==='CHẶN!'||t==='NÉ!'))return;return _s.apply(this,arguments)}})();
 setInterval(function(){try{if(h.hp>0)ready=true;if(st){closeOv();upd()}}catch(e){(self.__E||Object)(e)}},250);
