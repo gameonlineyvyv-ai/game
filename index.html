@@ -19729,7 +19729,9 @@ function form(d,len,price){var c0=cur,g=KB[c0],v='';d.textContent='';d.className
   if(!q){m.textContent='Cần đăng nhập để đặt';return}ok.disabled=true;
   q.then(function(r){ok.disabled=false;m.textContent=r.ok?'Đã đặt '+p3(n)+(len>1?'-'+p3(n+len-1):''):r.err;if(r.ok){v='';I.textContent=''}},function(){ok.disabled=false;m.textContent='Mất kết nối, hãy thử lại'})}}
 setInterval(function(){if(ov&&(!D||srv()>end||(!D.res&&srv()>=D.shut)||Date.now()%5000<1000))load()},1000);
-(function add(){var row=document.getElementById('ftRow');if(!row){setTimeout(add,500);return}
+/* [CSMM TẢI SẴN] tải + giải nén trước 6 ảnh bảng, giữ lại trong bộ nhớ để bấm là hiện ngay */
+  var GIU=[A.gem,A.gold,JB.gem,JB.gold,KB.gem,KB.gold].map(function(x){var im=new Image();im.__ldSkip=true;try{im.fetchPriority='high'}catch(e){}im.src=x.u;if(im.decode)im.decode().catch(function(){});return im});
+  (function add(){var row=document.getElementById('ftRow');if(!row){setTimeout(add,500);return}
  [['gem','💎','CSMM KC'],['gold','🪙','CSMM Vàng']].forEach(function(x){var b=el('button',row);b.type='button';b.title=x[2].toLowerCase();b.className='svB csB';b.setAttribute('data-lb',x[2]);el('span',b,x[1],'svG');b.onclick=function(e){e.stopPropagation();open(x[0])}});pre('gem',0);pre('gold',0)})();
 })();
 </script>
