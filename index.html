@@ -572,7 +572,7 @@ var iv=setInterval(function(){if(document.body){mk();upd()}},1000);
 </script>
 <script id="tu-cap-nhat">
 (function(){try{
- var BUILD='2027-01-02-a';window.__BUILD=BUILD;
+ var BUILD='2027-01-02-c';window.__BUILD=BUILD;
  var t0=Date.now(),bar=null;
  function wipe(){var ps=[];
   try{if(window.caches&&caches.keys)ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k==='anh-v1'?null:caches.delete(k)/* (SUA) giu kho anh da luu; NHAC: chi sua dung cho */}))}))}catch(e){}
@@ -17698,12 +17698,12 @@ function sync(p,s,r){
  var age=(now-n.t0)/1000;
  if(n.T!=null){n.T=age+r;if(s===4&&p.env)p.env.SK.t.shield=r;return}/* phái 10-13 */
  var full=FULL[s];if(r>full-2){if(age>2)n.t0=now-2000}else n.t0=now-(full-r)*1000}
-L.on('st',function(m){try{var p=m.pk?(window.__pkPeer&&window.__pkPeer(m)):(window.__opP||{})[m.n];if(!p||(!m.pk&&m.m!==mapNow()))return;
+L.on('st',function(m){try{window.__stToi=(window.__stToi||0)+1;var p=m.pk?(window.__pkPeer&&window.__pkPeer(m)):(window.__opP||{})[m.n];if(!p||(!m.pk&&m.m!==mapNow()))return;
  if(m.du&&m.du[5]!==undefined)p.susT=performance.now()+(+m.du[5]||0)*1000;/* ký hiệu Susano, mọi phái */
   if(m.du&&m.du[4]!==undefined)p.khienT=performance.now()+(+m.du[4]||0)*1000;/* ký hiệu khiên, mọi phái */
   if(m.du&&m.du[4]!==undefined){if(+m.du[4]>0)p.shOff=false;else{/* [SỬA KHIÊN TRỄ] báo hết → xoá ở mọi nơi đang giữ khiên, cả ký hiệu */p.shOff=true;p.shUntil=0;if(p.sks)delete p.sks[4];if(p.g3)p.g3.sh=0;if(p.env)p.env.SK.t.shield=0;if(p.ic)p.ic=p.ic.filter(function(k){return k!=='shield'})}}
    if(m.du)for(var s in m.du)if(FULL[s])sync(p,+s,+m.du[s]);
- if(Array.isArray(m.ic)){if(m.ic.indexOf('die')>=0){p.dieT=performance.now()+5000;p.sks=null;p.at=null;p.shUntil=0;p.susT=0;p.khienT=0;p.bsk=null;p.bskQ=[]}else p.dieT=0;p.mauT=0;m.ic=m.ic.filter(function(k){if(/^zz[a-z]{2}$/.test(k)){p.mau=Math.min(1,((k.charCodeAt(2)-97)*26+k.charCodeAt(3)-97)/50);p.mauT=performance.now()+5000;window.__mauNhan=(window.__mauNhan||0)+1;return false}return k!=='die'});var co=m.ic.indexOf('shield')>=0;/* [MỘT NGUỒN] máy người đó báo hết khiên → tắt ngay vòng khiên */
+ if(Array.isArray(m.ic)){window.__stNhan=(window.__stNhan||0)+1;if(m.ic.indexOf('die')>=0){p.dieT=performance.now()+5000;p.sks=null;p.at=null;p.shUntil=0;p.susT=0;p.khienT=0;p.bsk=null;p.bskQ=[]}else p.dieT=0;p.mauT=0;m.ic=m.ic.filter(function(k){if(/^zz[a-z]{2}$/.test(k)){p.mau=Math.min(1,((k.charCodeAt(2)-97)*26+k.charCodeAt(3)-97)/50);p.mauT=performance.now()+5000;window.__mauNhan=(window.__mauNhan||0)+1;return false}return k!=='die'});var co=m.ic.indexOf('shield')>=0;/* [MỘT NGUỒN] máy người đó báo hết khiên → tắt ngay vòng khiên */
    if(co)p.shOff=false;else if(p.ic&&p.ic.indexOf('shield')>=0){p.shOff=true;p.shUntil=0;if(p.sks)delete p.sks[4];if(p.g3)p.g3.sh=0;if(p.env)p.env.SK.t.shield=0}
    p.ic=m.ic.slice(0,20);p.icT=performance.now();if(p.ic.indexOf('clr')>=0&&window.__stClr)window.__stClr(p)}if(m.bs&&REAL)addBsk(p,m.bs,m.f)}catch(e){err('st nhan',e)}});
 }catch(e){(self.__E||Object)(e)}})();
@@ -34789,8 +34789,10 @@ window.__stApplied=function(name,o){var n=performance.now(),a=AP[name]||(AP[name
 /* [GỬI TỨC THÌ] gọi ngay trong khung hình: đổi là gửi liền; còn hiệu ứng thì nhắc lại mỗi giây; hết thì nhắc thêm 3 lần. 'clr' = vừa được giải khống chế */
 var icK='',icT=0,icE=0;
 /* [KIỂM TRA TẠM] dòng nhỏ đầu màn hình: xem máy này có chạy bản mới, gửi và nhận được máu không. Xong việc thì xoá đoạn này. */
-(function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:2147483646;pointer-events:none;background:#000a;color:#ffe27a;font:11px sans-serif;padding:1px 6px;white-space:nowrap';document.body.appendChild(d);
-setInterval(function(){var W=window.__live;d.textContent='KT1 · máy chủ '+(W&&W.ok?'nối':'chưa nối')+' · gửi '+(window.__mauGui||0)+' · nhận '+(window.__mauNhan||0)},500)})();
+(function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:2147483646;pointer-events:none;background:#000a;color:#ffe27a;font:11px sans-serif;padding:1px 6px;white-space:pre;text-align:center';document.body.appendChild(d);
+setInterval(function(){if(!d.isConnected||d!==document.body.lastChild)document.body.appendChild(d);var W=window.__live,P=window.__opP||{},t=performance.now(),T=['KT3 '+(window.__BUILD||'?')+' · máy chủ '+(W&&W.ok?'nối':'chưa nối')+' · gửi '+(window.__mauGui||0)+' · gói tới '+(window.__stToi||0)+' · khớp người '+(window.__stNhan||0)+' · máu nhận '+(window.__mauNhan||0)],n=0;
+ for(var k in P){var p=P[k];if(!p||!(p.nt>t-5000))continue;T.push((p.n||k)+': '+(p.mauT>t?'máu '+Math.round(p.mau*100)+'%':'KHÔNG có máu')+(p.dieT>t||p.deadUntil>t?' · CHẾT':' · sống'));if(++n>=4)break}
+ if(!n)T.push('chưa thấy người khác');d.textContent=T.join('\n')},500)})();
 /* [CHẾT ĐEN] bắt ngay lúc máu chạm 0 (kể cả chỗ hồi đầy máu liền sau đó), giữ trạng thái ngã 3 giây và gửi liền */
 var ngaDen=0;
 function daNga(){return Date.now()<ngaDen||!(h.hp>0)||h.vtD>0||!!(window.__dead&&window.__dead.is())}
