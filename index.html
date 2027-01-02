@@ -17703,7 +17703,7 @@ L.on('st',function(m){try{var p=m.pk?(window.__pkPeer&&window.__pkPeer(m)):(wind
   if(m.du&&m.du[4]!==undefined)p.khienT=performance.now()+(+m.du[4]||0)*1000;/* ký hiệu khiên, mọi phái */
   if(m.du&&m.du[4]!==undefined){if(+m.du[4]>0)p.shOff=false;else{/* [SỬA KHIÊN TRỄ] báo hết → xoá ở mọi nơi đang giữ khiên, cả ký hiệu */p.shOff=true;p.shUntil=0;if(p.sks)delete p.sks[4];if(p.g3)p.g3.sh=0;if(p.env)p.env.SK.t.shield=0;if(p.ic)p.ic=p.ic.filter(function(k){return k!=='shield'})}}
    if(m.du)for(var s in m.du)if(FULL[s])sync(p,+s,+m.du[s]);
- if(Array.isArray(m.ic)){if(m.ic.indexOf('die')>=0){p.dieT=performance.now()+5000;p.sks=null;p.at=null;p.shUntil=0;p.susT=0;p.khienT=0;p.bsk=null;p.bskQ=[]}else p.dieT=0;p.mauT=0;m.ic=m.ic.filter(function(k){if(/^zz[a-z]{2}$/.test(k)){p.mau=Math.min(1,((k.charCodeAt(2)-97)*26+k.charCodeAt(3)-97)/50);p.mauT=performance.now()+5000;return false}return k!=='die'});var co=m.ic.indexOf('shield')>=0;/* [MỘT NGUỒN] máy người đó báo hết khiên → tắt ngay vòng khiên */
+ if(Array.isArray(m.ic)){if(m.ic.indexOf('die')>=0){p.dieT=performance.now()+5000;p.sks=null;p.at=null;p.shUntil=0;p.susT=0;p.khienT=0;p.bsk=null;p.bskQ=[]}else p.dieT=0;p.mauT=0;m.ic=m.ic.filter(function(k){if(/^zz[a-z]{2}$/.test(k)){p.mau=Math.min(1,((k.charCodeAt(2)-97)*26+k.charCodeAt(3)-97)/50);p.mauT=performance.now()+5000;window.__mauNhan=(window.__mauNhan||0)+1;return false}return k!=='die'});var co=m.ic.indexOf('shield')>=0;/* [MỘT NGUỒN] máy người đó báo hết khiên → tắt ngay vòng khiên */
    if(co)p.shOff=false;else if(p.ic&&p.ic.indexOf('shield')>=0){p.shOff=true;p.shUntil=0;if(p.sks)delete p.sks[4];if(p.g3)p.g3.sh=0;if(p.env)p.env.SK.t.shield=0}
    p.ic=m.ic.slice(0,20);p.icT=performance.now();if(p.ic.indexOf('clr')>=0&&window.__stClr)window.__stClr(p)}if(m.bs&&REAL)addBsk(p,m.bs,m.f)}catch(e){err('st nhan',e)}});
 }catch(e){(self.__E||Object)(e)}})();
@@ -34788,6 +34788,9 @@ var AP={};
 window.__stApplied=function(name,o){var n=performance.now(),a=AP[name]||(AP[name]={});[['stun',o.st],['slow',o.sl],['para',o.pa],['heal',o.hc]].forEach(function(e){if(e[1]>0){a[e[0]]=Math.max(a[e[0]]||0,n+e[1]*1000);a['t_'+e[0]]=n}})};
 /* [GỬI TỨC THÌ] gọi ngay trong khung hình: đổi là gửi liền; còn hiệu ứng thì nhắc lại mỗi giây; hết thì nhắc thêm 3 lần. 'clr' = vừa được giải khống chế */
 var icK='',icT=0,icE=0;
+/* [KIỂM TRA TẠM] dòng nhỏ đầu màn hình: xem máy này có chạy bản mới, gửi và nhận được máu không. Xong việc thì xoá đoạn này. */
+(function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:2147483646;pointer-events:none;background:#000a;color:#ffe27a;font:11px sans-serif;padding:1px 6px;white-space:nowrap';document.body.appendChild(d);
+setInterval(function(){var W=window.__live;d.textContent='KT1 · máy chủ '+(W&&W.ok?'nối':'chưa nối')+' · gửi '+(window.__mauGui||0)+' · nhận '+(window.__mauNhan||0)},500)})();
 /* [CHẾT ĐEN] bắt ngay lúc máu chạm 0 (kể cả chỗ hồi đầy máu liền sau đó), giữ trạng thái ngã 3 giây và gửi liền */
 var ngaDen=0;
 function daNga(){return Date.now()<ngaDen||!(h.hp>0)||h.vtD>0||!!(window.__dead&&window.__dead.is())}
@@ -34798,7 +34801,7 @@ window.__baoNga=function(){ngaDen=Date.now()+3000;gui(['die','zzaa'])};
 setInterval(function(){try{gui(daNga()?['die','zzaa']:(window.__stMine||[]).concat(maMau()))}catch(e){(window.__E||Object)(e)}},250);
 function gui(L){try{var W=window.__live;if(!W||!W.ok)return;var n=Date.now();if(n-(window.__clrAt||0)<300)L=L.concat('clr');var k=L.join();
  if(k===icK){if(k?n-icT<1000:(icE<=0||n-icT<200))return;if(!k)icE--}else icE=k?0:3;
- icK=k;icT=n;var T=window.__pkAt&&window.__pkAt(),m={k:'st',du:{},ic:L};if(T)m.to=T;W.send(m)}catch(e){(window.__E||Object)(e)}}
+ icK=k;icT=n;var T=window.__pkAt&&window.__pkAt(),m={k:'st',du:{},ic:L};if(T)m.to=T;W.send(m);window.__mauGui=(window.__mauGui||0)+1}catch(e){(window.__E||Object)(e)}}
 /* người đó vừa giải khống chế → xoá ngay mọi thứ máy mình đang đoán trước trên họ */
 window.__stClr=function(p){p.fx=null;p.stun=0;p.slowT=0;p.paraT=0;p.ccAt=0;var a=AP[p.n];if(a){delete a.stun;delete a.slow;delete a.para}};
 /* [VẼ LỚP TRÊN CÙNG] ký hiệu của người khác xếp hàng, vẽ sau khi đã vẽ hết nhân vật và cảnh vật để không bị che */
